@@ -21,9 +21,9 @@ def is_valid_cnh(cnh: str) -> bool:
         >>> is_valid_cnh("987654321-00")
         True
     """
-    cnh = "".join(
-        filter(str.isdigit, cnh)
-    )  # clean the input and check for numbers only
+    # str.isdigit() also accepts digits from other scripts (e.g. "٣") and
+    # superscripts (e.g. "²"), which int() rejects, so keep only ASCII digits
+    cnh = "".join(ch for ch in cnh if ch in "0123456789")
 
     if not cnh:
         return False
