@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Marcador `py.typed` ([PEP 561](https://peps.python.org/pep-0561/)), para que mypy e pyright usem as anotações de tipo do brutils [#824](https://github.com/brazilian-utils/python/issues/824)
+
 ### Fixed
 
 - Cálculo do dígito verificador em `is_valid_legal_process` e `generate_legal_process`, que rejeitava números de processo reais e gerava números inválidos [#785](https://github.com/brazilian-utils/python/pull/785)
