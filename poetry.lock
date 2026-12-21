@@ -192,30 +192,30 @@ six = ">=1.5"
 
 [[package]]
 name = "ruff"
-version = "0.15.17"
+version = "0.17.8"
 description = "An extremely fast Python linter and code formatter, written in Rust."
 optional = false
 python-versions = ">=3.7"
 groups = ["dev"]
 files = [
-    {file = "ruff-0.15.17-py3-none-linux_armv6l.whl", hash = "sha256:d9feddb927fc68bd295f5eebc587a7e42cfaf9b65f60ca4a2386febff575da8f"},
-    {file = "ruff-0.15.17-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:25805a226d741c47d274a35ad5c10a7dde175fcddfa511d7cf3da0a21eb3eab7"},
-    {file = "ruff-0.15.17-py3-none-macosx_11_0_arm64.whl", hash = "sha256:f6ad73b14c2d18a3bf8ad7cb6974294d7f613a7898604826058e6ac64918ef4d"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:6ba0c1e4f95bcb3869d0d30cbd5917071ef2e28665abfec970cdab0492c713ed"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:81647960f10bff57d2e51cadd0c3950fe598400c852863a038720ef5b8cca91e"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:0e01a84ddbc8c16c23055ba3924476850f1bbc1917cebbb9376665a63e74260d"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:84fe9f653152f8f294f9f7e03bf3a453d8b4a27f7a59c78c8666167f2b17b96c"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:8c0fe88a7676e7a05b73174d4d4a59cb2ac21ff8263583f87a81a6018475a978"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:ecfc3c7878fff94633ab0348524e093f9ce3243080416dd7d14f8ba400174719"},
-    {file = "ruff-0.15.17-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:b8461180b22420b1bdc289909410930761629fddf2a5aaf60fae1ab26cedc4c4"},
-    {file = "ruff-0.15.17-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:6eccbe50a038b503e7140b441aa9c7fc8c1f36edf23ebef9f4165c2f28f568b7"},
-    {file = "ruff-0.15.17-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:382fc0521025f5a8ad447d8bdd523545d0d7646adb718eb1c2dac5065ec27c0f"},
-    {file = "ruff-0.15.17-py3-none-musllinux_1_2_i686.whl", hash = "sha256:456d41fcd1b2777ad63f09a6e7121d43f7b688bbc76a800c10f7f8fb1f912c3f"},
-    {file = "ruff-0.15.17-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:b1a04bcc94ae6194e9db05d16ad31f298a7194bfbcb08258bbe589cee1d587b8"},
-    {file = "ruff-0.15.17-py3-none-win32.whl", hash = "sha256:596065960ab1ff593f744220c9fe6580eda00a95003cffa9f4048bb5b1bf0392"},
-    {file = "ruff-0.15.17-py3-none-win_amd64.whl", hash = "sha256:6769e5fa1710b179b92e0bfa5a51735b35baea9013dadb06d5f44cbcf9547084"},
-    {file = "ruff-0.15.17-py3-none-win_arm64.whl", hash = "sha256:f3be1fbb34bcdfd146240d8fb92a709d4c2c8191348580a3c044ec60fa0b4456"},
-    {file = "ruff-0.15.17.tar.gz", hash = "sha256:2ec446937fd16c8c4de2674a209cc5af64d9c6f17d21fbf1151054fa0bcf5219"},
+    {file = "ruff-0.17.8-py3-none-linux_armv6l.whl", hash = "sha256:94fd372d8e90cb23893354cc2225efcc36620659b7ecbb3c993d16c1ef1c0dae"},
+    {file = "ruff-0.17.8-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:2d0b10cb54b8b27767f1d1e4380be7073e35782706b8558b647f06d81769182b"},
+    {file = "ruff-0.17.8-py3-none-macosx_11_0_arm64.whl", hash = "sha256:c868910abb6414d441e2fd2107c26ab535f54989c9801db3779b15a4a35f92df"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:587f1062e2ad0edcee1531ec91658b4fc2380c3773c7ea94db4a4d9348002efe"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:5f911a0f292b81f9c22c5f1631e8aae7eca27a504297a49215af2eb42282bfbd"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:a075991ca59c12f20d78c89e4e461449ef91e5eb723d62aa8a471caaa753c35c"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:4df43606bfb61b83e832f78b561b77b9906e4204699ed55e56b0c5ad1fa7fb4b"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:e38042321446dd24bd5204cab6aac498f01565ee4710d84c0ffaa1bc092a8a24"},
+    {file = "ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824"},
+    {file = "ruff-0.17.8-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:32e7799f9786c9247209890d60192fb13a79dba6fbf3563b4fa36e045e46ec4e"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:fa99ad7d33d49ef792889959f9916ca37cf4ad87f5b796a36ab0dbd3c31c1e40"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:9c84f91cdd882f8ac036c1fb18f9db3dd22f4dd7c8bb3cb293269a2c11aca71c"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_i686.whl", hash = "sha256:6dc7334818f4479f68919e4e18ecc4c17915738c738b7d3124724b64356213f0"},
+    {file = "ruff-0.17.8-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:7e7c2dfccb55165da4030be2bef959aaf5e5d80aa8b4e47c6d37089ef3fcf909"},
+    {file = "ruff-0.17.8-py3-none-win32.whl", hash = "sha256:50575bffb2dca4d030675804713f9530aa96d5051af66311d42e5d791c80fdbe"},
+    {file = "ruff-0.17.8-py3-none-win_amd64.whl", hash = "sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2"},
+    {file = "ruff-0.17.8-py3-none-win_arm64.whl", hash = "sha256:905fbc444636ab1625d9344b7a73053224a1012d18341d589cdce69b8f924c04"},
+    {file = "ruff-0.17.8.tar.gz", hash = "sha256:8e95a0096bebf3ac5d6eb70e10ec8c72be80d33591d6edd1c5c6bc999650f248"},
 ]
 
 [[package]]
@@ -233,4 +233,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "254cdf9788a5e9d888645e2c042eb588816bffd0a9dbac013d7d34439bba3b0f"
+content-hash = "3e7fb23f6e5ffc26c55b96a8d9dbc3e57cd5341dfac2429cf8767696598d37ff"
