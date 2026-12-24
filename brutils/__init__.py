@@ -112,6 +112,10 @@ from brutils.date_utils import convert_date_to_text, is_holiday
 # Email Import
 from brutils.email import is_valid as is_valid_email
 
+# GTIN Imports
+from brutils.gtin import get_gtin_info
+from brutils.gtin import is_valid as is_valid_gtin
+
 # IBAN Imports
 from brutils.iban import format_iban, get_iban_info
 from brutils.iban import is_valid as is_valid_iban
@@ -130,6 +134,11 @@ from brutils.ibge.uf import (
 
 # IE Imports
 from brutils.ie import is_valid as is_valid_ie
+
+# ISBN Imports
+from brutils.isbn import format_isbn, get_isbn_info
+from brutils.isbn import is_valid as is_valid_isbn
+from brutils.isbn import parse as parse_isbn
 
 # Legal Nature imports
 from brutils.legal_nature import (
@@ -223,6 +232,9 @@ from brutils.suframa import generate as generate_suframa
 from brutils.suframa import is_valid as is_valid_suframa
 from brutils.suframa import parse as parse_suframa
 
+# VIN Imports
+from brutils.vin import is_valid as is_valid_vin
+
 # Voter ID Imports
 from brutils.voter_id import format_voter_id, get_voter_id_info
 from brutils.voter_id import generate as generate_voter_id
@@ -301,6 +313,16 @@ __all__ = [
     "is_valid_license_plate",
     "remove_symbols_license_plate",
     "parse_license_plate",
+    # GTIN
+    "is_valid_gtin",
+    "get_gtin_info",
+    # ISBN
+    "format_isbn",
+    "parse_isbn",
+    "is_valid_isbn",
+    "get_isbn_info",
+    # VIN
+    "is_valid_vin",
     # Phone
     "format_phone",
     "remove_international_dialing_code",

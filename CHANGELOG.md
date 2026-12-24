@@ -105,6 +105,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `parse_nfse_key` [#835](https://github.com/brazilian-utils/python/pull/835)
 - Utilitário `is_valid_nfse_key` [#835](https://github.com/brazilian-utils/python/pull/835)
 - Utilitário `get_nfse_key_info` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `is_valid_gtin` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `get_gtin_info` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `format_isbn` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `parse_isbn` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `is_valid_isbn` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `get_isbn_info` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `is_valid_vin` [#836](https://github.com/brazilian-utils/python/pull/836)
 
 ### Fixed
 
