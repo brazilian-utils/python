@@ -594,6 +594,21 @@ This PR adds the convert_uf_to_text utility to convert Brazilian state codes (e.
 
 [Ensure your branch is up to date with main][github-sync-pr].
 
+## Data Files
+
+The files of `brutils/data` listed below are built by the scripts of the `scripts` folder, from the official sources. Do not edit them by hand: run the script.
+
+```bash
+make build-data                     # Builds every file
+make build-data DATASETS="cbo ncm"  # Only the ones of these scripts
+```
+
+Each script downloads its source, checks the format and the number of entries, and only then writes the file. Running it again without a change in the source does not change anything. The scripts only use the Python standard library and are not part of the published package.
+
+| Script | Files | Source |
+| ------ | ----- | ------ |
+| `legal_nature` | `legal_nature.json` | [IBGE/CONCLA](https://concla.ibge.gov.br/estrutura/natjur-estrutura/natureza-juridica-2021) |
+
 ## Release a New Version
 
 Here you will find how to deploy a new production version of brutils:

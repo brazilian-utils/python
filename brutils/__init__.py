@@ -73,9 +73,16 @@ from brutils.ibge.uf import (
 from brutils.ie import is_valid as is_valid_ie
 
 # Legal Nature imports
+from brutils.legal_nature import (
+    format_legal_nature,
+    get_legal_nature,
+    get_legal_natures_by_category,
+)
+from brutils.legal_nature import generate as generate_legal_nature
 from brutils.legal_nature import get_description as get_natureza_legal_nature
 from brutils.legal_nature import is_valid as is_valid_legal_nature
 from brutils.legal_nature import list_all as list_all_legal_nature
+from brutils.legal_nature import parse as parse_legal_nature
 
 # Legal Process Imports
 from brutils.legal_process import format_legal_process, get_legal_process_info
@@ -248,6 +255,11 @@ __all__ = [
     "is_valid_legal_nature",
     "get_natureza_legal_nature",
     "list_all_legal_nature",
+    "format_legal_nature",
+    "parse_legal_nature",
+    "get_legal_nature",
+    "get_legal_natures_by_category",
+    "generate_legal_nature",
     # Passport
     "is_valid_passport",
     "remove_symbols_passport",
