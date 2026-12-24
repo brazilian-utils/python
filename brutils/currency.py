@@ -30,8 +30,14 @@ def format_currency(value: float | int | str | Decimal) -> str | None:
     """
     try:
         decimal_value = Decimal(value)
+        rounded_value = f"{decimal_value:,.2f}"
+
+        # A negative value that rounds to zero has no sign
+        if rounded_value == "-0.00":
+            rounded_value = "0.00"
+
         formatted_value = (
-            f"R$ {decimal_value:,.2f}".replace(",", "_")
+            f"R$ {rounded_value}".replace(",", "_")
             .replace(".", ",")
             .replace("_", ".")
         )

@@ -18,6 +18,13 @@ class TestFormatCurrency(TestCase):
     def test_when_value_is_zero(self):
         assert format_currency(0) == "R$ 0,00"
 
+    def test_when_negative_value_rounds_to_zero(self):
+        for value in (-0.001, -0.004, -0.0, "-0.00", Decimal("-0.0049")):
+            with self.subTest(value=value):
+                assert format_currency(value) == "R$ 0,00"
+
+        assert format_currency(-0.006) == "R$ -0,01"
+
     def test_value_decimal_replace_rounding(self):
         assert format_currency(-123236.7676) == "R$ -123.236,77"
 
