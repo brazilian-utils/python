@@ -49,6 +49,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `get_legal_nature` [#832](https://github.com/brazilian-utils/python/pull/832)
 - Utilitário `get_legal_natures_by_category` [#832](https://github.com/brazilian-utils/python/pull/832)
 - Utilitário `generate_legal_nature` [#832](https://github.com/brazilian-utils/python/pull/832)
+- Utilitário `format_boleto` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `parse_boleto` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `is_valid_boleto` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `get_boleto_info` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `generate_boleto` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `get_banks` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `get_bank_by_code` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `get_bank_by_ispb` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `is_valid_bank_account` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `is_valid_credit_card` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `format_iban` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `parse_iban` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `is_valid_iban` [#833](https://github.com/brazilian-utils/python/pull/833)
+- Utilitário `get_iban_info` [#833](https://github.com/brazilian-utils/python/pull/833)
 
 ### Fixed
 

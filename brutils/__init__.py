@@ -1,3 +1,15 @@
+# Bank Imports
+from brutils.bank import get_bank_by_code, get_bank_by_ispb, get_banks
+
+# Bank Account Imports
+from brutils.bank_account import is_valid as is_valid_bank_account
+
+# Boleto Imports
+from brutils.boleto import format_boleto, get_boleto_info
+from brutils.boleto import generate as generate_boleto
+from brutils.boleto import is_valid as is_valid_boleto
+from brutils.boleto import parse as parse_boleto
+
 # CAEPF Imports
 from brutils.caepf import format_caepf
 from brutils.caepf import is_valid as is_valid_caepf
@@ -49,6 +61,9 @@ from brutils.cpf import is_valid as is_valid_cpf
 from brutils.cpf import parse as parse_cpf
 from brutils.cpf import remove_symbols as remove_symbols_cpf
 
+# Credit Card Imports
+from brutils.credit_card import is_valid as is_valid_credit_card
+
 # Currency
 from brutils.currency import convert_real_to_text, format_currency
 
@@ -57,6 +72,11 @@ from brutils.date_utils import convert_date_to_text, is_holiday
 
 # Email Import
 from brutils.email import is_valid as is_valid_email
+
+# IBAN Imports
+from brutils.iban import format_iban, get_iban_info
+from brutils.iban import is_valid as is_valid_iban
+from brutils.iban import parse as parse_iban
 
 # IBGE Imports
 from brutils.ibge.municipality import (
@@ -251,6 +271,25 @@ __all__ = [
     # Currency
     "format_currency",
     "convert_real_to_text",
+    # Boleto
+    "format_boleto",
+    "parse_boleto",
+    "is_valid_boleto",
+    "get_boleto_info",
+    "generate_boleto",
+    # Bank
+    "get_banks",
+    "get_bank_by_code",
+    "get_bank_by_ispb",
+    # Bank Account
+    "is_valid_bank_account",
+    # Credit Card
+    "is_valid_credit_card",
+    # IBAN
+    "format_iban",
+    "parse_iban",
+    "is_valid_iban",
+    "get_iban_info",
     # Legal Nature
     "is_valid_legal_nature",
     "get_natureza_legal_nature",
