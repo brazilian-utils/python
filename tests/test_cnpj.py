@@ -55,7 +55,10 @@ class TestCNPJ(TestCase):
         self.assertIs(is_valid("1112223334445-"), False)
 
         # When CNPJ has only the same digit, returns false
-        self.assertIs(is_valid("11111111111111"), False)
+        for digit in "0123456789":
+            self.assertIs(is_valid(digit * 14), False)
+            self.assertIs(validate(digit * 14), False)
+            self.assertIsNone(format_cnpj(digit * 14))
 
         # When rest_1 is lt 2 and the 13th digit is not 0, returns False
         self.assertIs(is_valid("1111111111315"), False)
