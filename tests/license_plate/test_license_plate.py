@@ -1,7 +1,7 @@
 from unittest import TestCase, main
 from unittest.mock import patch
 
-from brutils import parse_license_plate
+from brutils import is_valid_license_plate, parse_license_plate
 from brutils.license_plate import (
     _is_valid_mercosul,
     _is_valid_old_format,
@@ -109,6 +109,18 @@ class TestParseLicensePlate(TestCase):
     def test_parse_license_plate(self):
         self.assertEqual(parse_license_plate(" abc-1d23 "), "ABC1D23")
         self.assertEqual(parse_license_plate(1234), "")
+
+
+class TestLicensePlateFormats(TestCase):
+    def test_new_mercosul_letters(self):
+        letters = {generate()[4] for _ in range(1000)}
+        self.assertEqual(letters, set("KLMNOPQRSTUVWXYZ"))
+
+    def test_format_names_in_is_valid(self):
+        self.assertIs(is_valid_license_plate("ABC1234", "LLLNNNN"), True)
+        self.assertIs(is_valid_license_plate("ABC1D34", "LLLNNNN"), False)
+        self.assertIs(is_valid_license_plate("ABC1D34", "LLLNLNN"), True)
+        self.assertIs(is_valid_license_plate("ABC1234", "LLLNLNN"), False)
 
 
 if __name__ == "__main__":

@@ -6,3 +6,7 @@ class InvalidCEP(Exception):
 
 class CEPNotFound(Exception):
     pass
+
+
+class CEPServiceError(Exception):
+    pass

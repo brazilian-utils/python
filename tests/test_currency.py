@@ -1,7 +1,7 @@
 from decimal import Decimal
 from unittest import TestCase
 
-from brutils import parse_currency
+from brutils import convert_currency_to_words, parse_currency
 from brutils.currency import convert_real_to_text, format_currency
 
 
@@ -159,3 +159,50 @@ class TestParseCurrency(TestCase):
             result = parse_currency(value)
             self.assertIsInstance(result, float)
             self.assertNotEqual(str(result), "-0.0")
+
+
+class TestFormatCurrencyOptions(TestCase):
+    def test_symbol(self):
+        self.assertEqual(format_currency(1234.5, symbol=False), "1.234,50")
+        self.assertEqual(format_currency(-1234.5, symbol=False), "-1.234,50")
+
+    def test_precision(self):
+        self.assertEqual(format_currency(1234.5678, precision=0), "R$ 1.235")
+        self.assertEqual(format_currency(1234.5, precision=3), "R$ 1.234,500")
+        self.assertEqual(format_currency(1, precision=-1), "R$ 1")
+        self.assertEqual(format_currency(-0.4, precision=0), "R$ 0")
+
+
+class TestConvertCurrencyToWords(TestCase):
+    def test_values(self):
+        cases = {
+            0: "zero reais",
+            0.001: "zero reais",
+            -0.001: "zero reais",
+            1: "um real",
+            0.01: "um centavo",
+            1.99: "um real e noventa e nove centavos",
+            1.999: "um real e noventa e nove centavos",
+            -2: "menos dois reais",
+            1_000_000: "um milhão de reais",
+            1_000_001: "um milhão e um reais",
+            Decimal("2000000.50"): "dois milhões de reais e cinquenta centavos",
+        }
+
+        for value, expected in cases.items():
+            with self.subTest(value=value):
+                self.assertEqual(convert_currency_to_words(value), expected)
+
+    def test_invalid(self):
+        for value in (None, "", "1", True, float("nan"), float("inf"), 10**15):
+            with self.subTest(value=value):
+                self.assertEqual(convert_currency_to_words(value), "")
+
+    def test_cents_beyond_float_precision(self):
+        self.assertNotIn(
+            "centavo", convert_currency_to_words(999_999_999_999_999.5)
+        )
+        self.assertIn(
+            "cinquenta centavos",
+            convert_currency_to_words(Decimal("999999999999999.5")),
+        )

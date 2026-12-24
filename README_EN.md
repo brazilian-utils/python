@@ -68,8 +68,11 @@ False
   - [get\_address\_from\_cep](#get_address_from_cep)
   - [get\_cep\_information\_from\_address](#get_cep_information_from_address)
   - [parse_cep](#parse_cep)
+  - [get_address_info_by_cep](#get_address_info_by_cep)
+  - [get_cep_info_by_address](#get_cep_info_by_address)
 - [Date](#date)
   - [convert\_date\_to_text](#convert_date_to_text)
+  - [convert_date_to_words](#convert_date_to_words)
 - [Phone](#phone)
   - [is\_valid\_phone](#is_valid_phone)
   - [format\_phone](#format_phone)
@@ -205,6 +208,8 @@ False
   - [get_state_capital](#get_state_capital)
   - [get_timezone_by_state](#get_timezone_by_state)
   - [get_regions](#get_regions)
+  - [get_state_code_by_name](#get_state_code_by_name)
+  - [get_state_name_by_code](#get_state_name_by_code)
 - [Area Code](#area-code)
   - [get_area_code_info](#get_area_code_info)
   - [get_area_codes_by_state](#get_area_codes_by_state)
@@ -220,6 +225,7 @@ False
   - [format_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
   - [parse_currency](#parse_currency)
+  - [convert_currency_to_words](#convert_currency_to_words)
 - [Boleto](#boleto)
   - [format_boleto](#format_boleto)
   - [parse_boleto](#parse_boleto)
@@ -248,6 +254,7 @@ False
   - [get_legal_nature](#get_legal_nature)
   - [get_legal_natures_by_category](#get_legal_natures_by_category)
   - [generate_legal_nature](#generate_legal_nature)
+  - [get_legal_natures](#get_legal_natures)
 - [CBO](#cbo)
   - [format_cbo](#format_cbo)
   - [parse_cbo](#parse_cbo)
@@ -451,6 +458,9 @@ string.
 Args:
 
 - cnpj (str): The CNPJ to be validated.
+- version (int, optional): 1 to accept only the numeric CNPJ, 2 to accept the
+  alphanumeric one too. With it, spaces, dots, hyphens and slashes between the
+  groups are accepted.
 
 Returns:
 
@@ -465,6 +475,8 @@ Example:
 True
 >>> is_valid_cnpj('00111222000133')
 False
+>>> is_valid_cnpj('12.ABC.345/01DE-35', version=2)
+True
 ```
 
 ### format_cnpj
@@ -641,6 +653,8 @@ This function takes a CEP (Postal Code) as input and, if it is a valid
 Args:
 
 - cep (str): The input CEP (Postal Code) to be formatted.
+- pad (bool, optional): Whether to add the zeros missing on the left. The CEP is
+  not validated then. Defaults to False.
 
 Returns:
 
@@ -657,6 +671,8 @@ Example:
 "12345-678"
 >>> format_cep("12345")
 None
+>>> format_cep(1310200, pad=True)
+'01310-200'
 ```
 
 ### remove_symbols_cep
@@ -702,6 +718,9 @@ Example:
 
 ### get_address_from_cep
 
+> **Deprecated**: it still works, but use
+> [get_address_info_by_cep](#get_address_info_by_cep) in new code.
+
 Fetches address information from a given CEP (Postal Code) using the ViaCEP API.
 
 Args:
@@ -733,6 +752,9 @@ Example:
 ```
 
 ### get_cep_information_from_address
+
+> **Deprecated**: it still works, but use
+> [get_cep_info_by_address](#get_cep_info_by_address) in new code.
 
 Fetches CEP (Postal Code) options from a given address using the ViaCEP API.
 
@@ -788,9 +810,84 @@ Example:
 '01310200'
 ```
 
+### get_address_info_by_cep
+
+Fetches the address of a CEP from several services at the same time and returns
+the first answer. It uses the network.
+
+Args:
+
+- cep (str or int): The CEP, with or without symbols.
+- providers (list[str], optional): The services to ask: "viacep", "widenet" and
+  "brasilapi". Defaults to ViaCEP and BrasilAPI.
+- timeout_ms (int or float, optional): The maximum time to wait, in
+  milliseconds. By default there is no limit.
+
+Returns:
+
+- AddressInfo: The address, with the CEP in digits.
+
+Raises:
+
+- InvalidCEP: If the CEP does not have 8 digits.
+- ValueError: If there is no known service in the list or the time is not a
+  positive number.
+- CEPNotFound: If the CEP does not exist.
+- CEPServiceError: If every service failed or the time ran out.
+
+Example:
+
+```python
+>>> from brutils import get_address_info_by_cep
+>>> get_address_info_by_cep("01310-100")
+{'cep': '01310100',
+ 'state': 'SP',
+ 'city': 'São Paulo',
+ 'neighborhood': 'Bela Vista',
+ 'street': 'Avenida Paulista'}
+```
+
+### get_cep_info_by_address
+
+Looks up every CEP of a street in ViaCEP. It uses the network.
+
+Args:
+
+- federal_unit (str): The code of the state.
+- city (str): The name of the city, with at least 3 characters.
+- street (str): The name of the street, or part of it, with at least 3
+  characters.
+
+Returns:
+
+- list[CepAddressInfo]: The records as ViaCEP returns them.
+
+Raises:
+
+- ValueError: If the state, the city or the street is invalid.
+- CEPNotFound: If there is no CEP for the address.
+- CEPServiceError: If ViaCEP answers with an error.
+- URLError: If the connection fails.
+
+Example:
+
+```python
+>>> from brutils import get_cep_info_by_address
+>>> get_cep_info_by_address(
+...     "SP",
+...     "São Paulo",
+...     "Avenida Paulista")[0]["cep",
+... )
+'01311-000'
+```
+
 ## Date
 
 ### convert_date_to_text
+
+> **Deprecated**: it still works, but use
+> [convert_date_to_words](#convert_date_to_words) in new code.
+
 Convert a brazilian date (dd/mm/yyyy) format in their portuguese textual representation.
 
 Args:
@@ -813,6 +910,35 @@ None
 >>> convert_date_to_text("1/08/2024")
 "Primeiro de agosto de dois mil e vinte e quatro"
 ````
+
+### convert_date_to_words
+
+Writes a date in words.
+
+Args:
+
+- date (date or str): The date. A string has the format "dd/mm/yyyy" or
+  "yyyy-mm-dd".
+- style (str, optional): "full" (default) writes everything in words, "month"
+  only the month.
+- weekday (bool, optional): Whether to start with the day of the week. Defaults
+  to False.
+
+Returns:
+
+- str: The date in lowercase words, "" if it is invalid.
+
+Example:
+
+```python
+>>> from brutils import convert_date_to_words
+>>> convert_date_to_words("01/03/2024")
+'primeiro de março de dois mil e vinte e quatro'
+>>> convert_date_to_words("2024-03-01", style="month")
+'1º de março de 2024'
+>>> convert_date_to_words("01/03/2024", style="month", weekday=True)
+'sexta-feira, 1º de março de 2024'
+```
 
 ## Phone
 
@@ -841,6 +967,17 @@ Args:
   - if not specified, it validates for either.
   - optional
 
+- accept (list[str]):
+  - the types to accept: 'mobile', 'landline' and 'service' (0800, 4004, 190...)
+  - it replaces the type parameter
+  - optional
+
+- version (int):
+  - 1, or 2 to refuse the satellite numbers, which start with 700
+  - with accept or version, symbols and the country code are accepted, and the
+    area code must exist
+  - optional
+
 Returns:
 
 - bool: True if the phone number is valid. False otherwise.
@@ -851,9 +988,11 @@ Example:
 >>> from brutils import is_valid_phone
 >>> is_valid_phone('11994029275')
 True
->>> is_valid_mobile_phone('11994029275', 'mobile')
+>>> is_valid_phone('11994029275', 'mobile')
 True
->>> is_valid_landline_phone('1938814933', 'landline')
+>>> is_valid_phone('1938814933', 'landline')
+True
+>>> is_valid_phone('08001234567', accept=['service'])
 True
 ```
 
@@ -863,11 +1002,17 @@ Format a phone number for visual display. This function takes a string represent
 
 Args:
 
-- phone (str): A string representing a phone number.
+- phone (str or int): The phone number.
+- mask (str, optional): "sn" for the number without the DDD, "nanp" for the DDD
+  in parentheses, "international", "e164", "service" (0800, 4004, 190...) or
+  "auto", which chooses one by the value. With it, an incomplete value is
+  formatted as far as it goes, and the number is not validated.
+- obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+  False. The mask is "sn" if none is given.
 
 Returns:
 
-- str: The formatted phone number for display or None if it is not valid.
+- str: The formatted phone number for display or None if it is not valid and neither mask nor obfuscate is given.
 
 Example:
 
@@ -879,6 +1024,10 @@ Example:
 '(16)3501-4415'
 >>> format_phone("333333")
 None
+>>> format_phone("11994029275", mask="nanp")
+'(11) 99402-9275'
+>>> format_phone("11994029275", mask="nanp", obfuscate=True)
+'(11) *****-**75'
 ```
 
 ### remove_symbols_phone
@@ -939,9 +1088,9 @@ Generates a valid random phone number.
 
 Args:
 
-- type (str): It can be "landline" or "mobile".
+- type (str): It can be "landline", "mobile" or "service".
                 If not specified, the function generates
-                a random number of any type.
+                a random landline or mobile number.
 
 Returns:
 
@@ -1324,9 +1473,9 @@ Exemplo:
 False
 >>> is_valid_cnh("A2C45678901")
 False
->>> is_valid_cnh("98765432100")
+>>> is_valid_cnh("09770304734")
 True
->>> is_valid_cnh("987654321-00")
+>>> is_valid_cnh("097703047-34")
 True
 ```
 
@@ -1960,7 +2109,7 @@ it only validates the format of the string.
 Args:
 
 - license_plate (str): A license plate string.
-- type (str): "old_format" or "mercosul".
+- type (str): "old_format" (or "LLLNNNN") or "mercosul" (or "LLLNLNN").
                 If not specified, checks for one or another.
 
 Returns:
@@ -2120,9 +2269,9 @@ Example:
 
 ```python
 from brutils import get_format_license_plate
->>> get_format_license_plate("ABC123")
+>>> get_format_license_plate("ABC1234")
 "LLLNNNN"
->>> get_format_license_plate("abc123")
+>>> get_format_license_plate("abc1234")
 "LLLNNNN"
 >>> get_format_license_plate("ABC1D23")
 "LLLNLNN"
@@ -2481,6 +2630,8 @@ Args:
 
 - legal_process_id (str): A 20-digits string representing the legal
                             process ID.
+- pad (bool, optional): Whether to add the zeros missing on the left. Symbols
+  and integers are accepted then. Defaults to False.
 
 Returns:
 
@@ -2496,6 +2647,8 @@ Example:
 '0000000-00.0000.0.00.0000'
 >>> format_legal_process("123")
 None
+>>> format_legal_process('2080-25.2012.5.15.0049', pad=True)
+'0002080-25.2012.5.15.0049'
 ```
 
 ### remove_symbols_legal_process
@@ -2730,6 +2883,10 @@ Example:
 ## IBGE
 
 ### convert_code_to_uf
+
+> **Deprecated**: it still works, but use
+> [get_state_by_ibge_code](#get_state_by_ibge_code) in new code.
+
 Converts a given IBGE code (2-digit string) to its corresponding UF (state abbreviation).
 
 Args:
@@ -2805,6 +2962,10 @@ Example:
 ```
 
 ### convert_uf_to_name
+
+> **Deprecated**: it still works, but use
+> [get_state_name_by_code](#get_state_name_by_code) in new code.
+
 Converts a Brazilian UF code (e.g., 'SP') to the state's full name ('São Paulo').
 
 The lookup is case-insensitive and ignores surrounding whitespace.
@@ -2826,6 +2987,10 @@ Example:
 ```
 
 ### convert_name_to_uf
+
+> **Deprecated**: it still works, but use
+> [get_state_code_by_name](#get_state_code_by_name) in new code.
+
 Converts a Brazilian state name to its UF code.
 
 This function takes the full name of a Brazilian state and returns its corresponding two-letter UF code. The comparison is case-insensitive and ignores accents.
@@ -3045,6 +3210,52 @@ Example:
  {'code': 'SE', 'name': 'Sudeste', 'ibge_code': 3},
  {'code': 'S', 'name': 'Sul', 'ibge_code': 4},
  {'code': 'CO', 'name': 'Centro-Oeste', 'ibge_code': 5}]
+```
+
+### get_state_code_by_name
+
+Gets the code of a Brazilian state from its name. Accents, case and extra
+whitespace are ignored.
+
+Args:
+
+- name (str): The name of the state.
+
+Returns:
+
+- str or None: The code, None if the name is not found.
+
+Example:
+
+```python
+>>> from brutils import get_state_code_by_name
+>>> get_state_code_by_name("São Paulo")
+'SP'
+>>> get_state_code_by_name("rio  grande do sul")
+'RS'
+```
+
+### get_state_name_by_code
+
+Gets the name of a Brazilian state from its code. Case and surrounding
+whitespace are ignored.
+
+Args:
+
+- code (str): The code of the state.
+
+Returns:
+
+- str or None: The name, None if the code is not found.
+
+Example:
+
+```python
+>>> from brutils import get_state_name_by_code
+>>> get_state_name_by_code("SP")
+'São Paulo'
+>>> get_state_name_by_code("rj")
+'Rio de Janeiro'
 ```
 
 ## Area Code
@@ -3313,7 +3524,9 @@ formatted by adding the R$ symbol as a prefix, a comma as a decimal separator, a
 period as a thousands grouper.
 
 Args:
-  * float or Decimal: A number with or without decimal places.
+  * value (float, int, str or Decimal): A number with or without decimal places.
+  * symbol (bool, optional): Whether to add the R$ symbol. Defaults to True.
+  * precision (int, optional): The number of decimal places, from 0 to 20. Defaults to 2.
 
 Returns:
   * str or None: The number formatted following the Brazilian standard.
@@ -3326,11 +3539,16 @@ Example:
 'R$ 1.259,03'
 >>> format_currency(0)
 'R$ 0,00'
+>>> format_currency(1234.5, symbol=False, precision=3)
+'1.234,500'
 >>> format_currency("not a number")
 None
 ```
 
 ### convert_real_to_text
+
+> **Deprecated**: it still works, but use
+> [convert_currency_to_words](#convert_currency_to_words) in new code.
 
 Converts a given monetary value in Brazilian Reais to its textual representation. It takes a decimal number representing a monetary value in Reais and converts it to a string with the amount written out in Brazilian Portuguese. It handles both the integer part (Reais) and the fractional part (centavos), respecting the correct grammar for singular and plural cases, as well as special cases like zero and negative values.
 
@@ -3390,6 +3608,30 @@ Example:
 1234.56
 >>> parse_currency("-10,5")
 -10.5
+```
+
+### convert_currency_to_words
+
+Writes an amount in reais in words. Digits past the cents are dropped.
+
+Args:
+
+- amount (int or float or Decimal): The amount.
+
+Returns:
+
+- str: The amount in lowercase words, "" if it is invalid.
+
+Example:
+
+```python
+>>> from brutils import convert_currency_to_words
+>>> convert_currency_to_words(1523.45)
+'mil quinhentos e vinte e três reais e quarenta e cinco centavos'
+>>> convert_currency_to_words(-1)
+'menos um real'
+>>> convert_currency_to_words(1000000)
+'um milhão de reais'
 ```
 
 ## Boleto
@@ -3780,6 +4022,9 @@ None
 
 ### list_all_legal_nature
 
+> **Deprecated**: it still works, but use
+> [get_legal_natures](#get_legal_natures) in new code.
+
 Returns a copy of the complete dictionary `{code: description}`.
 
 **Returns**
@@ -3928,6 +4173,31 @@ Example:
 >>> from brutils import generate_legal_nature
 >>> generate_legal_nature()
 "2062"
+```
+
+### get_legal_natures
+
+Gets every Brazilian legal nature.
+
+Args:
+
+- include_legacy (bool, optional): Whether to include the codes no longer in
+  force. Defaults to False.
+
+Returns:
+
+- dict[str, str]: The description of each code.
+
+Example:
+
+```python
+>>> from brutils import get_legal_natures
+>>> get_legal_natures()["2062"]
+'Sociedade Empresária Limitada'
+>>> len(get_legal_natures())
+92
+>>> len(get_legal_natures(include_legacy=True))
+100
 ```
 
 ## CBO

@@ -48,5 +48,11 @@
     {"args": ["123_456_789_09"], "returns": null},
     {"args": [""], "returns": null},
     {"args": ["__proto__"], "returns": null}
+  ],
+  "generate_cpf": [
+    {"args": [], "satisfies": "is_valid_cpf", "repeat": 5},
+    {"args": ["SP"], "matches": "^[0-9]{8}8[0-9]{2}$", "repeat": 5},
+    {"args": ["sp"], "matches": "^[0-9]{8}8[0-9]{2}$", "repeat": 5},
+    {"args": [" rs "], "matches": "^[0-9]{8}0[0-9]{2}$", "repeat": 5}
   ]
 }

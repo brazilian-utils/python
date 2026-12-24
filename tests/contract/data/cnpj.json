@@ -52,5 +52,25 @@
     {"args": ["12.345.678/0001-95x"], "returns": null},
     {"args": ["12_345_678_0001_95"], "returns": null},
     {"args": [""], "returns": null}
+  ],
+  "generate_cnpj": [
+    {"args": [], "satisfies": "is_valid_cnpj", "repeat": 5},
+    {"args": [], "matches": "^[0-9]{8}([1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])[0-9]{2}$", "repeat": 20},
+    {"args": [], "kwargs": {"branch": 3}, "matches": "^[0-9]{8}0003[0-9]{2}$", "repeat": 5},
+    {"args": [2], "matches": "^[0-9A-Z]{8}([1-9A-Z][0-9A-Z]{3}|0[1-9A-Z][0-9A-Z]{2}|00[1-9A-Z][0-9A-Z]|000[1-9A-Z])[0-9]{2}$", "repeat": 20},
+    {"args": [], "kwargs": {"alphanumeric": 2, "branch": 1}, "matches": "^[0-9A-Z]{8}0001[0-9]{2}$"},
+    {"args": [], "kwargs": {"branch": 0}, "matches": "^[0-9]{14}$"},
+    {"args": [], "kwargs": {"branch": 9999}, "matches": "^[0-9]{8}9999[0-9]{2}$"},
+    {"args": [], "kwargs": {"branch": 42}, "matches": "^[0-9]{8}0042[0-9]{2}$"},
+    {"args": [2], "matches": "^[0-9A-Z]{14}$"}
+  ],
+  "is_valid_cnpj": [
+    {"args": ["Q0SLFMBD7VX400"], "kwargs": {"version": 2}, "returns": false},
+    {"args": ["00000000000000"], "kwargs": {"version": 2}, "returns": false},
+    {"args": ["!1Z000000000039"], "kwargs": {"version": 2}, "returns": false},
+    {"args": ["1Z000000000039!"], "kwargs": {"version": 2}, "returns": false},
+    {"args": ["1Z 000 000 0000 39"], "kwargs": {"version": 2}, "returns": true},
+    {"args": ["q0slfmbd7vx439"], "kwargs": {"version": 2}, "returns": true},
+    {"args": ["1z000000000039"], "kwargs": {"version": 2}, "returns": true}
   ]
 }

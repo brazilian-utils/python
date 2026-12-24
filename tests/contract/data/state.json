@@ -129,5 +129,38 @@
   ],
   "get_regions": [
     {"args": [], "returns": [{"code": "N", "name": "Norte", "ibge_code": 1}, {"code": "NE", "name": "Nordeste", "ibge_code": 2}, {"code": "SE", "name": "Sudeste", "ibge_code": 3}, {"code": "S", "name": "Sul", "ibge_code": 4}, {"code": "CO", "name": "Centro-Oeste", "ibge_code": 5}]}
+  ],
+  "get_state_code_by_name": [
+    {"args": ["São Paulo"], "returns": "SP"},
+    {"args": ["Sao Paulo"], "returns": "SP"},
+    {"args": ["sao paulo"], "returns": "SP"},
+    {"args": ["  São Paulo  "], "returns": "SP"},
+    {"args": ["Rio Grande do Norte"], "returns": "RN"},
+    {"args": ["Distrito Federal"], "returns": "DF"},
+    {"args": ["Neverland"], "returns": null},
+    {"args": [""], "returns": null},
+    {"args": ["SAO PAULO"], "returns": "SP"},
+    {"args": ["Rio  de  Janeiro"], "returns": "RJ"},
+    {"args": ["Rio\tde\nJaneiro"], "returns": "RJ"},
+    {"args": ["  sao   paulo  "], "returns": "SP"},
+    {"args": ["  sao PAULO  "], "returns": "SP"},
+    {"args": ["ceara"], "returns": "CE"},
+    {"args": ["rio grande do sul"], "returns": "RS"},
+    {"args": ["Rio Grande do Sul"], "returns": "RS"},
+    {"args": ["saopaulo"], "returns": null},
+    {"args": ["Mato Grosso"], "returns": "MT"},
+    {"args": ["Mato Großo"], "returns": null},
+    {"args": ["   "], "returns": null}
+  ],
+  "get_state_name_by_code": [
+    {"args": ["SP"], "returns": "São Paulo"},
+    {"args": ["sp"], "returns": "São Paulo"},
+    {"args": ["  RJ  "], "returns": "Rio de Janeiro"},
+    {"args": ["DF"], "returns": "Distrito Federal"},
+    {"args": ["ZZ"], "returns": null},
+    {"args": [""], "returns": null},
+    {"args": ["Sp"], "returns": "São Paulo"},
+    {"args": ["  rj  "], "returns": "Rio de Janeiro"},
+    {"args": ["   "], "returns": null}
   ]
 }

@@ -20,9 +20,15 @@ class TestGenerateCNH(TestCase):
             self.assertIs(is_valid_cnh(generate_cnh()), True)
 
     def test_generate_cnh_draws_again(self):
-        # Repeated digits, then a first remainder of 10
         with patch(
-            "brutils.cnh._random_digits",
-            side_effect=["111111111", "752062645", "976256556"],
+            "brutils.cnh._random_digits", side_effect=["111111111", "976256556"]
         ):
             self.assertEqual(generate_cnh(), "97625655678")
+
+    def test_first_remainder_of_10(self):
+        # 2 is subtracted from the second remainder
+        with patch("brutils.cnh._random_digits", return_value="752062645"):
+            self.assertEqual(generate_cnh(), "75206264506")
+
+        self.assertIs(is_valid_cnh("75206264506"), True)
+        self.assertIs(is_valid_cnh("75206264508"), False)

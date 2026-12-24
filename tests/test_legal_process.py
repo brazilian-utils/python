@@ -1,8 +1,10 @@
 from datetime import datetime
 from unittest import TestCase, main
+from unittest.mock import patch
 
 from brutils import get_legal_process_info
 from brutils.legal_process import (
+    SEGMENTS,
     _checksum,
     format_legal_process,
     generate,
@@ -28,6 +30,20 @@ class TestLegalProcess(TestCase):
         self.assertIsNone(format_legal_process("2314194582005507"))
         self.assertIsNone(format_legal_process("0000000000000000000000000"))
         self.assertIsNone(format_legal_process("0000000000000000000asdasd"))
+
+    def test_format_legal_process_with_pad(self):
+        for value in ("20802520125150049", "2080-25.2012.5.15.0049"):
+            self.assertIsNone(format_legal_process(value))
+            self.assertEqual(
+                format_legal_process(value, pad=True),
+                "0002080-25.2012.5.15.0049",
+            )
+
+        self.assertEqual(
+            format_legal_process(12345678, pad=True),
+            "0000000-00.0001.2.34.5678",
+        )
+        self.assertEqual(format_legal_process("", pad=True), "")
 
     def test_remove_symbols(self):
         self.assertEqual(
@@ -100,6 +116,47 @@ class TestGetLegalProcessInfo(TestCase):
     def test_invalid(self):
         for value in ("", "123", "abc", None, 123):
             self.assertIsNone(get_legal_process_info(value))
+
+
+class TestLegalProcessTribunals(TestCase):
+    def test_every_tribunal(self):
+        for segment, (_, tribunals) in SEGMENTS.items():
+            for tribunal in range(100):
+                rest = f"2024{segment}{tribunal:02d}0001"
+                digits = f"0000001{_checksum(int('0000001' + rest))}{rest}"
+
+                with self.subTest(digits=digits):
+                    self.assertIs(is_valid(digits), tribunal in tribunals)
+
+    def test_is_valid_does_not_raise(self):
+        for value in (None, 10188748320234018200, "", "1", "0" * 20, "²" * 20):
+            with self.subTest(value=value):
+                self.assertIs(is_valid(value), False)
+
+    def test_generate_every_segment(self):
+        year = datetime.now().year
+
+        for orgao in range(1, 10):
+            for _ in range(50):
+                legal_process = generate(year, orgao)
+                self.assertIs(is_valid(legal_process), True)
+                self.assertEqual(legal_process[9:14], f"{year}{orgao}")
+
+    def test_generate_invalid(self):
+        for args in (
+            (10000, 1),
+            ("2099", 1),
+            (None, 0),
+            (None, 10),
+            (None, "1"),
+        ):
+            with self.subTest(args=args):
+                self.assertIsNone(generate(*args))
+
+    def test_generate_reads_the_clock_on_each_call(self):
+        with patch("brutils.legal_process.datetime") as mock_datetime:
+            mock_datetime.now.return_value.year = 2050
+            self.assertEqual(generate()[9:13], "2050")
 
 
 if __name__ == "__main__":

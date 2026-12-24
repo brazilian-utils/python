@@ -208,7 +208,7 @@ def validate(cnpj: str) -> bool:
     )
 
 
-def is_valid(cnpj: str) -> bool:
+def is_valid(cnpj: str, version: int | None = None) -> bool:
     """
     Returns whether or not the verifying checksum digits of the given `cnpj`
     match its base number.
@@ -218,6 +218,9 @@ def is_valid(cnpj: str) -> bool:
 
     Args:
         cnpj (str): The CNPJ to be validated, a 14-digit string
+        version (int, optional): 1 to accept only the numeric CNPJ, 2 to accept
+            the alphanumeric one too. With it, spaces, dots, hyphens and
+            slashes between the groups are accepted.
 
     Returns:
         bool: True if the checksum digits match the base number,
@@ -228,7 +231,21 @@ def is_valid(cnpj: str) -> bool:
         True
         >>> is_valid("00111222000133")
         False
+        >>> is_valid("12.ABC.345/01DE-35", version=2)
+        True
+        >>> is_valid("12.ABC.345/01DE-35", version=1)
+        False
     """
+
+    if version is not None:
+        if not isinstance(cnpj, str) or not MASKED_CNPJ_REGEX.fullmatch(
+            cnpj.strip()
+        ):
+            return False
+
+        clean_cnpj = _only_alphanumeric(cnpj)
+
+        return (version == 2 or clean_cnpj.isdigit()) and validate(clean_cnpj)
 
     return isinstance(cnpj, str) and validate(cnpj)
 

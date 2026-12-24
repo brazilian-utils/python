@@ -147,10 +147,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `parse_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
 - Utilitário `remove_symbols_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
 - Utilitário `generate_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
+- Utilitário `convert_currency_to_words` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Utilitário `convert_date_to_words` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Utilitário `get_address_info_by_cep` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Utilitário `get_cep_info_by_address` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Utilitário `get_legal_natures` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Utilitário `get_state_code_by_name` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Utilitário `get_state_name_by_code` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Parâmetros `symbol` e `precision` em `format_currency` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Parâmetro `pad` em `format_cep` e `format_legal_process` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Parâmetro `version` em `is_valid_cnpj` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Parâmetros `mask` e `obfuscate` em `format_phone` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Parâmetros `accept` e `version` em `is_valid_phone` e tipo `service` em `generate_phone` [#843](https://github.com/brazilian-utils/python/pull/843)
+- Formatos `LLLNNNN` e `LLLNLNN` no parâmetro `type` de `is_valid_license_plate` [#843](https://github.com/brazilian-utils/python/pull/843)
+
+### Deprecated
+
+- `convert_real_to_text`: use `convert_currency_to_words` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `convert_date_to_text`: use `convert_date_to_words` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `get_address_from_cep`: use `get_address_info_by_cep` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `get_cep_information_from_address`: use `get_cep_info_by_address` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `list_all_legal_nature`: use `get_legal_natures` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `convert_name_to_uf`: use `get_state_code_by_name` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `convert_uf_to_name`: use `get_state_name_by_code` [#843](https://github.com/brazilian-utils/python/pull/843)
+- `convert_code_to_uf`: use `get_state_by_ibge_code` [#843](https://github.com/brazilian-utils/python/pull/843)
 
 ### Fixed
 
 - Cálculo do dígito verificador em `is_valid_legal_process` e `generate_legal_process`, que rejeitava números de processo reais e gerava números inválidos [#785](https://github.com/brazilian-utils/python/pull/785)
+- `is_valid_cnh` aceita as CNHs em que o primeiro resto é 10 [#843](https://github.com/brazilian-utils/python/pull/843)
+- `is_valid_legal_process` reconhece todos os tribunais da Resolução CNJ 65/2008 e não lança mais exceção [#843](https://github.com/brazilian-utils/python/pull/843)
+- `generate_legal_process` calcula o ano e o órgão a cada chamada [#843](https://github.com/brazilian-utils/python/pull/843)
+- `generate_phone` só usa DDDs existentes [#843](https://github.com/brazilian-utils/python/pull/843)
+- `generate_license_plate` só gera letras de placas Mercosul novas [#843](https://github.com/brazilian-utils/python/pull/843)
+- `generate_cep` só gera CEPs das faixas dos estados [#843](https://github.com/brazilian-utils/python/pull/843)
 
 ## [2.5.0] - 2026-06-30
 
