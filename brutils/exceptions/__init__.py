@@ -1,1 +1,1 @@
-from .cep import CEPNotFound, InvalidCEP
+from .cep import CEPNotFound, CEPServiceError, InvalidCEP

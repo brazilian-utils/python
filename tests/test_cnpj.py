@@ -56,7 +56,10 @@ class TestCNPJ(TestCase):
         self.assertIs(is_valid("1112223334445-"), False)
 
         # When CNPJ has only the same digit, returns false
-        self.assertIs(is_valid("11111111111111"), False)
+        for digit in "0123456789":
+            self.assertIs(is_valid(digit * 14), False)
+            self.assertIs(validate(digit * 14), False)
+            self.assertIsNone(format_cnpj(digit * 14))
 
         # When rest_1 is lt 2 and the 13th digit is not 0, returns False
         self.assertIs(is_valid("1111111111315"), False)
@@ -75,6 +78,26 @@ class TestCNPJ(TestCase):
         # When CNPJ is valid
         self.assertIs(is_valid("34665388000161"), True)
         self.assertIs(is_valid("01838723000127"), True)
+
+    def test_is_valid_with_version(self):
+        for cnpj, version_1, version_2 in (
+            ("03560714000142", True, True),
+            (" 03.560.714/0001-42 ", True, True),
+            ("12ABC34501DE35", False, True),
+            ("12.abc.345/01de-35", False, True),
+            ("12ABC34501DE34", False, False),
+            ("11111111111111", False, False),
+            ("0356071400014", False, False),
+            ("", False, False),
+            (None, False, False),
+            (3560714000142, False, False),
+        ):
+            with self.subTest(cnpj=cnpj):
+                self.assertIs(is_valid(cnpj, version=1), version_1)
+                self.assertIs(is_valid(cnpj, version=2), version_2)
+
+        self.assertIs(is_valid("12ABC34501DE35"), True)
+        self.assertIs(is_valid("03.560.714/0001-42"), False)
 
     def test_generate(self):
         for _ in range(10_000):

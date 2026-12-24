@@ -11,5 +11,21 @@
     {"args": ["KDS4W15"], "returns": "KDS4W15"},
     {"args": ["KDS4W16"], "returns": "KDS4W16"},
     {"args": ["abc1d23xyz"], "returns": "ABC1D23"}
+  ],
+  "get_format_license_plate": [
+    {"args": ["WDG1S21"], "returns": "LLLNLNN"},
+    {"args": ["WDG1S22"], "returns": "LLLNLNN"},
+    {"args": ["wdg1s21"], "returns": "LLLNLNN"},
+    {"args": ["GJG8U81"], "returns": "LLLNLNN"},
+    {"args": ["GJG8U82"], "returns": "LLLNLNN"},
+    {"args": ["gjg8u81"], "returns": "LLLNLNN"},
+    {"args": ["KDS4W15"], "returns": "LLLNLNN"},
+    {"args": ["KDS4W16"], "returns": "LLLNLNN"},
+    {"args": ["kds4w15"], "returns": "LLLNLNN"},
+    {"args": ["ABC1234"], "returns": "LLLNNNN"},
+    {"args": ["ABC1D23"], "returns": "LLLNLNN"},
+    {"args": ["ABC12D3"], "returns": null},
+    {"args": ["ABC1234EXTRA"], "returns": null},
+    {"args": ["invalid"], "returns": null}
   ]
 }

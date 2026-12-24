@@ -3,6 +3,7 @@ from unittest import TestCase, main
 from brutils import (
     generate_legal_nature,
     get_legal_nature,
+    get_legal_natures,
     get_legal_natures_by_category,
     is_valid_legal_nature,
     list_all_legal_nature,
@@ -122,6 +123,26 @@ class TestLegalNatureTable(TestCase):
             self.assertIs(
                 get_legal_nature(generate_legal_nature())["legacy"], False
             )
+
+
+class TestGetLegalNatures(TestCase):
+    def test_get_legal_natures(self):
+        current = get_legal_natures()
+        every = get_legal_natures(include_legacy=True)
+
+        self.assertEqual(len(current), 92)
+        self.assertEqual(len(every), 100)
+        self.assertLess(current.items(), every.items())
+
+        for code in every:
+            with self.subTest(code=code):
+                legal_nature = get_legal_nature(code)
+                self.assertEqual(legal_nature["description"], every[code])
+                self.assertIs(legal_nature["legacy"], code not in current)
+
+    def test_returns_copy(self):
+        get_legal_natures().clear()
+        self.assertEqual(len(get_legal_natures()), 92)
 
 
 if __name__ == "__main__":

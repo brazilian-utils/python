@@ -41,5 +41,8 @@
     {"args": ["0191"], "returns": null},
     {"args": ["ab102385010671"], "returns": null},
     {"args": ["1023_8501_06_71"], "returns": null}
+  ],
+  "generate_voter_id": [
+    {"args": [], "satisfies": "is_valid_voter_id", "repeat": 5}
   ]
 }

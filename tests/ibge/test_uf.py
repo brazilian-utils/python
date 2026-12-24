@@ -7,6 +7,8 @@ from brutils import (
     get_state_by_cep,
     get_state_by_ibge_code,
     get_state_capital,
+    get_state_code_by_name,
+    get_state_name_by_code,
     get_states,
     get_states_by_region,
     get_timezone_by_state,
@@ -217,3 +219,21 @@ class TestStates(TestCase):
         self.assertEqual(get_state_by_cep("73000-000")["code"], "DF")
         self.assertIsNone(get_state_by_cep("00000-000"))
         self.assertIsNone(get_state_by_cep("123"))
+
+    def test_code_and_name(self):
+        for state in get_states():
+            with self.subTest(state=state["code"]):
+                self.assertEqual(
+                    get_state_name_by_code(f" {state['code'].lower()} "),
+                    state["name"],
+                )
+                self.assertEqual(
+                    get_state_code_by_name(f"\t{state['name'].upper()} "),
+                    state["code"],
+                )
+
+    def test_code_and_name_not_found(self):
+        for value in (None, 35, "", "XX", "S P"):
+            with self.subTest(value=value):
+                self.assertIsNone(get_state_name_by_code(value))
+                self.assertIsNone(get_state_code_by_name(value))

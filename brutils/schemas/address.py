@@ -12,3 +12,17 @@ class Address(TypedDict):
     gia: str
     ddd: str
     siafi: str
+
+
+class CepAddressInfo(Address, total=False):
+    unidade: str
+    estado: str
+    regiao: str
+
+
+class AddressInfo(TypedDict):
+    cep: str
+    state: str
+    city: str
+    neighborhood: str
+    street: str

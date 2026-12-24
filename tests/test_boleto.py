@@ -68,6 +68,12 @@ class TestBoleto(TestCase):
             self.assertEqual(info["expiration_date"], expected)
             self.assertIs(type(info["expiration_date"]), date)
 
+    def test_due_date_outside_the_window(self):
+        # In 2010, factor 1000 is 3469 days before or 5531 days after: both
+        # are outside the FEBRABAN window, and the closest date is used.
+        info = get_boleto_info(self._with_factor("1000"), date(2010, 1, 1))
+        self.assertEqual(info["expiration_date"], date(2000, 7, 3))
+
     def test_without_due_date(self):
         info = get_boleto_info(self._with_factor("0000"))
         self.assertIsNone(info["expiration_date"])

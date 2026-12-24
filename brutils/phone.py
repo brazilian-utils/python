@@ -1,10 +1,18 @@
 import re
 from random import choice, randint
+from typing import Literal
 
-from brutils._internals import _load_data, _only_digits
+from brutils._internals import (
+    _apply_mask,
+    _load_data,
+    _only_digits,
+    _random_digits,
+)
 
 PHONE_CHARACTERS_REGEX = re.compile(r"[0-9\s()+./-]*")
 COUNTRY_CODE_REGEX = re.compile(r"\s*(?:\+|00)\s*55")
+PHONE_TYPES = ("mobile", "landline", "service")
+SUBSCRIBER_LENGTH = 9
 LANDLINE_LENGTH = 10
 MOBILE_LENGTH = 11
 SATELLITE_PREFIX = "700"
@@ -20,18 +28,45 @@ UTILITY_CODES = (
     "180 181 185 188 190 191 192 193 194 195 196 197 198 199"
 ).split()
 
+# The mask of a landline and the one of a mobile phone
+PHONE_MASKS = {
+    "sn": ("00000-0000", "00000-0000"),
+    "nanp": ("(00) 0000-0000", "(00) 00000-0000"),
+    "international": ("+00 00 0000-0000", "+00 00 00000-0000"),
+    "e164": ("+000000000000", "+0000000000000"),
+}
+OBFUSCATED_PHONE_MASKS = {
+    "sn": ("*****-**00", "*****-**00"),
+    "nanp": ("(00) ****-**00", "(00) *****-**00"),
+    "international": ("+00 00 ****-**00", "+00 00 *****-**00"),
+    "e164": ("+0000******00", "+0000*******00"),
+}
+
 
 # FORMATTING
 ############
-def format_phone(phone: str) -> str | None:
+def format_phone(
+    phone: str | int,
+    mask: Literal["sn", "nanp", "international", "e164", "service", "auto"]
+    | None = None,
+    obfuscate: bool = False,
+) -> str | None:
     """
     Function responsible for formatting a telephone number
 
     Args:
-        phone_number (str): The phone number to format.
+        phone (str or int): The phone number to format.
+        mask (str, optional): "sn" for the number without the DDD, "nanp" for
+            the DDD in parentheses, "international", "e164", "service" (0800,
+            4004, 190...) or "auto", which chooses one by the value. With it,
+            an incomplete value is formatted as far as it goes, and it does not
+            check if the number is valid.
+        obfuscate (bool, optional): Whether to hide digits with "*". Defaults
+            to False. The mask is "sn" if none is given.
 
     Returns:
-        str: The formatted phone number, or None if the number is not valid.
+        str: The formatted phone number, or None if the number is not valid and
+            neither mask nor obfuscate is given.
 
 
     >>> format_phone("11994029275")
@@ -39,7 +74,14 @@ def format_phone(phone: str) -> str | None:
     >>> format_phone("1635014415")
     '(16)3501-4415'
     >>> format_phone("333333")
+    >>> format_phone("11994029275", mask="nanp")
+    '(11) 99402-9275'
+    >>> format_phone("1635014415", mask="international")
+    '+55 16 3501-4415'
     """
+    if mask or obfuscate:
+        return _format_with_mask(phone, mask or "sn", obfuscate)
+
     if not is_valid(phone):
         return None
 
@@ -47,6 +89,79 @@ def format_phone(phone: str) -> str | None:
     phone_number = phone[2:]
 
     return f"({ddd}){phone_number[:-4]}-{phone_number[-4:]}"
+
+
+def _format_with_mask(phone: str | int, mask: str, obfuscate: bool) -> str:
+    """
+    Format a phone number with a mask of format_phone, as far as it goes.
+
+    Args:
+        phone (str or int): The phone number, with or without the country code.
+        mask (str): The name of the mask.
+        obfuscate (bool): Whether to hide digits with "*".
+
+    Returns:
+        str: The formatted value, "" if there is nothing to format.
+    """
+    masks = OBFUSCATED_PHONE_MASKS if obfuscate else PHONE_MASKS
+    national = _normalize(phone)
+    service = next(
+        filter(_is_service, (national, _strip_country_code(phone))), None
+    )
+
+    if mask == "auto":
+        digits = _only_digits(phone)
+
+        if service:
+            mask = "service"
+        elif national != digits:
+            mask = "international"
+        else:
+            mask = "nanp" if len(digits) > SUBSCRIBER_LENGTH else "sn"
+
+    if mask == "service" or (service and mask in ("international", "e164")):
+        return _format_service(service or _strip_country_code(phone), obfuscate)
+
+    if mask in ("international", "e164"):
+        landline_mask, mobile_mask = masks[mask]
+        is_landline = len(national) <= LANDLINE_LENGTH
+
+        return _apply_mask(
+            f"55{national}" if national else "",
+            landline_mask if is_landline else mobile_mask,
+        )
+
+    digits = _strip_country_code(phone)
+    landline_mask, mobile_mask = masks["nanp" if mask == "nanp" else "sn"]
+
+    return _apply_mask(
+        digits, landline_mask if len(digits) == LANDLINE_LENGTH else mobile_mask
+    )
+
+
+def _format_service(digits: str, obfuscate: bool) -> str:
+    """
+    Format a service number.
+
+    Args:
+        digits (str): The digits of the number.
+        obfuscate (bool): Whether to hide digits with "*".
+
+    Returns:
+        str: The formatted number. The public utility codes have no mask.
+    """
+    if digits.startswith(NON_GEOGRAPHIC_PREFIXES):
+        return _apply_mask(
+            digits, "0000 *** **00" if obfuscate else "0000 000 0000"
+        )
+
+    if digits.startswith(ABBREVIATED_PREFIXES):
+        return _apply_mask(digits, "0000-**00" if obfuscate else "0000-0000")
+
+    if obfuscate and not _is_service(digits):
+        return "*" * len(digits)
+
+    return digits
 
 
 def parse(phone: str | int) -> str:
@@ -73,7 +188,12 @@ def parse(phone: str | int) -> str:
 ############
 
 
-def is_valid(phone_number: str, type: str = None) -> bool:
+def is_valid(
+    phone_number: str,
+    type: str = None,
+    accept: list[Literal["mobile", "landline", "service"]] | None = None,
+    version: int | None = None,
+) -> bool:
     """
     Returns if a Brazilian phone number is valid.
     It does not verify if the number actually exists.
@@ -84,10 +204,28 @@ def is_valid(phone_number: str, type: str = None) -> bool:
                             It should include two digits DDD.
         type (str): "mobile" or "landline".
                     If not specified, checks for one or another.
+        accept (list[str], optional): The types to accept: "mobile",
+            "landline" and "service" (0800, 4004, 190...). It replaces `type`.
+        version (int, optional): 1, or 2 to refuse the satellite numbers, which
+            start with 700. With `accept` or `version`, symbols and the country
+            code are accepted, and the DDD must exist.
 
     Returns:
         bool: True if the phone number is valid. False otherwise.
     """
+
+    if accept is not None or version is not None:
+        if accept is None:
+            accept = [type] if type in PHONE_TYPES else ["mobile", "landline"]
+
+        return (
+            ("service" in accept and is_valid_service_phone(phone_number))
+            or ("landline" in accept and is_valid_landline_phone(phone_number))
+            or (
+                "mobile" in accept
+                and is_valid_mobile_phone(phone_number, version or 1)
+            )
+        )
 
     if type == "landline":
         return _is_valid_landline(phone_number)
@@ -119,13 +257,15 @@ def remove_symbols_phone(phone_number: str) -> str:
     return cleaned_phone
 
 
-def generate(type: str = None) -> str:
+def generate(
+    type: Literal["mobile", "landline", "service"] | None = None,
+) -> str:
     """
     Generate a valid and random phone number.
 
     Args:
-        type (str): "landline" or "mobile".
-                    If not specified, checks for one or another.
+        type (str): "landline", "mobile" or "service".
+                    If not specified, generates a landline or a mobile one.
 
     Returns:
         str: A randomly generated valid phone number.
@@ -144,6 +284,9 @@ def generate(type: str = None) -> str:
 
     if type == "landline":
         return _generate_landline_phone()
+
+    if type == "service":
+        return _generate_service_phone()
 
     generate_functions = [_generate_landline_phone, _generate_mobile_phone]
     return choice(generate_functions)()
@@ -271,10 +414,25 @@ def is_valid_service_phone(phone: str) -> bool:
 
     # "55" may be a country code or the start of a number without one.
     return any(
+        _is_service(digits)
+        for digits in (_normalize(phone), _strip_country_code(phone))
+    )
+
+
+def _is_service(digits: str) -> bool:
+    """
+    Tell whether the digits are a service number.
+
+    Args:
+        digits (str): The digits, without the country code.
+
+    Returns:
+        bool: True if they are, False otherwise.
+    """
+    return (
         (len(digits) == 11 and digits.startswith(NON_GEOGRAPHIC_PREFIXES))
         or (len(digits) == 8 and digits.startswith(ABBREVIATED_PREFIXES))
         or digits in UTILITY_CODES
-        for digits in (_normalize(phone), _strip_country_code(phone))
     )
 
 
@@ -375,7 +533,17 @@ def _generate_ddd_number() -> str:
     """
     Generate a valid DDD number.
     """
-    return f"{''.join([str(randint(1, 9)) for i in range(2)])}"
+    return choice(list(_load_data("area_codes")))
+
+
+def _generate_service_phone() -> str:
+    """
+    Generate a valid and random service phone number.
+    """
+    if choice([True, False]):
+        return choice(NON_GEOGRAPHIC_PREFIXES) + _random_digits(7)
+
+    return choice(ABBREVIATED_PREFIXES) + _random_digits(5)
 
 
 def _generate_mobile_phone() -> str:

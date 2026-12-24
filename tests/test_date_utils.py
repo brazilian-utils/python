@@ -1,10 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 from unittest import TestCase
 from unittest.mock import patch
 
 from num2words import num2words
 
-from brutils import convert_date_to_text
+from brutils import convert_date_to_text, convert_date_to_words
 from brutils.data.enums.months import MonthsEnum
 from brutils.date_utils import is_holiday
 
@@ -171,3 +171,61 @@ class TestConvertDateToText(TestCase):
         for number_month, name_month in self.months_year:
             month = MonthsEnum(number_month)
             self.assertEqual(month.month_name, name_month)
+
+
+class TestConvertDateToWords(TestCase):
+    def test_full(self):
+        expected = "primeiro de março de dois mil e vinte e quatro"
+
+        for value in (
+            "01/03/2024",
+            "2024-03-01",
+            date(2024, 3, 1),
+            datetime(2024, 3, 1, 23, 59),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(convert_date_to_words(value), expected)
+
+    def test_month(self):
+        self.assertEqual(
+            convert_date_to_words("01/03/2024", style="month"),
+            "1º de março de 2024",
+        )
+        self.assertEqual(
+            convert_date_to_words("25/12/2023", style="month"),
+            "25 de dezembro de 2023",
+        )
+
+    def test_weekday(self):
+        weekdays = [
+            convert_date_to_words(date(2024, 1, day), "month", weekday=True)
+            for day in range(1, 8)
+        ]
+
+        self.assertEqual(
+            [words.split(",")[0] for words in weekdays],
+            [
+                "segunda-feira",
+                "terça-feira",
+                "quarta-feira",
+                "quinta-feira",
+                "sexta-feira",
+                "sábado",
+                "domingo",
+            ],
+        )
+
+    def test_invalid(self):
+        for value in (
+            None,
+            20240301,
+            "",
+            "1/3/2024",
+            "2024/03/01",
+            "31/02/2024",
+            "29/02/2023",
+            "01/01/0000",
+            "01/03/2024 ",
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(convert_date_to_words(value), "")

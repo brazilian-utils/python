@@ -71,9 +71,9 @@ def is_valid_cnh(cnh: str) -> bool:
         False
         >>> is_valid_cnh("A2C45678901")
         False
-        >>> is_valid_cnh("98765432100")
+        >>> is_valid_cnh("09770304734")
         True
-        >>> is_valid_cnh("987654321-00")
+        >>> is_valid_cnh("097703047-34")
         True
     """
     cnh = "".join(
@@ -90,19 +90,7 @@ def is_valid_cnh(cnh: str) -> bool:
     if cnh == cnh[0] * 11:
         return False
 
-    # cast digits to list of integers
-    digits: list[int] = [int(ch) for ch in cnh]
-    first_verificator = digits[9]
-    second_verificator = digits[10]
-
-    if not _check_first_verificator(
-        digits, first_verificator
-    ):  # checking the 10th digit
-        return False
-
-    return _check_second_verificator(
-        digits, second_verificator, first_verificator
-    )  # checking the 11th digit
+    return cnh[9:] == _calculate_check_digits(cnh[:9])
 
 
 def generate() -> str:
@@ -116,51 +104,30 @@ def generate() -> str:
         >>> generate()
         "97625655678"
     """
-    cnh = _random_digits(9)
-    first = _weighted_sum(cnh, range(9, 0, -1)) % 11
+    base = _random_digits(9)
 
-    # When this remainder is 10, a correction applies to the second digit and
-    # is_valid_cnh does not know it. Draw another number.
-    while _is_repeated(cnh) or first == 10:
-        cnh = _random_digits(9)
-        first = _weighted_sum(cnh, range(9, 0, -1)) % 11
+    while _is_repeated(base):
+        base = _random_digits(9)
 
-    second = _weighted_sum(cnh, range(1, 10)) % 11 % 10
-
-    return f"{cnh}{first}{second}"
+    return base + _calculate_check_digits(base)
 
 
-def _check_first_verificator(digits: list[int], first_verificator: int) -> bool:
+def _calculate_check_digits(base: str) -> str:
     """
-    Generates the first verification digit and uses it  to verify the 10th digit of the CNH
+    Calculate the check digits of a CNH.
+
+    Args:
+        base (str): The first 9 digits of the CNH.
+
+    Returns:
+        str: The 2 check digits. When the first remainder is 10, the first
+            digit is 0 and 2 is subtracted from the second remainder.
     """
+    first = _weighted_sum(base, range(9, 0, -1)) % 11
+    second = _weighted_sum(base, range(1, 10)) % 11
 
-    sum = 0
-    for i in range(9):
-        sum += digits[i] * (9 - i)
+    if first == 10:
+        first = 0
+        second = (second - 2) % 11
 
-    sum = sum % 11
-    result = 0 if sum > 9 else sum
-
-    return result == first_verificator
-
-
-def _check_second_verificator(
-    digits: list[int], second_verificator: int, first_verificator: int
-) -> bool:
-    """
-    Generates the second verification  and uses it to verify the 11th digit of the CNH
-    """
-    sum = 0
-    for i in range(9):
-        sum += digits[i] * (i + 1)
-
-    result = sum % 11
-
-    if first_verificator > 9:
-        result = result + 9 if (result - 2) < 0 else result - 2
-
-    if result > 9:
-        result = 0
-
-    return result == second_verificator
+    return f"{first}{second % 10}"

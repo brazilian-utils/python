@@ -237,8 +237,38 @@ def list_all() -> Dict[str, str]:
 
     Returns:
         dict[str, str]: Mapping from "NNNN" codes to descriptions.
+
+    .. note::
+       This function is deprecated and only provided for backward
+       compatibility. Use `get_legal_natures` in new code.
     """
     return dict(LEGAL_NATURE)
+
+
+def get_legal_natures(include_legacy: bool = False) -> dict[str, str]:
+    """
+    Gets every Brazilian legal nature.
+
+    Args:
+        include_legacy (bool, optional): Whether to include the codes no longer
+            in force. Defaults to False.
+
+    Returns:
+        dict[str, str]: The description of each code.
+
+    Example:
+        >>> get_legal_natures()["2062"]
+        'Sociedade Empresária Limitada'
+        >>> len(get_legal_natures())
+        92
+        >>> len(get_legal_natures(include_legacy=True))
+        100
+    """
+    return {
+        code: description
+        for code, description in _load_data("legal_nature").items()
+        if include_legacy or code not in RETIRED_CODES
+    }
 
 
 def get_legal_nature(code: str | int) -> LegalNature | None:
