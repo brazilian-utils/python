@@ -111,7 +111,11 @@ from brutils.cst_ibs_cbs import get_cst_ibs_cbs
 from brutils.cst_ibs_cbs import is_valid as is_valid_cst_ibs_cbs
 
 # Currency
-from brutils.currency import convert_real_to_text, format_currency
+from brutils.currency import (
+    convert_real_to_text,
+    format_currency,
+    parse_currency,
+)
 
 # Date Utils Import
 from brutils.date_utils import convert_date_to_text, is_holiday
@@ -215,6 +219,9 @@ from brutils.nfse_key import get_nfse_key_info
 from brutils.nfse_key import is_valid as is_valid_nfse_key
 from brutils.nfse_key import parse as parse_nfse_key
 
+# Number Imports
+from brutils.number import convert_number_to_words
+
 # Passport Imports
 from brutils.passport import format_passport
 from brutils.passport import generate as generate_passport
@@ -269,6 +276,9 @@ from brutils.suframa import format_suframa
 from brutils.suframa import generate as generate_suframa
 from brutils.suframa import is_valid as is_valid_suframa
 from brutils.suframa import parse as parse_suframa
+
+# Text Imports
+from brutils.text import capitalize, remove_accents
 
 # VIN Imports
 from brutils.vin import is_valid as is_valid_vin
@@ -336,6 +346,11 @@ __all__ = [
     "generate_suframa",
     # Email
     "is_valid_email",
+    # Number
+    "convert_number_to_words",
+    # Text
+    "capitalize",
+    "remove_accents",
     # Legal Process
     "format_legal_process",
     "generate_legal_process",
@@ -443,6 +458,7 @@ __all__ = [
     # Currency
     "format_currency",
     "convert_real_to_text",
+    "parse_currency",
     # Boleto
     "format_boleto",
     "parse_boleto",

@@ -1,6 +1,7 @@
 from decimal import Decimal
 from unittest import TestCase
 
+from brutils import parse_currency
 from brutils.currency import convert_real_to_text, format_currency
 
 
@@ -132,3 +133,22 @@ class TestConvertRealToText(TestCase):
         self.assertIsNone(
             convert_real_to_text(float("nan"))
         )  # Not a number (NaN)
+
+
+class TestParseCurrency(TestCase):
+    def test_invalid_precision(self):
+        for precision in (None, "3", True, float("nan"), float("inf")):
+            self.assertEqual(parse_currency("123456", precision), 1234.56)
+
+    def test_precision(self):
+        self.assertEqual(parse_currency("123456"), 1234.56)
+        self.assertEqual(parse_currency("123456", precision=0), 123456.0)
+        self.assertEqual(parse_currency("1.234"), 1234.0)
+        self.assertEqual(parse_currency("1.234", precision=3), 1.234)
+        self.assertEqual(parse_currency("1.234", precision=3.9), 1.234)
+
+    def test_result_is_float(self):
+        for value in ("", "abc", "-", "-0,00", "R$ 1.234,56", None):
+            result = parse_currency(value)
+            self.assertIsInstance(result, float)
+            self.assertNotEqual(str(result), "-0.0")
