@@ -5,6 +5,10 @@ import unicodedata
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+from brutils._internals import NOT_GIVEN, _load_data, _only_digits
+from brutils.data.enums import UF_CODE
+from brutils.schemas.municipality import Municipality
+
 IBGE_MUNICIPALITY_BY_CODE_URL = (
     "https://servicodados.ibge.gov.br/api/v1/localidades/municipios/{code}"
 )
@@ -99,6 +103,93 @@ def get_code_by_municipality_name(
 
     except (json.JSONDecodeError, KeyError):
         return None
+
+
+def get_municipalities(uf: str = NOT_GIVEN) -> list[Municipality]:
+    """
+    Returns Brazilian municipalities published by the IBGE, optionally filtered
+    by state.
+
+    The list is a copy inside the package: it does not access the network.
+
+    Args:
+        uf (str, optional): The two-letter code of the state. The
+            municipalities of all the states are returned when it is not given,
+            and None is invalid.
+
+    Returns:
+        list[Municipality]: The list, empty if nothing is found.
+
+    Example:
+        >>> get_municipalities("DF")
+        [{'code': '5300108', 'name': 'Brasília', 'state_code': 'DF'}]
+    """
+    ibge_code = ""
+
+    if uf is not NOT_GIVEN:
+        federal_unit = uf.strip().upper() if isinstance(uf, str) else ""
+
+        if federal_unit not in UF_CODE.__members__:
+            return []
+
+        ibge_code = UF_CODE[federal_unit].value
+
+    return [
+        _build_municipality(code, name)
+        for code, name, _ in _load_data("municipalities")
+        if code.startswith(ibge_code)
+    ]
+
+
+def get_municipalities_by_area_code(area_code: str | int) -> list[Municipality]:
+    """
+    Gets the Brazilian municipalities that dial a DDD (area code).
+
+    Args:
+        area_code (str or int): The DDD.
+
+    Returns:
+        list[Municipality]: The list, empty if nothing is found.
+
+    Example:
+        >>> get_municipalities_by_area_code("68")[0]
+        {'code': '1200013', 'name': 'Acrelândia', 'state_code': 'AC'}
+    """
+    digits = _only_digits(area_code).lstrip("0")
+    # The states of the DDD, the main one first
+    ufs = _load_data("area_codes").get(digits)
+
+    if ufs is None:
+        return []
+
+    municipalities = [
+        _build_municipality(code, name)
+        for code, name, municipality_area_code in _load_data("municipalities")
+        if municipality_area_code == int(digits)
+    ]
+
+    return sorted(
+        municipalities,
+        key=lambda municipality: ufs.index(municipality["state_code"]),
+    )
+
+
+def _build_municipality(code: str, name: str) -> Municipality:
+    """
+    Build a municipality from an entry of the table.
+
+    Args:
+        code (str): The IBGE code, which starts with the code of the state.
+        name (str): The name.
+
+    Returns:
+        Municipality: The municipality.
+    """
+    return {
+        "code": code,
+        "name": name,
+        "state_code": UF_CODE(code[:2]).name,
+    }
 
 
 def _fetch_ibge_data(url: str) -> bytes | None:

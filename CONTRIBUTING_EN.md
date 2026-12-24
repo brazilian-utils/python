@@ -619,6 +619,8 @@ Each script downloads its source, checks the format and the number of entries, a
 | `service_item` | `service_item.json` | [NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual) |
 | `ibs_cbs` | `class_trib.json`, `cst_ibs_cbs.json` | [Portal da NF-e](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus=) |
 | `isbn` | `isbn_ranges.json` | [International ISBN Agency](https://www.isbn-international.org/range_file_generation) |
+| `area_code` | `area_codes.json` | [Anatel](https://informacoes.anatel.gov.br/paineis/areas-tarifarias/codigos-nacionais) |
+| `municipality` | `municipalities.json` | [IBGE](https://servicodados.ibge.gov.br/api/docs/localidades), Anatel |
 
 The CBO table can only be downloaded after a reCAPTCHA, so it is kept in `scripts/data`. The instructions to update it are in `scripts/cbo.py`.
 
