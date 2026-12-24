@@ -8,6 +8,7 @@ de Classificação Tributária do IBS e CBS" (Informe Técnico 2025.002).
 import re
 from datetime import date, timedelta
 from html import unescape
+from pathlib import Path
 from urllib.parse import urljoin
 
 from scripts._internals import (
@@ -24,6 +25,10 @@ SOURCE_URL = f"{PORTAL_URL}listaConteudo.aspx?tipoConteudo=/NJarYc9nus="
 
 # Without this cookie the portal redirects to its home page
 HEADERS = {"Cookie": "AspxAutoDetectCookieSupport=1"}
+
+# The portal uses the "ISRG Root YR" of Let's Encrypt, which many systems do not
+# have yet, and does not send this copy of it, signed by the "ISRG Root X1".
+PORTAL_CA = Path(__file__).parent / "data" / "isrg-root-yr-by-x1.pem"
 
 LINK_RE = re.compile(
     r'<a[^>]*href="(exibirArquivo\.aspx\?conteudo=[^"]*)"[^>]*>(.*?)</a>',
@@ -115,8 +120,10 @@ def parse_ibs_cbs(
 
 
 def build() -> dict[str, dict]:
-    url = find_workbook(fetch(SOURCE_URL, HEADERS).decode("utf-8"))
-    files = parse_ibs_cbs(read_xlsx(fetch(url, HEADERS)), date.today())
+    url = find_workbook(fetch(SOURCE_URL, HEADERS, PORTAL_CA).decode("utf-8"))
+    files = parse_ibs_cbs(
+        read_xlsx(fetch(url, HEADERS, PORTAL_CA)), date.today()
+    )
     check_size("cst_ibs_cbs", files["cst_ibs_cbs"], MINIMUM_CST)
     check_size("class_trib", files["class_trib"], MINIMUM_CLASS_TRIB)
 

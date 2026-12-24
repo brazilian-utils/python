@@ -3,6 +3,7 @@
 import json
 import posixpath
 import re
+import ssl
 import time
 from collections.abc import Sized
 from datetime import date
@@ -31,8 +32,20 @@ RELATIONSHIP_ID: Final[str] = (
 )
 
 
-def fetch(url: str, headers: dict[str, str] | None = None) -> bytes:
-    """Download a file, trying again when the server is busy."""
+def fetch(
+    url: str,
+    headers: dict[str, str] | None = None,
+    extra_ca: Path | None = None,
+) -> bytes:
+    """
+    Download a file, trying again when the server is busy. `extra_ca` is a
+    certificate to trust besides the ones of the system, in this request only.
+    """
+    context = ssl.create_default_context()
+
+    if extra_ca:
+        context.load_verify_locations(extra_ca)
+
     request = Request(
         url,
         headers={
@@ -43,7 +56,7 @@ def fetch(url: str, headers: dict[str, str] | None = None) -> bytes:
 
     for attempt in range(RETRIES + 1):
         try:
-            with urlopen(request, timeout=TIMEOUT) as response:
+            with urlopen(request, timeout=TIMEOUT, context=context) as response:
                 return response.read()
         except (URLError, TimeoutError, ConnectionError) as error:
             is_final = (
