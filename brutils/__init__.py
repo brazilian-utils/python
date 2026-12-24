@@ -15,6 +15,11 @@ from brutils.caepf import format_caepf
 from brutils.caepf import is_valid as is_valid_caepf
 from brutils.caepf import parse as parse_caepf
 
+# CBO Imports
+from brutils.cbo import format_cbo, get_cbo
+from brutils.cbo import is_valid as is_valid_cbo
+from brutils.cbo import parse as parse_cbo
+
 # CEI Imports
 from brutils.cei import format_cei
 from brutils.cei import is_valid as is_valid_cei
@@ -35,6 +40,26 @@ from brutils.cep import remove_symbols as remove_symbols_cep
 from brutils.certidao import format_certidao, get_certidao_info
 from brutils.certidao import is_valid as is_valid_certidao
 from brutils.certidao import parse as parse_certidao
+
+# CEST Imports
+from brutils.cest import format_cest, get_cest
+from brutils.cest import is_valid as is_valid_cest
+from brutils.cest import parse as parse_cest
+
+# CFOP Imports
+from brutils.cfop import format_cfop, get_cfop
+from brutils.cfop import is_valid as is_valid_cfop
+from brutils.cfop import parse as parse_cfop
+
+# CID-10 Imports
+from brutils.cid10 import format_cid10, get_cid10
+from brutils.cid10 import is_valid as is_valid_cid10
+from brutils.cid10 import parse as parse_cid10
+
+# CNAE Imports
+from brutils.cnae import format_cnae, get_cnae
+from brutils.cnae import is_valid as is_valid_cnae
+from brutils.cnae import parse as parse_cnae
 
 # CNH Imports
 from brutils.cnh import format_cnh
@@ -122,6 +147,16 @@ from brutils.license_plate import is_valid as is_valid_license_plate
 from brutils.license_plate import parse as parse_license_plate
 from brutils.license_plate import remove_symbols as remove_symbols_license_plate
 
+# NBS Imports
+from brutils.nbs import format_nbs, get_nbs
+from brutils.nbs import is_valid as is_valid_nbs
+from brutils.nbs import parse as parse_nbs
+
+# NCM Imports
+from brutils.ncm import format_ncm
+from brutils.ncm import is_valid as is_valid_ncm
+from brutils.ncm import parse as parse_ncm
+
 # Passport Imports
 from brutils.passport import format_passport
 from brutils.passport import generate as generate_passport
@@ -153,6 +188,10 @@ from brutils.registro_profissional import (
 # RENAVAM Imports
 from brutils.renavam import generate as generate_renavam
 from brutils.renavam import is_valid_renavam
+
+# Service Item Imports
+from brutils.service_item import get_service_item
+from brutils.service_item import is_valid as is_valid_service_item
 
 # SUFRAMA Imports
 from brutils.suframa import format_suframa
@@ -299,6 +338,43 @@ __all__ = [
     "get_legal_nature",
     "get_legal_natures_by_category",
     "generate_legal_nature",
+    # CBO
+    "format_cbo",
+    "parse_cbo",
+    "is_valid_cbo",
+    "get_cbo",
+    # CEST
+    "format_cest",
+    "parse_cest",
+    "is_valid_cest",
+    "get_cest",
+    # CFOP
+    "format_cfop",
+    "parse_cfop",
+    "is_valid_cfop",
+    "get_cfop",
+    # CID-10
+    "format_cid10",
+    "parse_cid10",
+    "is_valid_cid10",
+    "get_cid10",
+    # CNAE
+    "format_cnae",
+    "parse_cnae",
+    "is_valid_cnae",
+    "get_cnae",
+    # NBS
+    "format_nbs",
+    "parse_nbs",
+    "is_valid_nbs",
+    "get_nbs",
+    # NCM
+    "format_ncm",
+    "parse_ncm",
+    "is_valid_ncm",
+    # Service Item
+    "is_valid_service_item",
+    "get_service_item",
     # Passport
     "is_valid_passport",
     "remove_symbols_passport",
