@@ -175,6 +175,19 @@ False
   - [convert_name_to_uf](#convert_name_to_uf)
   - [get_code_by_municipality_name](#get_code_by_municipality_name)
   - [get\_municipality\_by\_code](#get_municipality_by_code)
+  - [get_municipalities](#get_municipalities)
+  - [get_municipalities_by_area_code](#get_municipalities_by_area_code)
+  - [get_states](#get_states)
+  - [get_states_by_region](#get_states_by_region)
+  - [get_state_by_ibge_code](#get_state_by_ibge_code)
+  - [get_state_by_cep](#get_state_by_cep)
+  - [get_state_capital](#get_state_capital)
+  - [get_timezone_by_state](#get_timezone_by_state)
+  - [get_regions](#get_regions)
+- [DDD](#ddd)
+  - [get_area_code_info](#get_area_code_info)
+  - [get_area_codes_by_state](#get_area_codes_by_state)
+  - [get_area_code_by_municipality_code](#get_area_code_by_municipality_code)
 - [Feriados](#feriados)
   - [is_holiday](#is_holiday)
 - [Monetário](#monetário)
@@ -2384,6 +2397,270 @@ Exemplo:
 'RJ'
 >>> convert_name_to_uf('Estado Inválido')
 >>>
+```
+
+### get_municipalities
+
+Retorna os municípios publicados pelo IBGE, com filtro opcional por estado.
+
+A lista é uma cópia dentro do pacote: não há acesso à rede.
+
+Argumentos:
+
+- uf (str, opcional): A sigla do estado. Sem ela são retornados os municípios
+  de todos os estados, e None é inválido.
+
+Retorna:
+
+- list[Municipality]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_municipalities
+>>> get_municipalities("DF")
+[{'code': '5300108', 'name': 'Brasília', 'state_code': 'DF'}]
+```
+
+### get_municipalities_by_area_code
+
+Obtém os municípios que discam um DDD.
+
+Argumentos:
+
+- area_code (str ou int): O DDD.
+
+Retorna:
+
+- list[Municipality]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_municipalities_by_area_code
+>>> get_municipalities_by_area_code("68")[0]
+{'code': '1200013', 'name': 'Acrelândia', 'state_code': 'AC'}
+```
+
+### get_states
+
+Obtém a lista de todos os estados com siglas e nomes.
+
+Retorna:
+
+- list[State]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_states
+>>> get_states()[0]
+{'code': 'AC',
+ 'name': 'Acre',
+ 'region_code': 'N',
+ 'region_name': 'Norte',
+ 'ibge_code': 12}
+```
+
+### get_states_by_region
+
+Obtém os estados de uma Grande Região.
+
+Argumentos:
+
+- region_code (str): A região: "N", "NE", "SE", "S" ou "CO".
+
+Retorna:
+
+- list[State]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_states_by_region
+>>> [state["code"] for state in get_states_by_region("S")]
+['PR', 'RS', 'SC']
+```
+
+### get_state_by_ibge_code
+
+Obtém o estado cujo código IBGE de 2 dígitos ("cUF", o Código da Unidade da
+Federação) corresponde ao valor informado.
+
+Argumentos:
+
+- code (str ou int): O código IBGE do estado, com 2 dígitos.
+
+Retorna:
+
+- State ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_state_by_ibge_code
+>>> get_state_by_ibge_code("35")
+{'code': 'SP',
+ 'name': 'São Paulo',
+ 'region_code': 'SE',
+ 'region_name': 'Sudeste',
+ 'ibge_code': 35}
+```
+
+### get_state_by_cep
+
+Obtém o estado a que pertence um CEP, pelas faixas de CEP de cada estado.
+
+Argumentos:
+
+- cep (str ou int): O CEP.
+
+Retorna:
+
+- State ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_state_by_cep
+>>> get_state_by_cep("01310-100")
+{'code': 'SP',
+ 'name': 'São Paulo',
+ 'region_code': 'SE',
+ 'region_name': 'Sudeste',
+ 'ibge_code': 35}
+```
+
+### get_state_capital
+
+Obtém a capital de um estado como município.
+
+Argumentos:
+
+- uf (str): A sigla do estado.
+
+Retorna:
+
+- Municipality ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_state_capital
+>>> get_state_capital("SP")
+{'code': '3550308', 'name': 'São Paulo', 'state_code': 'SP'}
+```
+
+### get_timezone_by_state
+
+Obtém o nome do fuso horário na base IANA (zona tzdata) de um estado.
+
+Argumentos:
+
+- uf (str): A sigla do estado.
+
+Retorna:
+
+- str ou None: O fuso horário da capital, ou None se o estado não existir.
+
+Exemplo:
+
+```python
+>>> from brutils import get_timezone_by_state
+>>> get_timezone_by_state("AM")
+'America/Manaus'
+```
+
+### get_regions
+
+Obtém as cinco Grandes Regiões do Brasil, com códigos e identificadores do
+IBGE.
+
+Retorna:
+
+- list[Region]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_regions
+>>> get_regions()
+[{'code': 'N', 'name': 'Norte', 'ibge_code': 1},
+ {'code': 'NE', 'name': 'Nordeste', 'ibge_code': 2},
+ {'code': 'SE', 'name': 'Sudeste', 'ibge_code': 3},
+ {'code': 'S', 'name': 'Sul', 'ibge_code': 4},
+ {'code': 'CO', 'name': 'Centro-Oeste', 'ibge_code': 5}]
+```
+
+## DDD
+
+### get_area_code_info
+
+Obtém o estado (e a região) a que pertence um DDD.
+
+Argumentos:
+
+- area_code (str ou int): O DDD.
+
+Retorna:
+
+- AreaCodeInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_area_code_info
+>>> get_area_code_info("61")
+{'area_code': 61,
+ 'state_code': 'DF',
+ 'state_name': 'Distrito Federal',
+ 'region_code': 'CO',
+ 'region_name': 'Centro-Oeste',
+ 'state_codes': ['DF', 'GO']}
+```
+
+### get_area_codes_by_state
+
+Obtém todos os DDDs que atendem um estado, segundo o Plano Geral de Numeração.
+
+Argumentos:
+
+- uf (str): A sigla do estado.
+
+Retorna:
+
+- list[int]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_area_codes_by_state
+>>> get_area_codes_by_state("SC")
+[42, 47, 48, 49]
+```
+
+### get_area_code_by_municipality_code
+
+Obtém o DDD em vigor de um município a partir do código IBGE de 7 dígitos.
+
+Argumentos:
+
+- code (str ou int): O código IBGE do município, com 7 dígitos.
+
+Retorna:
+
+- int ou None: O DDD, ou None se o município não existir.
+
+Exemplo:
+
+```python
+>>> from brutils import get_area_code_by_municipality_code
+>>> get_area_code_by_municipality_code("3550308")
+11
 ```
 
 ## Feriados

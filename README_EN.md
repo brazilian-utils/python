@@ -174,6 +174,19 @@ False
   - [convert_name_to_uf](#convert_name_to_uf)
   - [get_code_by_municipality_name](#get_code_by_municipality_name)
   - [get\_municipality\_by\_code](#get_municipality_by_code)
+  - [get_municipalities](#get_municipalities)
+  - [get_municipalities_by_area_code](#get_municipalities_by_area_code)
+  - [get_states](#get_states)
+  - [get_states_by_region](#get_states_by_region)
+  - [get_state_by_ibge_code](#get_state_by_ibge_code)
+  - [get_state_by_cep](#get_state_by_cep)
+  - [get_state_capital](#get_state_capital)
+  - [get_timezone_by_state](#get_timezone_by_state)
+  - [get_regions](#get_regions)
+- [Area Code](#area-code)
+  - [get_area_code_info](#get_area_code_info)
+  - [get_area_codes_by_state](#get_area_codes_by_state)
+  - [get_area_code_by_municipality_code](#get_area_code_by_municipality_code)
 - [Holidays](#holidays)
   - [is_holiday](#is_holiday)
 - [Monetary](#monetary)
@@ -2382,6 +2395,270 @@ Example:
 'RJ'
 >>> convert_name_to_uf('Invalid State')
 >>>
+```
+
+### get_municipalities
+
+Returns Brazilian municipalities published by the IBGE, optionally filtered by
+state.
+
+The list is a copy inside the package: it does not access the network.
+
+Args:
+
+- uf (str, optional): The two-letter code of the state. The municipalities of
+  all the states are returned when it is not given, and None is invalid.
+
+Returns:
+
+- list[Municipality]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_municipalities
+>>> get_municipalities("DF")
+[{'code': '5300108', 'name': 'Brasília', 'state_code': 'DF'}]
+```
+
+### get_municipalities_by_area_code
+
+Gets the Brazilian municipalities that dial a DDD (area code).
+
+Args:
+
+- area_code (str or int): The DDD.
+
+Returns:
+
+- list[Municipality]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_municipalities_by_area_code
+>>> get_municipalities_by_area_code("68")[0]
+{'code': '1200013', 'name': 'Acrelândia', 'state_code': 'AC'}
+```
+
+### get_states
+
+Gets a list of all Brazilian states with their codes and names.
+
+Returns:
+
+- list[State]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_states
+>>> get_states()[0]
+{'code': 'AC',
+ 'name': 'Acre',
+ 'region_code': 'N',
+ 'region_name': 'Norte',
+ 'ibge_code': 12}
+```
+
+### get_states_by_region
+
+Gets the Brazilian states of a region (Grande Região).
+
+Args:
+
+- region_code (str): The region: "N", "NE", "SE", "S" or "CO".
+
+Returns:
+
+- list[State]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_states_by_region
+>>> [state["code"] for state in get_states_by_region("S")]
+['PR', 'RS', 'SC']
+```
+
+### get_state_by_ibge_code
+
+Gets the Brazilian state whose 2-digit IBGE code ("cUF", the Código da Unidade
+da Federação) matches the given value.
+
+Args:
+
+- code (str or int): The IBGE code of the state, with 2 digits.
+
+Returns:
+
+- State or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_state_by_ibge_code
+>>> get_state_by_ibge_code("35")
+{'code': 'SP',
+ 'name': 'São Paulo',
+ 'region_code': 'SE',
+ 'region_name': 'Sudeste',
+ 'ibge_code': 35}
+```
+
+### get_state_by_cep
+
+Gets the Brazilian state a CEP belongs to, from the CEP ranges of each state.
+
+Args:
+
+- cep (str or int): The CEP.
+
+Returns:
+
+- State or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_state_by_cep
+>>> get_state_by_cep("01310-100")
+{'code': 'SP',
+ 'name': 'São Paulo',
+ 'region_code': 'SE',
+ 'region_name': 'Sudeste',
+ 'ibge_code': 35}
+```
+
+### get_state_capital
+
+Gets the capital of a Brazilian state as a municipality.
+
+Args:
+
+- uf (str): The two-letter code of the state.
+
+Returns:
+
+- Municipality or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_state_capital
+>>> get_state_capital("SP")
+{'code': '3550308', 'name': 'São Paulo', 'state_code': 'SP'}
+```
+
+### get_timezone_by_state
+
+Gets the IANA time zone database name (tzdata zone) for a Brazilian state.
+
+Args:
+
+- uf (str): The two-letter code of the state.
+
+Returns:
+
+- str or None: The time zone of the capital, or None if the state does not
+  exist.
+
+Example:
+
+```python
+>>> from brutils import get_timezone_by_state
+>>> get_timezone_by_state("AM")
+'America/Manaus'
+```
+
+### get_regions
+
+Gets the five Brazilian regions (Grandes Regiões) with their codes and IBGE
+identifiers.
+
+Returns:
+
+- list[Region]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_regions
+>>> get_regions()
+[{'code': 'N', 'name': 'Norte', 'ibge_code': 1},
+ {'code': 'NE', 'name': 'Nordeste', 'ibge_code': 2},
+ {'code': 'SE', 'name': 'Sudeste', 'ibge_code': 3},
+ {'code': 'S', 'name': 'Sul', 'ibge_code': 4},
+ {'code': 'CO', 'name': 'Centro-Oeste', 'ibge_code': 5}]
+```
+
+## Area Code
+
+### get_area_code_info
+
+Gets the state (and its region) that a Brazilian DDD (area code) belongs to.
+
+Args:
+
+- area_code (str or int): The DDD.
+
+Returns:
+
+- AreaCodeInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_area_code_info
+>>> get_area_code_info("61")
+{'area_code': 61,
+ 'state_code': 'DF',
+ 'state_name': 'Distrito Federal',
+ 'region_code': 'CO',
+ 'region_name': 'Centro-Oeste',
+ 'state_codes': ['DF', 'GO']}
+```
+
+### get_area_codes_by_state
+
+Gets every DDD (area code) that serves a Brazilian state, under the Plano Geral
+de Numeração.
+
+Args:
+
+- uf (str): The two-letter code of the state.
+
+Returns:
+
+- list[int]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_area_codes_by_state
+>>> get_area_codes_by_state("SC")
+[42, 47, 48, 49]
+```
+
+### get_area_code_by_municipality_code
+
+Gets the DDD (area code) in force for a Brazilian municipality, from its
+7-digit IBGE code.
+
+Args:
+
+- code (str or int): The IBGE code of the municipality, with 7 digits.
+
+Returns:
+
+- int or None: The DDD, or None if the municipality does not exist.
+
+Example:
+
+```python
+>>> from brutils import get_area_code_by_municipality_code
+>>> get_area_code_by_municipality_code("3550308")
+11
 ```
 
 ## Holidays

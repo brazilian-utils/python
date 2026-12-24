@@ -1,5 +1,17 @@
 from unittest import TestCase
+from zoneinfo import available_timezones
 
+from brutils import (
+    get_municipalities,
+    get_regions,
+    get_state_by_cep,
+    get_state_by_ibge_code,
+    get_state_capital,
+    get_states,
+    get_states_by_region,
+    get_timezone_by_state,
+)
+from brutils.data.enums import UF, UF_CODE
 from brutils.ibge.uf import (
     convert_code_to_uf,
     convert_name_to_uf,
@@ -156,3 +168,52 @@ class TestUF(TestCase):
         for invalid_input in invalid_inputs:
             with self.subTest(input=repr(invalid_input)):
                 self.assertIsNone(convert_name_to_uf(invalid_input))
+
+
+class TestStates(TestCase):
+    def test_not_strings(self):
+        for value in (None, 35, ["SP"]):
+            self.assertIsNone(get_timezone_by_state(value))
+            self.assertIsNone(get_state_capital(value))
+            self.assertEqual(get_states_by_region(value), [])
+
+    def test_get_states(self):
+        states = get_states()
+
+        self.assertCountEqual([state["code"] for state in states], UF.names)
+
+        for state in states:
+            self.assertEqual(
+                str(state["ibge_code"]), UF_CODE[state["code"]].value
+            )
+            self.assertEqual(get_state_by_ibge_code(state["ibge_code"]), state)
+
+    def test_regions(self):
+        by_region = [
+            state
+            for region in get_regions()
+            for state in get_states_by_region(region["code"])
+        ]
+
+        self.assertEqual(len(get_regions()), 5)
+        self.assertCountEqual(by_region, get_states())
+
+    def test_capitals_are_municipalities(self):
+        for uf in UF.names:
+            self.assertIn(get_state_capital(uf), get_municipalities(uf))
+
+    def test_timezones(self):
+        timezones = available_timezones()
+
+        for uf in UF.names:
+            self.assertIsNotNone(get_timezone_by_state(uf))
+
+            # Windows may not have the time zone database.
+            if timezones:
+                self.assertIn(get_timezone_by_state(uf), timezones)
+
+    def test_get_state_by_cep(self):
+        self.assertEqual(get_state_by_cep("72800-000")["code"], "GO")
+        self.assertEqual(get_state_by_cep("73000-000")["code"], "DF")
+        self.assertIsNone(get_state_by_cep("00000-000"))
+        self.assertIsNone(get_state_by_cep("123"))
