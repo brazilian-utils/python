@@ -88,6 +88,11 @@ False
   - [get_pix_payload_info](#get_pix_payload_info)
 - [Email](#email)
   - [is\_valid\_email](#is_valid_email)
+- [Número](#número)
+  - [convert_number_to_words](#convert_number_to_words)
+- [Texto](#texto)
+  - [capitalize](#capitalize)
+  - [remove_accents](#remove_accents)
 - [Data](#date)
   - [convert\_date\_to_text](#convert_date_to_text)
 - [CNH](#cnh)
@@ -209,6 +214,7 @@ False
 - [Monetário](#monetário)
   - [format\_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
+  - [parse_currency](#parse_currency)
 - [Boleto](#boleto)
   - [format_boleto](#format_boleto)
   - [parse_boleto](#parse_boleto)
@@ -1195,6 +1201,80 @@ False
 False
 >>> is_valid_email("joao ninguem@gmail.com")
 False
+```
+
+## Número
+
+### convert_number_to_words
+
+Formata um inteiro como número cardinal por extenso em português.
+
+Argumentos:
+
+- number (int ou float ou Decimal): O número. As casas decimais são ignoradas.
+- gender (str, opcional): "masculine" (padrão) ou "feminine".
+
+Retorna:
+
+- str: O número por extenso, "" se for inválido ou maior que 999 trilhões.
+
+Exemplo:
+
+```python
+>>> from brutils import convert_number_to_words
+>>> convert_number_to_words(1234)
+'mil duzentos e trinta e quatro'
+>>> convert_number_to_words(2, gender="feminine")
+'duas'
+```
+
+## Texto
+
+### capitalize
+
+Coloca em maiúsculas as iniciais de um texto do jeito que se escreve um nome de
+pessoa, de empresa ou um endereço no Brasil.
+
+Argumentos:
+
+- text (str): O texto.
+- lower_case_words (list[str], opcional): As palavras mantidas em minúsculas,
+  no lugar das preposições padrão.
+- upper_case_words (list[str], opcional): As palavras mantidas em maiúsculas,
+  no lugar das siglas padrão.
+
+Retorna:
+
+- str: O texto com as iniciais maiúsculas, "" se o valor não for uma string.
+
+Exemplo:
+
+```python
+>>> from brutils import capitalize
+>>> capitalize("MARIA DA SILVA E SOUZA LTDA")
+'Maria da Silva e Souza LTDA'
+>>> capitalize("santa bárbara d'oeste/sp")
+"Santa Bárbara d'Oeste/SP"
+```
+
+### remove_accents
+
+Remove os sinais diacríticos (acentos, tis, cedilhas) de um texto.
+
+Argumentos:
+
+- text (str): O texto.
+
+Retorna:
+
+- str: O texto sem acentos, "" se o valor não for uma string.
+
+Exemplo:
+
+```python
+>>> from brutils import remove_accents
+>>> remove_accents("São João del-Rei")
+'Sao Joao del-Rei'
 ```
 
 ## Data
@@ -3161,6 +3241,30 @@ Exemplo:
 'Menos cinquenta reais e vinte e cinco centavos'
 >>> convert_real_to_text("invalid")
 None
+```
+
+### parse_currency
+
+Converte uma string no formato monetário brasileiro em número.
+
+Argumentos:
+
+- value (str): O texto, como "R$ 1.234,56".
+- precision (int ou float, opcional): O número de casas decimais de um texto
+  sem separadores: "123456" é 1234.56. O padrão é 2.
+
+Retorna:
+
+- float: O número, 0.0 se o texto não tiver dígitos.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_currency
+>>> parse_currency("R$ 1.234,56")
+1234.56
+>>> parse_currency("-10,5")
+-10.5
 ```
 
 ## Boleto

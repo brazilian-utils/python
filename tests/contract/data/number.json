@@ -1,0 +1,32 @@
+{
+  "convert_number_to_words": [
+    {"args": [0], "returns": "zero"},
+    {"args": [1], "returns": "um"},
+    {"args": [3], "returns": "três"},
+    {"args": [100], "returns": "cem"},
+    {"args": [101], "returns": "cento e um"},
+    {"args": [123], "returns": "cento e vinte e três"},
+    {"args": [1000], "returns": "mil"},
+    {"args": [1000000], "returns": "um milhão"},
+    {"args": [-3], "returns": "menos três"},
+    {"args": [12.9], "returns": "doze"},
+    {"args": [-12.9], "returns": "menos doze"},
+    {"args": [1001], "returns": "mil e um"},
+    {"args": [2000000], "returns": "dois milhões"},
+    {"args": [-42], "returns": "menos quarenta e dois"},
+    {"args": [2], "kwargs": {"gender": "feminine"}, "returns": "duas"},
+    {"args": [1200], "returns": "mil e duzentos"},
+    {"args": [1100], "returns": "mil e cem"},
+    {"args": [1235], "returns": "mil duzentos e trinta e cinco"},
+    {"args": [1101], "returns": "mil cento e um"},
+    {"args": [200], "kwargs": {"gender": "feminine"}, "returns": "duzentas"},
+    {"args": [1], "kwargs": {"gender": "feminine"}, "returns": "uma"},
+    {"args": [999999999999999], "returns": "novecentos e noventa e nove trilhões novecentos e noventa e nove bilhões novecentos e noventa e nove milhões novecentos e noventa e nove mil novecentos e noventa e nove"},
+    {"args": [1000000000000000], "returns": ""},
+    {"args": [-1000000000000000], "returns": ""},
+    {"args": [null], "returns": ""},
+    {"args": [1000000], "kwargs": {"gender": "feminine"}, "returns": "um milhão"},
+    {"args": [2000000], "kwargs": {"gender": "feminine"}, "returns": "dois milhões"},
+    {"args": [1000200], "kwargs": {"gender": "feminine"}, "returns": "um milhão e duzentas"}
+  ]
+}

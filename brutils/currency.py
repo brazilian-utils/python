@@ -1,6 +1,11 @@
+import math
+import re
 from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
 from num2words import num2words
+
+DEFAULT_PRECISION = 2
+MAX_PRECISION = 20
 
 
 def format_currency(value: float | int | str | Decimal) -> str | None:
@@ -108,3 +113,58 @@ def convert_real_to_text(amount: Decimal | float | int | str) -> str | None:
         result = f"Menos {result}"
 
     return result.capitalize()
+
+
+def parse_currency(value: str, precision: int | float = 2) -> float:
+    """
+    Parses a string in Brazilian currency format into a number.
+
+    Args:
+        value (str): The text, such as "R$ 1.234,56".
+        precision (int or float, optional): The number of decimal places of a
+            text without separators: "123456" is 1234.56. Defaults to 2.
+
+    Returns:
+        float: The number, 0.0 if the text has no digits.
+
+    Example:
+        >>> parse_currency("R$ 1.234,56")
+        1234.56
+        >>> parse_currency("-10,5")
+        -10.5
+    """
+    if not isinstance(value, str):
+        return 0.0
+
+    precision = _clamp_precision(precision)
+    # A minus sign counts only before the first digit.
+    sign = -1 if "-" in re.split(r"[0-9]", value, maxsplit=1)[0] else 1
+    cleaned = re.sub(r"[^0-9.,]", "", value)
+    digits = re.sub(r"[.,]", "", cleaned)
+
+    if not digits:
+        return 0.0
+
+    # The last separator is the decimal one if few digits come after it.
+    match = re.search(r"[.,]([0-9]*)$", cleaned)
+
+    if match is None:
+        decimals = precision
+    elif len(match[1]) <= max(2, precision):
+        decimals = len(match[1])
+    else:
+        decimals = 0
+
+    return sign * float(Decimal(digits).scaleb(-decimals)) or 0.0
+
+
+def _clamp_precision(precision: object) -> int:
+    """Return the number of decimal places to use: 0 to 20, or the default."""
+    if (
+        not isinstance(precision, (int, float))
+        or isinstance(precision, bool)
+        or not math.isfinite(precision)
+    ):
+        return DEFAULT_PRECISION
+
+    return min(max(int(precision), 0), MAX_PRECISION)
