@@ -60,7 +60,7 @@ An alphanumeric CNPJ needs `version=2`. Letters in a CNH, symbols outside the gr
 | `is_valid_voter_id("3244567800167")` | `True` | `False` |
 | `is_valid_legal_process("-00020802520125150049")` | `True` | `False` |
 
-To accept both types of CNPJ:
+To accept both types of CNPJ (the last 2.x already accepts `version`):
 
 ```python
 is_valid_cnpj(cnpj, version=2)
@@ -104,3 +104,108 @@ generate_cnpj(version=2, branch=1)
 | `generate_license_plate("invalid")` | `None` | Mercosul plate |
 | `generate_license_plate("lllnnnn")` | old plate | Mercosul plate |
 | `generate_voter_id("XX")` | `None` | voter ID from abroad |
+
+## Phone
+
+`format_phone` no longer validates the number and accepts symbols and the country code. Without `mask`, it formats the number without the DDD. When there is nothing to format, it returns `""`. `is_valid_phone` accepts symbols and the country code, checks if the DDD exists and accepts the numbers that start with 6 (landline), 7 and 8 (mobile).
+
+| Call | 2.x | 3.0 |
+| --- | --- | --- |
+| `format_phone("994029275")` | `None` | `'99402-9275'` |
+| `format_phone("11994029275")` | `'(11)99402-9275'` | `'11994-0292'` |
+| `format_phone("1635014415")` | `'(16)3501-4415'` | `'16350-1441'` |
+| `format_phone("333333")` | `None` | `'33333-3'` |
+| `format_phone("")` | `None` | `''` |
+| `is_valid_phone("(11) 99402-9275")` | `False` | `True` |
+| `is_valid_phone("+55 11 99402-9275")` | `False` | `True` |
+| `is_valid_phone(11994029275)` | `False` | `True` |
+| `is_valid_phone("1163014415")` | `False` | `True` |
+| `is_valid_phone("11812345678")` | `False` | `True` |
+| `is_valid_phone("2338814933")` | `True` | `False` |
+| `is_valid_phone("11994029275", "other")` | `True` | `False` |
+
+The `type` parameter of `is_valid_phone` is now `accept`, which takes a type or a list. Only the calls by name change:
+
+```python
+is_valid_phone(phone, "mobile")  # 2.x, 3.0
+is_valid_phone(phone, accept="mobile")  # 3.0
+```
+
+To format a number with the DDD, use the `nanp` mask. The last 2.x already accepts `mask`, so you can change it before upgrading. The result has a space after the DDD:
+
+```python
+format_phone("11994029275", mask="nanp")  # '(11) 99402-9275'
+```
+
+## Currency
+
+`format_currency` no longer adds `R$` by default, the sign comes before the symbol and a tie rounds away from zero. Strings can be in the Brazilian format, and a text without digits is zero. A value that is not a finite number returns `""` instead of `None`.
+
+| Call | 2.x | 3.0 |
+| --- | --- | --- |
+| `format_currency(1259.03)` | `'R$ 1.259,03'` | `'1.259,03'` |
+| `format_currency(-1259.03, symbol=True)` | `'R$ -1.259,03'` | `'-R$ 1.259,03'` |
+| `format_currency(0.125)` | `'R$ 0,12'` | `'0,13'` |
+| `format_currency("R$ 1.234,56")` | `None` | `'1.234,56'` |
+| `format_currency("1.234")` | `'R$ 1,23'` | `'1.234,00'` |
+| `format_currency("abc")` | `None` | `'0,00'` |
+| `format_currency(None)` | `None` | `'0,00'` |
+| `format_currency(float("inf"))` | `'R$ Infinity'` | `''` |
+
+To keep the symbol:
+
+```python
+format_currency(1259.03, symbol=True)  # 'R$ 1.259,03'
+```
+
+## Email and legal nature
+
+`is_valid_email` follows length limits and refuses consecutive dots, a dot at the end of the local part, `%` and domains with a hyphen at the ends. It now accepts an apostrophe and internationalized domains (`xn--`). `is_valid_legal_nature` accepts integers and refuses characters outside the format.
+
+| Call | 2.x | 3.0 |
+| --- | --- | --- |
+| `is_valid_email("joao..silva@example.com")` | `True` | `False` |
+| `is_valid_email("joao%silva@example.com")` | `True` | `False` |
+| `is_valid_email("joao@example-.com")` | `True` | `False` |
+| `is_valid_email("d'avila@example.com")` | `False` | `True` |
+| `is_valid_email("joao@example.xn--p1ai")` | `False` | `True` |
+| `is_valid_legal_nature(2062)` | `False` | `True` |
+| `is_valid_legal_nature("2062a")` | `True` | `False` |
+
+## Holidays
+
+`is_holiday` uses the same table as `get_holidays`: it includes the optional and the religious holidays, such as Carnaval, and goes from 1900 to 2099. It accepts `date` as well as `datetime` and a lowercase state code, and returns `False` instead of `None` for an invalid value.
+
+| Call | 2.x | 3.0 |
+| --- | --- | --- |
+| `is_holiday(date(2024, 1, 1))` | `None` | `True` |
+| `is_holiday(datetime(2024, 2, 13))` | `False` | `True` |
+| `is_holiday(datetime(2024, 1, 1), uf="XX")` | `None` | `False` |
+| `is_holiday(datetime(2024, 1, 1), uf=None)` | `True` | `False` |
+| `is_holiday(None)` | `None` | `False` |
+| `is_holiday(datetime(2100, 12, 25))` | `True` | `False` |
+
+To count only the national and state holidays:
+
+```python
+any(
+    holiday["date"] == day and holiday["type"] in ("national", "state")
+    for holiday in get_holidays(day.year, uf)
+)
+```
+
+## Municipalities
+
+`get_municipality_by_code` and `get_code_by_municipality_name` no longer access the network: they use the table in the package. `get_municipality_by_code` returns a dictionary instead of a tuple.
+
+| Call | 2.x | 3.0 |
+| --- | --- | --- |
+| `get_municipality_by_code("3550308")` | `('São Paulo', 'SP')` | `{'code': '3550308', 'name': 'São Paulo', 'state_code': 'SP'}` |
+| `get_code_by_municipality_name("sao  paulo", "SP")` | `None` | `'3550308'` |
+
+To keep the tuple:
+
+```python
+municipality = get_municipality_by_code("3550308")
+name, uf = municipality["name"], municipality["state_code"]
+```

@@ -2,10 +2,11 @@ import re
 from datetime import date, datetime
 from typing import Literal
 
-import holidays
 from num2words import num2words
 
+from brutils._internals import NOT_GIVEN
 from brutils.data.enums.months import MonthsEnum
+from brutils.holiday import get_holidays
 from brutils.number import convert_number_to_words
 
 DATE_REGEX = re.compile(r"^\d{2}/\d{2}/\d{4}$")
@@ -28,57 +29,34 @@ WEEKDAYS = [
 ]
 
 
-def is_holiday(target_date: datetime, uf: str = None) -> bool | None:
+def is_holiday(target_date: date | None = None, uf: str = NOT_GIVEN) -> bool:
     """
-    Checks if the given date is a national or state holiday in Brazil.
-
-    This function takes a date as a `datetime` object and an optional UF (Unidade Federativa),
-    returning a boolean value indicating whether the date is a holiday or `None` if the date or
-    UF are invalid.
-
-    The method does not handle municipal holidays.
+    Checks whether a date is a holiday in Brazil, including the optional and
+    the religious ones of get_holidays. Municipal holidays are not included.
 
     Args:
-        target_date (datetime): The date to be checked.
-        uf (str, optional): The state abbreviation (UF) to check for state holidays.
-                            If not provided, only national holidays will be considered.
+        target_date (date, optional): The date, from 1900 to 2099.
+        uf (str, optional): The code of the state whose holidays are included.
+            Only the national ones count when it is not given, and None is
+            invalid.
 
     Returns:
-        bool | None: Returns `True` if the date is a holiday, `False` if it is not,
-                     or `None` if the date or UF are invalid.
+        bool: True for a holiday, False otherwise or if a value is invalid.
 
-    Note:
-        The function logic should be implemented using the `holidays` library.
-        For more information, refer to the documentation at: https://pypi.org/project/holidays/
-
-    Usage Examples:
-        >>> from datetime import datetime
-        >>> is_holiday(datetime(2024, 1, 1))
+    Example:
+        >>> is_holiday(date(2024, 1, 1))
         True
-
-        >>> is_holiday(datetime(2024, 1, 2))
+        >>> is_holiday(date(2024, 1, 2))
         False
-
-        >>> is_holiday(datetime(2024, 3, 2), uf="SP")
-        False
-
-        >>> is_holiday(datetime(2024, 12, 25), uf="RJ")
+        >>> is_holiday(date(2024, 7, 9), uf="SP")
         True
     """
-    if not isinstance(target_date, datetime):
-        return None
+    if not isinstance(target_date, date):
+        return False
 
-    national_holidays = holidays.Brazil(years=target_date.year)
-    valid_ufs = national_holidays.subdivisions
+    day = date(target_date.year, target_date.month, target_date.day)
 
-    if uf is not None and uf not in valid_ufs:
-        return None
-
-    if uf is None:
-        return target_date in national_holidays
-
-    state_holidays = holidays.Brazil(prov=uf, years=target_date.year)
-    return target_date in state_holidays
+    return any(holiday["date"] == day for holiday in get_holidays(day.year, uf))
 
 
 def convert_date_to_text(date: str) -> str | None:
