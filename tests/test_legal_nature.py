@@ -1,7 +1,16 @@
 from unittest import TestCase, main
 
+from brutils import (
+    generate_legal_nature,
+    get_legal_nature,
+    get_legal_natures_by_category,
+    is_valid_legal_nature,
+    list_all_legal_nature,
+)
 from brutils.legal_nature import (
+    CATEGORIES,
     LEGAL_NATURE,
+    RETIRED_CODES,
     get_description,
     is_valid,
     list_all,
@@ -80,6 +89,39 @@ class TestNaturezaJuridica(TestCase):
         self.assertEqual(data["2062"], "Sociedade Empresária Limitada")
         data["2062"] = "X"
         self.assertEqual(LEGAL_NATURE["2062"], "Sociedade Empresária Limitada")
+
+
+class TestLegalNatureTable(TestCase):
+    def test_every_code(self):
+        codes = list_all_legal_nature()
+
+        self.assertEqual(len(codes), 100)
+
+        for code in codes:
+            self.assertIs(is_valid_legal_nature(code), True)
+            self.assertEqual(
+                get_legal_nature(code)["legacy"], code in RETIRED_CODES
+            )
+
+    def test_categories(self):
+        def count(**kwargs):
+            return sum(
+                len(get_legal_natures_by_category(category, **kwargs))
+                for category in CATEGORIES
+            )
+
+        self.assertEqual(count(), 92)
+        self.assertEqual(count(include_legacy=True), 100)
+
+    def test_existing_descriptions_do_not_change(self):
+        # The old functions keep the text they always returned.
+        self.assertEqual(list_all_legal_nature()["1139"], "Fundação Federal")
+
+    def test_generate(self):
+        for _ in range(500):
+            self.assertIs(
+                get_legal_nature(generate_legal_nature())["legacy"], False
+            )
 
 
 if __name__ == "__main__":

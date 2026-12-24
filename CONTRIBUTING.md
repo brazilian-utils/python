@@ -693,6 +693,21 @@ Este PR adiciona o utilitário convert_uf_to_text para converter códigos de est
 
 [Certifique-se de que sua branch esteja atualizado com o main][github-sync-pr]
 
+## Arquivos de Dados
+
+Os arquivos de `brutils/data` listados abaixo são gerados pelos scripts da pasta `scripts`, a partir das fontes oficiais. Não os edite à mão: rode o script.
+
+```bash
+make build-data                     # Gera todos os arquivos
+make build-data DATASETS="cbo ncm"  # Só os destes scripts
+```
+
+Cada script baixa a fonte, confere o formato e a quantidade de registros e só então escreve o arquivo. Rodar de novo sem mudança na fonte não altera nada. Os scripts usam só a biblioteca padrão do Python e não fazem parte do pacote publicado.
+
+| Script | Arquivos | Fonte |
+| ------ | -------- | ----- |
+| `legal_nature` | `legal_nature.json` | [IBGE/CONCLA](https://concla.ibge.gov.br/estrutura/natjur-estrutura/natureza-juridica-2021) |
+
 ## Lançar uma Nova Versão
 
 Aqui você encontrará como lançar uma nova versão em produção do brutils:

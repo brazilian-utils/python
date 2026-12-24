@@ -1,0 +1,73 @@
+{
+  "format_legal_nature": [
+    {"args": ["2062"], "returns": "206-2"},
+    {"args": ["206-2"], "returns": "206-2"},
+    {"args": ["206"], "returns": "206"},
+    {"args": [""], "returns": ""},
+    {"args": ["2"], "returns": "2"},
+    {"args": ["20"], "returns": "20"},
+    {"args": [2062], "returns": "206-2"},
+    {"args": ["abc2062"], "returns": "206-2"},
+    {"args": ["62"], "kwargs": {"pad": true}, "returns": "006-2"},
+    {"args": [62], "kwargs": {"pad": true}, "returns": "006-2"},
+    {"args": ["2062"], "kwargs": {"pad": true}, "returns": "206-2"},
+    {"args": ["62"], "kwargs": {"pad": false}, "returns": "62"},
+    {"args": [206.2], "returns": ""},
+    {"args": [-1], "returns": ""},
+    {"args": [1.5], "returns": ""},
+    {"args": [9007199254740992], "returns": ""},
+    {"args": [206.2], "kwargs": {"pad": true}, "returns": ""},
+    {"args": [""], "kwargs": {"pad": true}, "returns": ""},
+    {"args": ["abc"], "kwargs": {"pad": true}, "returns": ""}
+  ],
+  "parse_legal_nature": [
+    {"args": ["206-2"], "returns": "2062"},
+    {"args": ["2062"], "returns": "2062"},
+    {"args": ["206299"], "returns": "2062"},
+    {"args": [""], "returns": ""},
+    {"args": [206.2], "returns": ""},
+    {"args": [-1], "returns": ""},
+    {"args": [1.5], "returns": ""}
+  ],
+  "get_legal_nature": [
+    {"args": ["2062"], "returns": {"code": "2062", "description": "Sociedade Empresária Limitada", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": false}},
+    {"args": ["206-2"], "returns": {"code": "2062", "description": "Sociedade Empresária Limitada", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": false}},
+    {"args": ["2208"], "returns": {"code": "2208", "description": "Entidade Binacional Itaipu", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": true, "current_code": "2275"}},
+    {"args": ["0000"], "returns": null},
+    {"args": ["206"], "returns": null},
+    {"args": [""], "returns": null},
+    {"args": ["2062a"], "returns": null},
+    {"args": ["a2062"], "returns": null},
+    {"args": [2062], "returns": {"code": "2062", "description": "Sociedade Empresária Limitada", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": false}},
+    {"args": [206.2], "returns": null},
+    {"args": ["2076"], "returns": {"code": "2076", "description": "Sociedade Empresária em Nome Coletivo", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": true, "current_code": "2070"}},
+    {"args": [-2062], "returns": null},
+    {"args": ["206.2"], "returns": {"code": "2062", "description": "Sociedade Empresária Limitada", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": false}},
+    {"args": ["206--2"], "returns": {"code": "2062", "description": "Sociedade Empresária Limitada", "category": {"code": "2", "description": "Entidades Empresariais"}, "legacy": false}},
+    {"args": ["2-0-6-2"], "returns": null},
+    {"args": ["2062-"], "returns": null},
+    {"args": ["3123"], "returns": {"code": "3123", "description": "Partido Político", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": true, "current_code": null}}
+  ],
+  "get_legal_natures_by_category": [
+    {"args": ["5"], "returns": [{"code": "5010", "description": "Organização Internacional", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5029", "description": "Representação Diplomática Estrangeira", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5037", "description": "Outras Instituições Extraterritoriais", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}]},
+    {"args": [5], "returns": [{"code": "5010", "description": "Organização Internacional", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5029", "description": "Representação Diplomática Estrangeira", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5037", "description": "Outras Instituições Extraterritoriais", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}]},
+    {"args": ["4"], "returns": [{"code": "4014", "description": "Empresa Individual Imobiliária", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4022", "description": "Segurado Especial", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4081", "description": "Contribuinte individual", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4090", "description": "Candidato a Cargo Político Eletivo", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4111", "description": "Leiloeiro", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4120", "description": "Produtor Rural (Pessoa Física)", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}]},
+    {"args": ["0"], "returns": []},
+    {"args": ["9"], "returns": []},
+    {"args": ["2062"], "returns": []},
+    {"args": [""], "returns": []},
+    {"args": [4], "returns": [{"code": "4014", "description": "Empresa Individual Imobiliária", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4022", "description": "Segurado Especial", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4081", "description": "Contribuinte individual", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4090", "description": "Candidato a Cargo Político Eletivo", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4111", "description": "Leiloeiro", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}, {"code": "4120", "description": "Produtor Rural (Pessoa Física)", "category": {"code": "4", "description": "Pessoas Físicas"}, "legacy": false}]},
+    {"args": ["6"], "returns": []},
+    {"args": [9], "returns": []},
+    {"args": ["20"], "returns": []},
+    {"args": [20], "returns": []},
+    {"args": [" 2"], "returns": []},
+    {"args": ["02"], "returns": []},
+    {"args": ["5"], "kwargs": {"include_legacy": true}, "returns": [{"code": "5002", "description": "Organização Internacional e Outras Instituições Extraterritoriais", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": true, "current_code": "5010"}, {"code": "5010", "description": "Organização Internacional", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5029", "description": "Representação Diplomática Estrangeira", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5037", "description": "Outras Instituições Extraterritoriais", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}]},
+    {"args": ["5"], "kwargs": {"include_legacy": false}, "returns": [{"code": "5010", "description": "Organização Internacional", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5029", "description": "Representação Diplomática Estrangeira", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}, {"code": "5037", "description": "Outras Instituições Extraterritoriais", "category": {"code": "5", "description": "Organizações Internacionais e Outras Instituições Extraterritoriais"}, "legacy": false}]},
+    {"args": [3], "kwargs": {"include_legacy": true}, "returns": [{"code": "3034", "description": "Serviço Notarial e Registral (Cartório)", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3042", "description": "Organização Social", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": true, "current_code": "3069"}, {"code": "3050", "description": "Organização da Sociedade Civil de Interesse Público (Oscip)", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": true, "current_code": null}, {"code": "3069", "description": "Fundação Privada", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3077", "description": "Serviço Social Autônomo", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3085", "description": "Condomínio Edilício", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3093", "description": "Unidade Executora (Programa Dinheiro Direto na Escola)", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": true, "current_code": "3999"}, {"code": "3107", "description": "Comissão de Conciliação Prévia", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3115", "description": "Entidade de Mediação e Arbitragem", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3123", "description": "Partido Político", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": true, "current_code": null}, {"code": "3131", "description": "Entidade Sindical", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3204", "description": "Estabelecimento, no Brasil, de Fundação ou Associação Estrangeiras", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3212", "description": "Fundação ou Associação Domiciliada no Exterior", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3220", "description": "Organização Religiosa", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3239", "description": "Comunidade Indígena", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3247", "description": "Fundo Privado", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3255", "description": "Órgão de Direção Nacional de Partido Político", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3263", "description": "Órgão de Direção Regional de Partido Político", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3271", "description": "Órgão de Direção Local de Partido Político", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3280", "description": "Comitê Financeiro de Partido Político", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3298", "description": "Frente Plebiscitária ou Referendária", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3301", "description": "Organização Social (OS)", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3310", "description": "Demais Condomínios", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3328", "description": "Plano de Benefícios de Previdência Complementar Fechada", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}, {"code": "3999", "description": "Associação Privada", "category": {"code": "3", "description": "Entidades sem Fins Lucrativos"}, "legacy": false}]}
+  ],
+  "generate_legal_nature": [
+    {"args": [], "satisfies": "is_valid_legal_nature", "repeat": 5}
+  ]
+}
