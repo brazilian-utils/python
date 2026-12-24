@@ -133,6 +133,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `generate_pix_payload` [#838](https://github.com/brazilian-utils/python/pull/838)
 - Utilitário `is_valid_pix_payload` [#838](https://github.com/brazilian-utils/python/pull/838)
 - Utilitário `get_pix_payload_info` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `get_holidays` [#839](https://github.com/brazilian-utils/python/pull/839)
+- Utilitário `is_business_day` [#839](https://github.com/brazilian-utils/python/pull/839)
+- Utilitário `add_business_days` [#839](https://github.com/brazilian-utils/python/pull/839)
+- Utilitário `sub_business_days` [#839](https://github.com/brazilian-utils/python/pull/839)
+- Utilitário `difference_in_business_days` [#839](https://github.com/brazilian-utils/python/pull/839)
 
 ### Fixed
 

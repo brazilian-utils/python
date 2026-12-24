@@ -723,6 +723,8 @@ Cada script baixa a fonte, confere o formato e a quantidade de registros e só e
 
 A tabela da CBO só pode ser baixada depois de um reCAPTCHA, então fica em `scripts/data`. As instruções para atualizá-la estão em `scripts/cbo.py`.
 
+Os feriados (`national_holidays.json` e `state_holidays.json`) são mantidos à mão, porque a fonte são leis, sem versão legível por máquina. Ao mudá-los, cite a lei no PR.
+
 ## Lançar uma Nova Versão
 
 Aqui você encontrará como lançar uma nova versão em produção do brutils:
