@@ -11,5 +11,43 @@
   ],
   "generate_passport": [
     {"args": [], "satisfies": "is_valid_passport", "repeat": 5}
+  ],
+  "format_passport": [
+    {"args": ["AB123456"], "returns": "AB123456"},
+    {"args": ["acd12736"], "returns": "ACD12736"},
+    {"args": ["AB-123.456"], "returns": "AB123456"},
+    {"args": ["AB12"], "returns": "AB12"},
+    {"args": [""], "returns": ""},
+    {"args": ["AB123456789"], "returns": "AB123456"},
+    {"args": ["A"], "returns": "A"},
+    {"args": ["AB"], "returns": "AB"},
+    {"args": ["AB1"], "returns": "AB1"},
+    {"args": ["AB123"], "returns": "AB123"},
+    {"args": ["AB1234"], "returns": "AB1234"},
+    {"args": ["AB12345"], "returns": "AB12345"},
+    {"args": ["a"], "returns": "A"},
+    {"args": ["ac"], "returns": "AC"},
+    {"args": ["acd"], "returns": "ACD"},
+    {"args": ["acd1"], "returns": "ACD1"},
+    {"args": ["acd12"], "returns": "ACD12"},
+    {"args": ["acd127"], "returns": "ACD127"},
+    {"args": ["acd1273"], "returns": "ACD1273"},
+    {"args": ["ab123456"], "returns": "AB123456"}
+  ],
+  "is_valid_passport": [
+    {"args": ["AA111111"], "returns": true},
+    {"args": ["CL125167"], "returns": true},
+    {"args": ["ab123456"], "returns": true},
+    {"args": ["AB-123456"], "returns": true},
+    {"args": ["AB.123.456"], "returns": true},
+    {"args": ["1"], "returns": false},
+    {"args": ["1112223334-"], "returns": false},
+    {"args": [1], "returns": false},
+    {"args": ["CS265436"], "returns": true},
+    {"args": ["DC-221345extra"], "returns": false},
+    {"args": ["AB-123.456"], "returns": true},
+    {"args": ["12345678"], "returns": false},
+    {"args": ["ab-123456"], "returns": true},
+    {"args": ["AB1234560"], "returns": false}
   ]
 }

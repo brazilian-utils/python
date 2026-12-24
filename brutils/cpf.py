@@ -98,36 +98,33 @@ def display(cpf: str) -> str:
 
 
 def format_cpf(
-    cpf: str, pad: bool = False, obfuscate: bool = False
-) -> str | None:
+    cpf: str | int, pad: bool = False, obfuscate: bool = False
+) -> str:
     """
-    Format a CPF for display with visual aid symbols.
-
-    This function takes a numbers-only CPF string as input and adds standard
-    formatting visual aid symbols for display.
+    Formats a CPF. An incomplete value is formatted as far as it goes, and the
+    check digits are not verified.
 
     Args:
-        cpf (str): A numbers-only CPF string.
+        cpf (str or int): The value to format.
         pad (bool, optional): Whether to add the zeros missing on the left.
-        obfuscate (bool, optional): Whether to hide digits with "*".
+            Defaults to False.
+        obfuscate (bool, optional): Whether to hide digits with "*". Defaults
+            to False.
 
     Returns:
-        str: A formatted CPF string with standard visual aid symbols or None
-        if the input is invalid.
+        str: The formatted value, "" if there is nothing to format.
 
     Example:
         >>> format_cpf("82178537464")
         '821.785.374-64'
-        >>> format_cpf("55550207753")
-        '555.502.077-53'
+        >>> format_cpf("8217853")
+        '821.785.3'
+        >>> format_cpf("82178537464", obfuscate=True)
+        '***.785.374-**'
     """
-    if pad and isinstance(cpf, str) and cpf.isdigit():
-        cpf = cpf.zfill(11)
+    pattern = "***.000.000-**" if obfuscate else "000.000.000-00"
 
-    if not is_valid(cpf):
-        return None
-
-    return _apply_mask(cpf, "***.000.000-**" if obfuscate else "000.000.000-00")
+    return _apply_mask(_only_digits(cpf), pattern, pad)
 
 
 def parse(cpf: str | int) -> str:
@@ -184,27 +181,28 @@ def validate(cpf: str) -> bool:
 
 def is_valid(cpf: str) -> bool:
     """
-    Returns whether or not the verifying checksum digits of the given `˜CPF`
-    match its base number.
-
-    This function does not verify the existence of the CPF; it only
-    validates the format of the string.
+    Checks whether a CPF is valid. Spaces, dots, hyphens and slashes between
+    the groups are accepted. It does not check if the document exists.
 
     Args:
-        cpf (str): The CPF to be validated, a 11-digit string
+        cpf (str): The value to check.
 
     Returns:
-        bool: True if the checksum digits match the base number,
-              False otherwise.
+        bool: True if it is valid, False otherwise.
 
     Example:
         >>> is_valid("82178537464")
         True
-        >>> is_valid("55550207753")
+        >>> is_valid("821.785.374-64")
         True
+        >>> is_valid("00011122233")
+        False
     """
-
-    return isinstance(cpf, str) and validate(cpf)
+    return (
+        isinstance(cpf, str)
+        and CPF_REGEX.fullmatch(cpf.strip()) is not None
+        and validate(_only_digits(cpf))
+    )
 
 
 def generate(uf: str | None = None) -> str:
@@ -255,13 +253,10 @@ def get_cpf_info(cpf: str) -> CpfInfo | None:
          'states': ['AL', 'PB', 'PE', 'RN'],
          'check_digits': '64'}
     """
-    if not isinstance(cpf, str) or not CPF_REGEX.fullmatch(cpf.strip()):
+    if not is_valid(cpf):
         return None
 
     digits = _only_digits(cpf)
-
-    if not is_valid(digits):
-        return None
 
     return {
         "base": digits[:8],

@@ -1,4 +1,5 @@
 import math
+import re
 from collections.abc import Callable
 from json import loads
 from queue import Empty, SimpleQueue
@@ -11,7 +12,12 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from brutils._internals import _apply_mask, _only_digits
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _is_code,
+    _only_digits,
+)
 from brutils.data.enums import UF
 from brutils.exceptions import CEPNotFound, CEPServiceError, InvalidCEP
 from brutils.ibge.uf import CEP_RANGES, get_state_by_cep
@@ -55,35 +61,28 @@ def remove_symbols(dirty: str) -> str:
     return "".join(filter(lambda char: char not in ".-", dirty))
 
 
-def format_cep(cep: str | int, pad: bool = False) -> str | None:
+def format_cep(cep: str | int, pad: bool = False) -> str:
     """
-    Formats a Brazilian CEP (Postal Code) into a standard format.
-
-    This function takes a CEP (Postal Code) as input and, if it is a valid
-    8-digit CEP, formats it into the standard "12345-678" format.
+    Formats a CEP. An incomplete value is formatted as far as it goes, and the
+    check digits are not verified.
 
     Args:
-        cep (str or int): The input CEP (Postal Code) to be formatted.
-        pad (bool, optional): Whether to add the zeros missing on the left. The
-            CEP is not validated then. Defaults to False.
+        cep (str or int): The value to format.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+            Defaults to False.
 
     Returns:
-        str: The formatted CEP in the "12345-678" format if it's valid,
-             None if it's not valid.
+        str: The formatted value, "" if there is nothing to format.
 
     Example:
+        >>> format_cep("01310200")
+        '01310-200'
+        >>> format_cep("013102")
+        '01310-2'
         >>> format_cep(1310200, pad=True)
-        "01310-200"
-        >>> format_cep("12345678")
-        "12345-678"
-        >>> format_cep("12345")
-        None
+        '01310-200'
     """
-
-    if pad:
-        return _apply_mask(_only_digits(cep), "00000-000", pad)
-
-    return f"{cep[:5]}-{cep[5:8]}" if is_valid(cep) else None
+    return _apply_mask(_only_digits(cep), "00000-000", pad)
 
 
 def parse(cep: str | int) -> str:
@@ -107,34 +106,30 @@ def parse(cep: str | int) -> str:
 ############
 
 
-def is_valid(cep: str) -> bool:
+def is_valid(cep: str | int) -> bool:
     """
-    Checks if a CEP (Postal Code) is valid.
-
-    To be considered valid, the input must be a string containing exactly 8
-    digits.
-    This function does not verify if the CEP is a real postal code; it only
-    validates the format of the string.
+    Checks whether a CEP is valid: 8 digits. Spaces, dots, hyphens and slashes
+    are ignored. It does not check if the CEP exists.
 
     Args:
-        cep (str): The string containing the CEP to be checked.
+        cep (str or int): The CEP. One that starts with 0 must be a string.
 
     Returns:
-        bool: True if the CEP is valid (8 digits), False otherwise.
+        bool: True if it is valid, False otherwise.
 
     Example:
-        >>> is_valid("12345678")
+        >>> is_valid("01310-200")
+        True
+        >>> is_valid(20040020)
         True
         >>> is_valid("12345")
         False
-        >>> is_valid("abcdefgh")
-        False
-
-    Source:
-        https://en.wikipedia.org/wiki/Código_de_Endereçamento_Postal
     """
-
-    return isinstance(cep, str) and len(cep) == 8 and cep.isdigit()
+    return (
+        _is_code(cep)
+        and re.fullmatch("[0-9]{8}", re.sub(SEPARATORS, "", str(cep)))
+        is not None
+    )
 
 
 def generate() -> str:

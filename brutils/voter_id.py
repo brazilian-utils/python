@@ -1,13 +1,17 @@
 import re
-from random import randint
 
-from brutils._internals import SEPARATORS, _apply_mask, _only_digits
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _only_digits,
+    _random_digits,
+)
 from brutils.schemas.voter_id import VoterIdInfo
 
 VOTER_ID_LENGTH = 12
 VOTER_ID_REGEX = re.compile(
-    rf"(?:(?:[0-9]{{1,4}}{SEPARATORS})?[0-9]{{4}}|[0-9]{{1,3}})"
-    rf"{SEPARATORS}[0-9]{{2}}{SEPARATORS}[0-9]{{2}}"
+    rf"{SEPARATORS}(?:(?:[0-9]{{1,4}}{SEPARATORS})?[0-9]{{4}}|[0-9]{{1,3}})"
+    rf"{SEPARATORS}[0-9]{{2}}{SEPARATORS}[0-9]{{2}}{SEPARATORS}"
 )
 
 # "ZZ" is for the voters who live abroad.
@@ -45,82 +49,47 @@ UF_CODES = {
 
 def is_valid(voter_id: str) -> bool:
     """
-    Check if a Brazilian voter id number is valid.
-    It does not verify if the voter id actually exists.
-
-    References:
-    - https://pt.wikipedia.org/wiki/T%C3%ADtulo_de_eleitor,
-    - http://clubes.obmep.org.br/blog/a-matematica-nos-documentos-titulo-de-eleitor/
+    Checks whether a voter ID is valid. Spaces, dots, hyphens and slashes
+    between the groups are accepted. The zeros on the left may be missing. It
+    does not check if the document exists.
 
     Args:
-        voter_id(str): string representing the voter id to be verified.
+        voter_id (str): The value to check.
 
     Returns:
-        bool: True if the voter id is valid. False otherwise.
-    """
+        bool: True if it is valid, False otherwise.
 
-    # ensure voter_id only contains numerical characters and has a valid length
-    if (
-        not isinstance(voter_id, str)
-        or not voter_id.isdigit()
-        or not _is_length_valid(voter_id)
-    ):
+    Example:
+        >>> is_valid("690847092828")
+        True
+        >>> is_valid("6908 4709 28 28")
+        True
+        >>> is_valid("123")
+        False
+    """
+    if not isinstance(voter_id, str) or not VOTER_ID_REGEX.fullmatch(voter_id):
         return False
 
     # the voter id is composed of 3 parts, in this order:
-    #   - sequential_number (8 or 9 digits)
+    #   - sequential_number (8 digits)
     #   - federative_union (2 digits)
     #   - verifying digits (2 digits)
-    sequential_number = _get_sequential_number(voter_id)
-    federative_union = _get_federative_union(voter_id)
-    verifying_digits = _get_verifying_digits(voter_id)
+    digits = _only_digits(voter_id).zfill(VOTER_ID_LENGTH)
+    sequential_number = _get_sequential_number(digits)
+    federative_union = _get_federative_union(digits)
 
-    # ensure federative union is valid
     if not _is_federative_union_valid(federative_union):
         return False
 
-    # ensure the first verifying digit is valid
     vd1 = _calculate_vd1(sequential_number, federative_union)
-    if vd1 != int(verifying_digits[0]):
-        return False
-
-    # ensure the second verifying digit is valid
     vd2 = _calculate_vd2(federative_union, vd1)
-    if vd2 != int(verifying_digits[1]):
-        return False
 
-    return True
-
-
-def _is_length_valid(voter_id: str) -> bool:
-    """
-    Check if the length of the provided voter id is valid.
-    Typically, the length should be 12, but there are cases for SP and MG where
-    the length might be 13. This occurs as an edge case when the sequential
-    number has 9 digits instead of 8.
-
-    Args:
-        voter_id (str): string representing the voter id to be verified
-
-    Returns:
-        bool: True if the length is valid. False otherwise.
-    """
-
-    federative_union = _get_federative_union(voter_id)
-
-    if len(voter_id) == 12:
-        return True
-
-    # edge case: for SP and MG with 9 digit long 'sequential number'
-    return len(voter_id) == 13 and federative_union in ["01", "02"]
+    return _get_verifying_digits(digits) == f"{vd1}{vd2}"
 
 
 def _get_sequential_number(voter_id: str) -> str:
     """
-    Some voter ids in São Paulo and Minas Gerais may have nine digits in their
-    sequential number instead of eight. This fact does not compromise the
-    calculation of the check digits, as it is done based on the first eight
-    sequential numbers.
+    Returns the eight digits that represent the sequential number.
 
     Args:
         voter_id (str): string representing the voter id to be verified.
@@ -136,8 +105,7 @@ def _get_sequential_number(voter_id: str) -> str:
 def _get_federative_union(voter_id: str) -> str:
     """
     Returns the two digits that represent the federative union for the given
-    voter id. Indexing it backwards, as the sequential_number can have eight
-    or nine digits.
+    voter id.
 
     Args:
         voter_id (str): string representing the voter id to be verified
@@ -151,8 +119,7 @@ def _get_federative_union(voter_id: str) -> str:
 
 def _get_verifying_digits(voter_id: str) -> str:
     """
-    Returns the two verifying digits for the given voter id. Indexing it
-    backwards, as the sequential_number can have eight or nine digits.
+    Returns the two verifying digits for the given voter id.
 
     Args:
         voter_id (str): string representing the voter id to be verified
@@ -256,60 +223,62 @@ def _calculate_vd2(federative_union: str, vd1: int) -> int:
     return vd2
 
 
-def generate(federative_union: str = "ZZ") -> str | None:
+def generate(federative_union: str = "ZZ") -> str:
     """
-    Generates a random valid Brazilian voter registration.
+    Generates a random valid voter ID.
 
     Args:
-        federative_union(str): federative union for the voter id that will be generated. The default value "ZZ" is used for voter IDs issued to foreigners.
+        federative_union (str, optional): The code of the state. Defaults to
+            "ZZ" (voters abroad), also used for an unknown code.
 
     Returns:
-        str: A randomly generated valid voter ID for the given federative union
+        str: A valid voter ID, without symbols.
+
+    Example:
+        >>> generate()
+        "950125640248"
+        >>> generate(federative_union="MG")
+        "950125640248"
     """
-    federative_union = federative_union.upper()
-    if federative_union in UF_CODES:
-        sequential_number = str(randint(0, 99999999)).zfill(8)
-        uf_number = UF_CODES[federative_union]
-        if _is_federative_union_valid(uf_number):
-            vd1 = _calculate_vd1(sequential_number, uf_number)
-            vd2 = _calculate_vd2(uf_number, vd1)
-            return f"{sequential_number}{uf_number}{vd1}{vd2}"
-    return None
+    uf = (
+        federative_union.strip().upper()
+        if isinstance(federative_union, str)
+        else ""
+    )
+    uf_code = UF_CODES.get(uf, UF_CODES["ZZ"])
+    sequential_number = _random_digits(8)
+    vd1 = _calculate_vd1(sequential_number, uf_code)
+    vd2 = _calculate_vd2(uf_code, vd1)
+
+    return f"{sequential_number}{uf_code}{vd1}{vd2}"
 
 
 def format_voter_id(
-    voter_id: str, pad: bool = False, obfuscate: bool = False
-) -> str | None:
+    voter_id: str | int, pad: bool = False, obfuscate: bool = False
+) -> str:
     """
-    Format a voter ID for display with visual spaces.
-
-    This function takes a numeric voter ID string as input and adds standard
-    formatting for display purposes.
+    Formats a voter ID. An incomplete value is formatted as far as it goes, and
+    the check digits are not verified.
 
     Args:
-        voter_id (str): A numeric voter ID string.
+        voter_id (str or int): The value to format.
         pad (bool, optional): Whether to add the zeros missing on the left.
-        obfuscate (bool, optional): Whether to hide digits with "*".
+            Defaults to False.
+        obfuscate (bool, optional): Whether to hide digits with "*". Defaults
+            to False.
 
     Returns:
-        str: A formatted voter ID string with standard visual spacing, or None
-        if the input is invalid.
+        str: The formatted value, "" if there is nothing to format.
 
     Example:
         >>> format_voter_id("690847092828")
         '6908 4709 28 28'
-        >>> format_voter_id("163204010922")
-        '1632 0401 09 22'
+        >>> format_voter_id("6908470")
+        '6908 470'
     """
-    if pad and isinstance(voter_id, str) and voter_id.isdigit():
-        voter_id = voter_id.zfill(12)
+    pattern = "***0 0000 00 **" if obfuscate else "0000 0000 00 00"
 
-    if not is_valid(voter_id):
-        return None
-
-    return _apply_mask(
-        voter_id, "***0 0000 00 **" if obfuscate else "0000 0000 00 00"
-    )
+    return _apply_mask(_only_digits(voter_id), pattern, pad)
 
 
 def parse(voter_id: str | int) -> str:
@@ -348,16 +317,10 @@ def get_voter_id_info(voter_id: str) -> VoterIdInfo | None:
          'state_code': 'PR',
          'check_digits': '71'}
     """
-    if not isinstance(voter_id, str) or not VOTER_ID_REGEX.fullmatch(
-        voter_id.strip()
-    ):
+    if not is_valid(voter_id):
         return None
 
     digits = _only_digits(voter_id).zfill(VOTER_ID_LENGTH)
-
-    if not is_valid(digits):
-        return None
-
     federative_union = digits[8:10]
 
     return {

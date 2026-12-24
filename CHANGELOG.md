@@ -161,6 +161,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Parâmetros `accept` e `version` em `is_valid_phone` e tipo `service` em `generate_phone` [#843](https://github.com/brazilian-utils/python/pull/843)
 - Formatos `LLLNNNN` e `LLLNLNN` no parâmetro `type` de `is_valid_license_plate` [#843](https://github.com/brazilian-utils/python/pull/843)
 
+### Changed
+
+- **Quebra de compatibilidade**: `format_cpf`, `format_cnpj`, `format_pis`, `format_voter_id`, `format_cep`, `format_legal_process` e `format_passport` formatam valores incompletos e retornam `""` no lugar de `None`. Veja o [guia de migração](MIGRATION.md) [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `is_valid_cpf`, `is_valid_cnpj`, `is_valid_cep`, `is_valid_pis`, `is_valid_voter_id`, `is_valid_renavam`, `is_valid_passport` e `is_valid_license_plate` aceitam símbolos [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `is_valid_cnpj` e `format_cnpj` só aceitam o CNPJ alfanumérico com `version=2` [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `is_valid_cnh` e `is_valid_legal_process` recusam caracteres que antes eram ignorados [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `generate_cnpj` recebe `version` e `branch`, e a filial padrão é aleatória [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `format_license_plate` e `convert_license_plate_to_mercosul` retornam `""` no lugar de `None` [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `generate_license_plate` e `generate_voter_id` usam o padrão no lugar de retornar `None` [#844](https://github.com/brazilian-utils/python/pull/844)
+
 ### Deprecated
 
 - `convert_real_to_text`: use `convert_currency_to_words` [#843](https://github.com/brazilian-utils/python/pull/843)
@@ -181,6 +191,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `generate_phone` só usa DDDs existentes [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_license_plate` só gera letras de placas Mercosul novas [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_cep` só gera CEPs das faixas dos estados [#843](https://github.com/brazilian-utils/python/pull/843)
+
+### Removed
+
+- **Quebra de compatibilidade**: parâmetro `alphanumeric` de `generate_cnpj`: use `version=2` [#844](https://github.com/brazilian-utils/python/pull/844)
 
 ## [2.5.0] - 2026-06-30
 

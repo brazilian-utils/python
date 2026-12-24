@@ -64,9 +64,7 @@ class TestInternals(TestCase):
 
     def test_load_data(self):
         # The file is read only once.
-        self.assertIs(
-            _load_data("legal_process_ids"), _load_data("legal_process_ids")
-        )
+        self.assertIs(_load_data("area_codes"), _load_data("area_codes"))
 
 
 if __name__ == "__main__":

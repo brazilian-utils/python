@@ -42,5 +42,33 @@
   ],
   "generate_cnh": [
     {"args": [], "satisfies": "is_valid_cnh", "repeat": 5}
+  ],
+  "is_valid_cnh": [
+    {"args": ["73918433737"], "returns": true},
+    {"args": ["73918433738"], "returns": false},
+    {"args": ["00000000000"], "returns": false},
+    {"args": ["55677801844"], "returns": true},
+    {"args": ["55677801845"], "returns": false},
+    {"args": ["02578228759"], "returns": true},
+    {"args": ["02578228750"], "returns": false},
+    {"args": ["739184337-37"], "returns": true},
+    {"args": ["556778018-44"], "returns": true},
+    {"args": ["025782287-59"], "returns": true},
+    {"args": [""], "returns": false},
+    {"args": ["   "], "returns": false},
+    {"args": ["abc"], "returns": false},
+    {"args": ["75206264506"], "returns": true},
+    {"args": ["00000000119"], "returns": true},
+    {"args": ["000000001-19"], "returns": true},
+    {"args": ["00000009309"], "returns": true},
+    {"args": ["12345678901"], "returns": false},
+    {"args": ["11111111111"], "returns": false},
+    {"args": ["00000000129"], "returns": false},
+    {"args": ["0000000011900"], "returns": false},
+    {"args": ["ab00000000119"], "returns": false},
+    {"args": ["00000000119ab"], "returns": false},
+    {"args": ["000000001/19"], "returns": true},
+    {"args": ["000000001_19"], "returns": false},
+    {"args": ["0000.0000 1/19"], "returns": true}
   ]
 }
