@@ -170,6 +170,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Quebra de compatibilidade**: `generate_cnpj` recebe `version` e `branch`, e a filial padrão é aleatória [#844](https://github.com/brazilian-utils/python/pull/844)
 - **Quebra de compatibilidade**: `format_license_plate` e `convert_license_plate_to_mercosul` retornam `""` no lugar de `None` [#844](https://github.com/brazilian-utils/python/pull/844)
 - **Quebra de compatibilidade**: `generate_license_plate` e `generate_voter_id` usam o padrão no lugar de retornar `None` [#844](https://github.com/brazilian-utils/python/pull/844)
+- **Quebra de compatibilidade**: `format_phone` recebe `mask` e `obfuscate`, não valida mais o número e o formata sem o DDD por padrão. Veja o [guia de migração](MIGRATION.md) [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `is_valid_phone` aceita símbolos e o código do país e confere se o DDD existe, e o parâmetro `type` virou `accept` [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `format_currency` não coloca mais `R$` por padrão, aceita strings no formato brasileiro e arredonda o empate para longe do zero [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `is_valid_email` segue os limites de tamanho e recusa pontos seguidos [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `is_valid_legal_nature` aceita inteiros e recusa caracteres fora do formato [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `is_holiday` usa a tabela de `get_holidays`, inclui os feriados facultativos e retorna `False` no lugar de `None`, também para `uf=None` [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `get_municipality_by_code` retorna um dicionário no lugar de uma tupla [#845](https://github.com/brazilian-utils/python/pull/845)
+- **Quebra de compatibilidade**: `get_municipality_by_code` e `get_code_by_municipality_name` não acessam mais a rede [#845](https://github.com/brazilian-utils/python/pull/845)
 
 ### Deprecated
 

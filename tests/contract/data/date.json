@@ -39,5 +39,24 @@
     {"args": ["10/05/1999"], "returns": "dez de maio de mil novecentos e noventa e nove"},
     {"args": ["abc"], "returns": ""},
     {"args": [{"$date": "2024-12-25"}], "returns": "vinte e cinco de dezembro de dois mil e vinte e quatro"}
+  ],
+  "is_holiday": [
+    {"args": [], "returns": false},
+    {"args": [], "kwargs": {"uf": "XX"}, "returns": false},
+    {"args": [], "kwargs": {"target_date": "2024-01-01"}, "returns": false},
+    {"args": [], "kwargs": {"target_date": "2024-01-01", "uf": "XX"}, "returns": false},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-01-01"}}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-05-30"}}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-03-31"}}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-06-10"}}, "returns": false},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-07-09"}, "uf": "SP"}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-07-09"}, "uf": " sp"}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-07-09"}}, "returns": false},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-01-01"}, "uf": "XX"}, "returns": false},
+    {"args": [], "kwargs": {"target_date": {"$date": "2024-01-01"}, "uf": 123}, "returns": false},
+    {"args": [], "kwargs": {"target_date": {"$date": "1900-01-01"}}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "2099-12-25"}}, "returns": true},
+    {"args": [], "kwargs": {"target_date": {"$date": "1899-12-25"}}, "returns": false},
+    {"args": [], "kwargs": {"target_date": {"$date": "2100-01-01"}}, "returns": false}
   ]
 }

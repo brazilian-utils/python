@@ -874,89 +874,64 @@ Exemplo:
 
 ### is_valid_phone
 
-Retorna se um número de telefone brasileiro é válido conforme o formato da string.
-Não verifica se o número realmente existe.
-```
-
-is_valid_phone(phone_number, type)
-
-```
+Verifica se um telefone é válido. O código do país e símbolos são aceitos, e o
+DDD precisa existir. Não confere se o número existe.
 
 Argumentos:
 
-- phone_number (str):
-  - o número de telefone a ser validado
-  - apenas dígitos, sem símbolos
-  - sem o código do país
-  - deve incluir o número de DDD com dois dígitos
-  - exemplo: '+55 48 9999 9999' deve ser utilizado como '4899999999'
-  - obrigatório
-
-- type (str):
-  - 'mobile' para validar apenas números de celular
-  - 'landline' para validar apenas números de telefone fixo
-  - caso não especificado, valida para um para o outro.
-  - opcional
-
-- accept (list[str]):
-  - os tipos aceitos: 'mobile', 'landline' e 'service' (0800, 4004, 190...)
-  - substitui o parâmetro type
-  - opcional
-
-- version (int):
-  - 1, ou 2 para recusar os números de satélite, que começam com 700
-  - com accept ou version, são aceitos símbolos e o código do país, e o DDD deve
-    existir
-  - opcional
+- phone_number (str ou int): O telefone.
+- accept (str ou list[str], opcional): O tipo ou os tipos a aceitar: "mobile",
+  "landline" e "service" (0800, 4004, 190...). O padrão é "mobile" e "landline".
+- version (int, opcional): 1 (padrão), ou 2 para recusar os números de
+  satélite, que começam com 700.
 
 Retorna:
 
-- bool: True se o número é válido, False caso contrário.
+- bool: True se for válido, False caso contrário.
 
 Exemplo:
 
 ```python
 >>> from brutils import is_valid_phone
->>> is_valid_phone('11994029275')
+>>> is_valid_phone("(11) 99402-9275")
 True
->>> is_valid_phone('11994029275', 'mobile')
+>>> is_valid_phone("+55 11 99402-9275", accept="mobile")
 True
->>> is_valid_phone('1938814933', 'landline')
-True
->>> is_valid_phone('08001234567', accept=['service'])
+>>> is_valid_phone("1938814933", accept="mobile")
+False
+>>> is_valid_phone("0800 123 4567", accept=["service"])
 True
 ```
 
 ### format_phone
 
-Formata um número de telefone para exibição visual. Esta função recebe uma string representando um número de telefone contendo apenas números como entrada e adiciona símbolos de formatação padrão para exibição.
+Formata um telefone brasileiro. Um valor incompleto é formatado até onde vai, e
+a função não verifica se o número é válido.
 
 Argumentos:
 
-- phone (str ou int): O número de telefone.
-- mask (str, opcional): "sn" para o número sem o DDD, "nanp" para o DDD entre
-  parênteses, "international", "e164", "service" (0800, 4004, 190...) ou "auto",
-  que escolhe pelo valor. Com ela, um valor incompleto é formatado até onde der e
-  o número não é validado.
-- obfuscate (bool, opcional): Se deve esconder dígitos com "*". O padrão é False.
-  A máscara é "sn" se nenhuma for informada.
+- phone (str ou int): O telefone, com ou sem o código do país.
+- mask (str, opcional): "sn" (padrão) para o número sem o DDD, "nanp" para o
+  DDD entre parênteses, "international", "e164", "service" (0800, 4004, 190...)
+  ou "auto", que escolhe uma pelo valor.
+- obfuscate (bool, opcional): Se esconde dígitos com "*". O padrão é False.
 
 Retorna:
 
-- str: O número de telefone formatado para exibição ou None se não for válido e nem mask nem obfuscate forem informados.
+- str: O valor formatado, "" se não houver o que formatar.
 
 Exemplo:
 
 ```python
 >>> from brutils import format_phone
->>> format_phone("11994029275")
-'(11)99402-9275'
->>> format_phone("1635014415")
-'(16)3501-4415'
->>> format_phone("333333")
-None
+>>> format_phone("994029275")
+'99402-9275'
 >>> format_phone("11994029275", mask="nanp")
 '(11) 99402-9275'
+>>> format_phone("1635014415", mask="international")
+'+55 16 3501-4415'
+>>> format_phone("08001234567", mask="auto")
+'0800 123 4567'
 >>> format_phone("11994029275", mask="nanp", obfuscate=True)
 '(11) *****-**75'
 ```
@@ -1066,8 +1041,7 @@ Exemplo:
 
 Verifica se um número de telefone é um fixo brasileiro válido.
 
-Diferente de is_valid_phone, aceita números formatados e com o código do país,
-e confere se o DDD existe.
+O código do país e símbolos são aceitos, e o DDD precisa existir.
 
 Argumentos:
 
@@ -1091,8 +1065,7 @@ False
 
 Verifica se um número de telefone é um celular brasileiro válido.
 
-Diferente de is_valid_phone, aceita números formatados e com o código do país,
-e confere se o DDD existe.
+O código do país e símbolos são aceitos, e o DDD precisa existir.
 
 Argumentos:
 
@@ -1282,29 +1255,25 @@ Exemplo:
 
 ### is_valid_email
 
-Verificar se uma string corresponde a um endereço de e-mail válido.
+Verifica se um endereço de e-mail é válido. Não confere se o endereço existe.
 
 Argumentos:
 
-- email (str): A string de entrada a ser verificada.
+- email (str): O endereço de e-mail.
 
 Retorna:
 
-- bool: Verdadeiro se o email for um endereço de e-mail válido, Falso
-          caso contrário.
+- bool: True se for válido, False caso contrário.
 
 Exemplo:
 
 ```python
-from brutils import is_valid_email
-
->>> is_valid_email("joao.ninguem@gmail.com")
+>>> from brutils import is_valid_email
+>>> is_valid_email("brutils@brutils.com")
 True
->>> is_valid_email(".joao.ninguem@gmail.com")
+>>> is_valid_email("joao..silva@brutils.com")
 False
->>> is_valid_email("joao.ninguem@gmail.")
-False
->>> is_valid_email("joao ninguem@gmail.com")
+>>> is_valid_email("invalid-email@brutils")
 False
 ```
 
@@ -2864,52 +2833,48 @@ Exemplo:
 
 ### get_code_by_municipality_name
 
-Retorna o código IBGE para um dado nome de município e código de UF.
-
-Essa função recebe uma string representando o nome de um município e o código da UF, e retorna o código IBGE correspondente (string). A função lida com os nomes ignorando diferenças de maiúsculas, acentos, tratando o caractere "ç" como "c", e ignorando diferenças de maiúsculas para o código da UF.
+Obtém o código do IBGE de um município. Acentos, maiúsculas e espaços a mais
+são ignorados. Não usa a rede.
 
 Argumentos:
-  * municipality_name (str): O nome do município.
-  * uf (str): O código UF do estado.
+
+- municipality_name (str, opcional): O nome do município.
+- uf (str, opcional): A sigla do estado.
 
 Retorna:
-  * str: O código IBGE do município. Retorna None se o nome não for válido ou não existir.
+
+- str ou None: O código do IBGE, None se o município não for encontrado.
 
 Exemplo:
 
 ```python
 >>> from brutils import get_code_by_municipality_name
->>> get_code_by_municipality_name("São Paulo", "SP")
-"3550308"
->>> get_code_by_municipality_name("goiania", "go")
-"5208707"
 >>> get_code_by_municipality_name("Conceição do Coité", "BA")
-"2908408"
->>> get_code_by_municipality_name("conceicao do Coite", "Ba")
-"2908408"
->>> get_code_by_municipality_name("Municipio Inexistente", "")
-None
->>> get_code_by_municipality_name("Municipio Inexistente", "RS")
-None
+'2908408'
+>>> get_code_by_municipality_name("sao paulo", "sp")
+'3550308'
+>>> get_code_by_municipality_name("São Paulo", "RJ")
 ```
 
 ### get_municipality_by_code
 
-Retorna o nome do município e a UF para um código do IBGE.
+Obtém um município a partir do código do IBGE. Não usa a rede.
 
-Args:
-  * code (str): O código do IBGE para o município.
+Argumentos:
 
-Returns:
-  * tuple: Retorna uma Tupla formatado como ("Município", "UF").
-  * None: Retorna None se o código for inválido.
+- code (str ou int): O código do IBGE, com 7 dígitos.
 
-Example:
+Retorna:
+
+- Municipality ou None: O município, None se o código não for encontrado.
+
+Exemplo:
 
 ```python
 >>> from brutils import get_municipality_by_code
->>> get_municipality_by_code(3550308)
-("São Paulo", "SP")
+>>> get_municipality_by_code("3550308")
+{'code': '3550308', 'name': 'São Paulo', 'state_code': 'SP'}
+>>> get_municipality_by_code("1234567")
 ```
 
 ### convert_uf_to_name
@@ -3282,32 +3247,29 @@ Exemplo:
 
 ### is_holiday
 
-Verifica se uma determinada data é um feriado nacional ou estadual no Brasil.
-
-Esta função recebe um objeto `datetime` como a data e uma UF opcional (Unidade Federativa) para especificar feriados estaduais. Retorna `True` se a data for um feriado, `False` se não for, ou `None` se a data ou UF forem inválidas. Nota: a função não abrange feriados municipais.
+Verifica se uma data é feriado no Brasil, incluindo os facultativos e os
+religiosos de get_holidays. Feriados municipais não são incluídos.
 
 Argumentos:
 
-- `date (datetime)`: A data a ser verificada.
-- `uf (str, opcional)`: A abreviação do estado (UF) para verificar feriados estaduais. Se não fornecido, apenas feriados nacionais são considerados.
+- target_date (date, opcional): A data, de 1900 a 2099.
+- uf (str, opcional): A sigla do estado cujos feriados são incluídos. Sem ela
+  só contam os nacionais, e None é inválido.
 
 Retorna:
 
-- `bool | None`: `True` se a data for um feriado, `False` se não for, ou `None` se a data ou UF forem inválidas.
+- bool: True se for feriado, False caso contrário ou se um valor for inválido.
 
 Exemplo:
 
 ```python
->>> from datetime import datetime
+>>> from datetime import date
 >>> from brutils import is_holiday
-
->>> is_holiday(datetime(2024, 1, 1))
+>>> is_holiday(date(2024, 1, 1))
 True
->>> is_holiday(datetime(2024, 1, 2))
+>>> is_holiday(date(2024, 1, 2))
 False
->>> is_holiday(datetime(2024, 3, 2), uf="SP")
-False
->>> is_holiday(datetime(2024, 12, 25), uf="RJ")
+>>> is_holiday(date(2024, 7, 9), uf="SP")
 True
 ```
 
@@ -3465,30 +3427,30 @@ Exemplo:
 
 ### format_currency
 
-Formata um número seguindo o padrão monetário brasileiro. O número será formatado
-adicionando o símbolo R$ como prefixo, vírgula como separador decimal, e ponto como
-agrupador de milhar.
+Formata um valor em reais.
 
 Argumentos:
-  * value (float, int, str ou Decimal): Um número com ou sem casas decimais.
-  * symbol (bool, opcional): Se adiciona o símbolo R$. O padrão é True.
-  * precision (int, opcional): O número de casas decimais, de 0 a 20. O padrão é 2.
+
+- value (float, int, str ou Decimal): O valor. Uma string pode estar no formato
+  brasileiro ou no inglês. None é zero.
+- symbol (bool, opcional): Se adiciona "R$". O padrão é False.
+- precision (int, opcional): O número de casas decimais, de 0 a 20. O padrão é
+  2.
 
 Retorna:
-  * str ou None: O número formatado seguindo o padrão brasileiro.
+
+- str: O valor formatado, "" se não for um número finito.
 
 Exemplo:
 
 ```python
->>> from brutils.currency import format_currency
+>>> from brutils import format_currency
 >>> format_currency(1259.03)
-'R$ 1.259,03'
->>> format_currency(0)
-'R$ 0,00'
->>> format_currency(1234.5, symbol=False, precision=3)
+'1.259,03'
+>>> format_currency(-1259.03, symbol=True)
+'-R$ 1.259,03'
+>>> format_currency("R$ 1.234,5", precision=3)
 '1.234,500'
->>> format_currency("not a number")
-None
 ```
 
 ### convert_real_to_text
@@ -3926,23 +3888,26 @@ Exemplo:
 
 ### is_valid_legal_nature
 
-Valida se o código informado existe na tabela oficial. Aceita `NNNN` ou `NNN-N`.  
-O valor é **normalizado** antes da checagem: remove espaços, mantém apenas dígitos e aceita hífen entre o 3º e 4º dígitos.
+Verifica se um código de natureza jurídica existe, incluindo os que não estão
+mais em vigor. Separadores antes do último dígito são aceitos.
 
-**Argumentos**
-- `code (str)`: Código de 4 dígitos (ex.: `"2062"` ou `"206-2"`)
+Argumentos:
 
-**Retorna**
-- `bool`: `True` se existir na tabela, `False` caso contrário.
+- code (str ou int): O código.
 
-**Exemplo**
+Retorna:
+
+- bool: True se existir, False caso contrário.
+
+Exemplo:
+
 ```python
->>> from brutils import legal_nature
->>> legal_nature.is_valid("2062")   
+>>> from brutils import is_valid_legal_nature
+>>> is_valid_legal_nature("206-2")
 True
->>> legal_nature.is_valid("206-2")  
+>>> is_valid_legal_nature(2062)
 True
->>> legal_nature.is_valid("9999")   
+>>> is_valid_legal_nature("9999")
 False
 ```
 

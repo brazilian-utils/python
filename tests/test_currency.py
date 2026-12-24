@@ -7,31 +7,81 @@ from brutils.currency import convert_real_to_text, format_currency
 
 class TestFormatCurrency(TestCase):
     def test_when_value_is_a_decimal_value(self):
-        assert format_currency(Decimal("123236.70")) == "R$ 123.236,70"
+        assert format_currency(Decimal("123236.70")) == "123.236,70"
 
     def test_when_value_is_a_float_value(self):
-        assert format_currency(123236.70) == "R$ 123.236,70"
+        assert format_currency(123236.70) == "123.236,70"
 
     def test_when_value_is_negative(self):
-        assert format_currency(-123236.70) == "R$ -123.236,70"
+        assert format_currency(-123236.70) == "-123.236,70"
+        assert format_currency(-123236.70, symbol=True) == "-R$ 123.236,70"
 
     def test_when_value_is_zero(self):
-        assert format_currency(0) == "R$ 0,00"
+        assert format_currency(0) == "0,00"
+        assert format_currency(0, symbol=True) == "R$ 0,00"
+        assert format_currency(None) == "0,00"
+        assert format_currency(True) == "1,00"
 
     def test_when_negative_value_rounds_to_zero(self):
         for value in (-0.001, -0.004, -0.0, "-0.00", Decimal("-0.0049")):
             with self.subTest(value=value):
-                assert format_currency(value) == "R$ 0,00"
+                assert format_currency(value) == "0,00"
+                assert format_currency(value, symbol=True) == "R$ 0,00"
 
-        assert format_currency(-0.006) == "R$ -0,01"
+        assert format_currency(-0.006) == "-0,01"
 
-    def test_value_decimal_replace_rounding(self):
-        assert format_currency(-123236.7676) == "R$ -123.236,77"
+    def test_rounding(self):
+        # A tie goes away from zero, and a float counts as it is written
+        for value, expected in (
+            (-123236.7676, "-123.236,77"),
+            (0.005, "0,01"),
+            (-0.005, "-0,01"),
+            (1.005, "1,01"),
+            (0.125, "0,13"),
+            (Decimal("2.665"), "2,67"),
+        ):
+            with self.subTest(value=value):
+                assert format_currency(value) == expected
 
-    def test_when_value_is_not_a_valid_currency(self):
-        assert format_currency("not a number") is None
-        assert format_currency("09809,87") is None
-        assert format_currency("897L") is None
+        assert format_currency(2.5, precision=0) == "3"
+
+    def test_large_values(self):
+        assert format_currency(10**30) == "1" + ".000" * 10 + ",00"
+        assert format_currency(1e30) == "1" + ".000" * 10 + ",00"
+        assert (
+            format_currency(Decimal("12345678901234567890123456789012.345"))
+            == "12.345.678.901.234.567.890.123.456.789.012,35"
+        )
+
+    def test_when_value_is_a_string(self):
+        for value, expected in (
+            ("1234.56", "1.234,56"),
+            ("R$ 1.234,56", "1.234,56"),
+            ("-1.234,5", "-1.234,50"),
+            ("1.234", "1.234,00"),
+            ("123456", "123.456,00"),
+            ("09809,87", "9.809,87"),
+            ("897L", "897,00"),
+            ("not a number", "0,00"),
+            ("", "0,00"),
+        ):
+            with self.subTest(value=value):
+                assert format_currency(value) == expected
+
+        assert format_currency("1.234", precision=3) == "1,234"
+
+    def test_when_value_is_not_a_finite_number(self):
+        for value in (
+            float("nan"),
+            float("inf"),
+            Decimal("NaN"),
+            Decimal("-Infinity"),
+            [],
+            {},
+            b"1",
+        ):
+            with self.subTest(value=value):
+                assert format_currency(value) == ""
 
 
 class TestConvertRealToText(TestCase):
@@ -163,14 +213,15 @@ class TestParseCurrency(TestCase):
 
 class TestFormatCurrencyOptions(TestCase):
     def test_symbol(self):
+        self.assertEqual(format_currency(1234.5, symbol=True), "R$ 1.234,50")
         self.assertEqual(format_currency(1234.5, symbol=False), "1.234,50")
-        self.assertEqual(format_currency(-1234.5, symbol=False), "-1.234,50")
 
     def test_precision(self):
-        self.assertEqual(format_currency(1234.5678, precision=0), "R$ 1.235")
-        self.assertEqual(format_currency(1234.5, precision=3), "R$ 1.234,500")
-        self.assertEqual(format_currency(1, precision=-1), "R$ 1")
-        self.assertEqual(format_currency(-0.4, precision=0), "R$ 0")
+        self.assertEqual(format_currency(1234.5678, precision=0), "1.235")
+        self.assertEqual(format_currency(1234.5, precision=3), "1.234,500")
+        self.assertEqual(format_currency(1, precision=-1), "1")
+        self.assertEqual(format_currency(1, precision=30), "1," + "0" * 20)
+        self.assertEqual(format_currency(-0.4, precision=0), "0")
 
 
 class TestConvertCurrencyToWords(TestCase):

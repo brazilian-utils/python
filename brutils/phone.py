@@ -4,6 +4,7 @@ from typing import Literal
 
 from brutils._internals import (
     _apply_mask,
+    _is_code,
     _load_data,
     _only_digits,
     _random_digits,
@@ -11,7 +12,6 @@ from brutils._internals import (
 
 PHONE_CHARACTERS_REGEX = re.compile(r"[0-9\s()+./-]*")
 COUNTRY_CODE_REGEX = re.compile(r"\s*(?:\+|00)\s*55")
-PHONE_TYPES = ("mobile", "landline", "service")
 SUBSCRIBER_LENGTH = 9
 LANDLINE_LENGTH = 10
 MOBILE_LENGTH = 11
@@ -42,66 +42,44 @@ OBFUSCATED_PHONE_MASKS = {
     "e164": ("+0000******00", "+0000*******00"),
 }
 
-
 # FORMATTING
 ############
+
+
 def format_phone(
     phone: str | int,
-    mask: Literal["sn", "nanp", "international", "e164", "service", "auto"]
-    | None = None,
+    mask: Literal[
+        "sn", "nanp", "international", "e164", "service", "auto"
+    ] = "sn",
     obfuscate: bool = False,
-) -> str | None:
+) -> str:
     """
-    Function responsible for formatting a telephone number
-
-    Args:
-        phone (str or int): The phone number to format.
-        mask (str, optional): "sn" for the number without the DDD, "nanp" for
-            the DDD in parentheses, "international", "e164", "service" (0800,
-            4004, 190...) or "auto", which chooses one by the value. With it,
-            an incomplete value is formatted as far as it goes, and it does not
-            check if the number is valid.
-        obfuscate (bool, optional): Whether to hide digits with "*". Defaults
-            to False. The mask is "sn" if none is given.
-
-    Returns:
-        str: The formatted phone number, or None if the number is not valid and
-            neither mask nor obfuscate is given.
-
-
-    >>> format_phone("11994029275")
-    '(11)99402-9275'
-    >>> format_phone("1635014415")
-    '(16)3501-4415'
-    >>> format_phone("333333")
-    >>> format_phone("11994029275", mask="nanp")
-    '(11) 99402-9275'
-    >>> format_phone("1635014415", mask="international")
-    '+55 16 3501-4415'
-    """
-    if mask or obfuscate:
-        return _format_with_mask(phone, mask or "sn", obfuscate)
-
-    if not is_valid(phone):
-        return None
-
-    ddd = phone[:2]
-    phone_number = phone[2:]
-
-    return f"({ddd}){phone_number[:-4]}-{phone_number[-4:]}"
-
-
-def _format_with_mask(phone: str | int, mask: str, obfuscate: bool) -> str:
-    """
-    Format a phone number with a mask of format_phone, as far as it goes.
+    Formats a Brazilian phone number. An incomplete value is formatted as far
+    as it goes, and it does not check if the number is valid.
 
     Args:
         phone (str or int): The phone number, with or without the country code.
-        mask (str): The name of the mask.
-        obfuscate (bool): Whether to hide digits with "*".
+        mask (str, optional): "sn" (default) for the number without the DDD,
+            "nanp" for the DDD in parentheses, "international", "e164",
+            "service" (0800, 4004, 190...) or "auto", which chooses one by the
+            value.
+        obfuscate (bool, optional): Whether to hide digits with "*". Defaults
+            to False.
 
     Returns:
         str: The formatted value, "" if there is nothing to format.
+
+    Example:
+        >>> format_phone("994029275")
+        '99402-9275'
+        >>> format_phone("11994029275", mask="nanp")
+        '(11) 99402-9275'
+        >>> format_phone("1635014415", mask="international")
+        '+55 16 3501-4415'
+        >>> format_phone("08001234567", mask="auto")
+        '0800 123 4567'
+        >>> format_phone("11994029275", mask="nanp", obfuscate=True)
+        '(11) *****-**75'
     """
     masks = OBFUSCATED_PHONE_MASKS if obfuscate else PHONE_MASKS
     national = _normalize(phone)
@@ -189,50 +167,50 @@ def parse(phone: str | int) -> str:
 
 
 def is_valid(
-    phone_number: str,
-    type: str = None,
-    accept: list[Literal["mobile", "landline", "service"]] | None = None,
-    version: int | None = None,
+    phone_number: str | int,
+    accept: Literal["mobile", "landline", "service"]
+    | list[Literal["mobile", "landline", "service"]]
+    | None = None,
+    version: int = 1,
 ) -> bool:
     """
-    Returns if a Brazilian phone number is valid.
-    It does not verify if the number actually exists.
+    Checks whether a phone number is valid. The country code and symbols are
+    accepted, and the DDD must exist. It does not check if the number exists.
 
     Args:
-        phone_number (str): The phone number to validate.
-                            Only digits, without country code.
-                            It should include two digits DDD.
-        type (str): "mobile" or "landline".
-                    If not specified, checks for one or another.
-        accept (list[str], optional): The types to accept: "mobile",
-            "landline" and "service" (0800, 4004, 190...). It replaces `type`.
-        version (int, optional): 1, or 2 to refuse the satellite numbers, which
-            start with 700. With `accept` or `version`, symbols and the country
-            code are accepted, and the DDD must exist.
+        phone_number (str or int): The phone number.
+        accept (str or list[str], optional): The type or types to accept:
+            "mobile", "landline" and "service" (0800, 4004, 190...). Defaults to
+            "mobile" and "landline".
+        version (int, optional): 1 (default), or 2 to refuse the satellite
+            numbers, which start with 700.
 
     Returns:
-        bool: True if the phone number is valid. False otherwise.
+        bool: True if it is valid, False otherwise.
+
+    Example:
+        >>> is_valid("(11) 99402-9275")
+        True
+        >>> is_valid("+55 11 99402-9275", accept="mobile")
+        True
+        >>> is_valid("1938814933", accept="mobile")
+        False
+        >>> is_valid("0800 123 4567", accept=["service"])
+        True
     """
+    if accept is None:
+        accept = ["mobile", "landline"]
+    elif isinstance(accept, str):
+        accept = [accept]
 
-    if accept is not None or version is not None:
-        if accept is None:
-            accept = [type] if type in PHONE_TYPES else ["mobile", "landline"]
+    if _is_code(phone_number):
+        phone_number = str(phone_number)
 
-        return (
-            ("service" in accept and is_valid_service_phone(phone_number))
-            or ("landline" in accept and is_valid_landline_phone(phone_number))
-            or (
-                "mobile" in accept
-                and is_valid_mobile_phone(phone_number, version or 1)
-            )
-        )
-
-    if type == "landline":
-        return _is_valid_landline(phone_number)
-    if type == "mobile":
-        return _is_valid_mobile(phone_number)
-
-    return _is_valid_landline(phone_number) or _is_valid_mobile(phone_number)
+    return (
+        ("service" in accept and is_valid_service_phone(phone_number))
+        or ("landline" in accept and is_valid_landline_phone(phone_number))
+        or ("mobile" in accept and is_valid_mobile_phone(phone_number, version))
+    )
 
 
 def remove_symbols_phone(phone_number: str) -> str:
@@ -327,8 +305,7 @@ def is_valid_landline_phone(phone: str) -> bool:
     """
     Checks whether a phone number is a valid Brazilian landline number.
 
-    Unlike is_valid_phone, it accepts formatted numbers and the country code,
-    and checks if the DDD exists.
+    Symbols and the country code are accepted, and the DDD must exist.
 
     Args:
         phone (str): The phone number.
@@ -358,8 +335,7 @@ def is_valid_mobile_phone(phone: str, version: int = 1) -> bool:
     """
     Checks whether a phone number is a valid Brazilian mobile number.
 
-    Unlike is_valid_phone, it accepts formatted numbers and the country code,
-    and checks if the DDD exists.
+    Symbols and the country code are accepted, and the DDD must exist.
 
     Args:
         phone (str): The phone number.
@@ -413,9 +389,8 @@ def is_valid_service_phone(phone: str) -> bool:
         return False
 
     # "55" may be a country code or the start of a number without one.
-    return any(
-        _is_service(digits)
-        for digits in (_normalize(phone), _strip_country_code(phone))
+    return _is_service(_normalize(phone)) or _is_service(
+        _strip_country_code(phone)
     )
 
 
@@ -485,48 +460,6 @@ def _normalize(phone: str | int) -> str:
             return digits[len(prefix) :]
 
     return digits
-
-
-def _is_valid_mobile(phone_number: str) -> bool:
-    """
-    Returns if a Brazilian mobile number is valid.
-    It does not verify if the number actually exists.
-
-    Args:
-        phone_number (str): The mobile number to validate.
-                            Only digits, without country code.
-                            It should include two digits DDD.
-
-    Returns:
-        bool: True if the phone number is valid. False otherwise.
-    """
-
-    pattern = re.compile(r"^[1-9][1-9][9]\d{8}$")
-    return (
-        isinstance(phone_number, str)
-        and re.match(pattern, phone_number) is not None
-    )
-
-
-def _is_valid_landline(phone_number: str) -> bool:
-    """
-    Returns if a Brazilian landline number is valid.
-    It does not verify if the number actually exists.
-
-    Args:
-        phone_number (str): The landline number to validate.
-                            Only digits, without country code.
-                            It should include two digits DDD.
-
-    Returns:
-        bool: True if the phone number is valid. False otherwise.
-    """
-
-    pattern = re.compile(r"^[1-9][1-9][2-5]\d{7}$")
-    return (
-        isinstance(phone_number, str)
-        and re.match(pattern, phone_number) is not None
-    )
 
 
 def _generate_ddd_number() -> str:
