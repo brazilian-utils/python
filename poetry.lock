@@ -233,4 +233,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "254cdf9788a5e9d888645e2c042eb588816bffd0a9dbac013d7d34439bba3b0f"
+content-hash = "61bc0a87eb56e5103b13e811e302f17cc5a9fae177050e6fd6ab5945f1da459c"
