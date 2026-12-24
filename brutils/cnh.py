@@ -1,3 +1,58 @@
+from brutils._internals import (
+    _apply_mask,
+    _is_repeated,
+    _only_digits,
+    _random_digits,
+    _weighted_sum,
+)
+
+CNH_LENGTH = 11
+
+
+def format_cnh(
+    cnh: str | int, pad: bool = False, obfuscate: bool = False
+) -> str:
+    """
+    Formats a Brazilian CNH number.
+
+    Args:
+        cnh (str or int): The CNH.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+            Defaults to False.
+        obfuscate (bool, optional): Whether to hide digits with "*". Defaults
+            to False.
+
+    Returns:
+        str: The formatted value, "" if there is nothing to format.
+
+    Example:
+        >>> format_cnh("97625655678")
+        '976256556-78'
+        >>> format_cnh("97625655678", obfuscate=True)
+        '***256556-**'
+    """
+    pattern = "***000000-**" if obfuscate else "000000000-00"
+
+    return _apply_mask(_only_digits(cnh), pattern, pad)
+
+
+def parse(cnh: str | int) -> str:
+    """
+    Removes the formatting characters of a CNH and returns only the digits.
+
+    Args:
+        cnh (str or int): The CNH.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("976256556-78")
+        '97625655678'
+    """
+    return _only_digits(cnh)[:CNH_LENGTH]
+
+
 def is_valid_cnh(cnh: str) -> bool:
     """
     Validates the registration number for the Brazilian CNH (Carteira Nacional de Habilitação) that was created in 2022.
@@ -48,6 +103,31 @@ def is_valid_cnh(cnh: str) -> bool:
     return _check_second_verificator(
         digits, second_verificator, first_verificator
     )  # checking the 11th digit
+
+
+def generate() -> str:
+    """
+    Generates a valid random CNH.
+
+    Returns:
+        str: A valid random value.
+
+    Example:
+        >>> generate()
+        "97625655678"
+    """
+    cnh = _random_digits(9)
+    first = _weighted_sum(cnh, range(9, 0, -1)) % 11
+
+    # When this remainder is 10, a correction applies to the second digit and
+    # is_valid_cnh does not know it. Draw another number.
+    while _is_repeated(cnh) or first == 10:
+        cnh = _random_digits(9)
+        first = _weighted_sum(cnh, range(9, 0, -1)) % 11
+
+    second = _weighted_sum(cnh, range(1, 10)) % 11 % 10
+
+    return f"{cnh}{first}{second}"
 
 
 def _check_first_verificator(digits: list[int], first_verificator: int) -> bool:

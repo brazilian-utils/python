@@ -2,6 +2,7 @@ import re
 from unittest import TestCase, main
 from unittest.mock import patch
 
+from brutils import get_cnpj_info
 from brutils.cnpj import (
     _checksum,
     _hashdigit,
@@ -154,6 +155,29 @@ class TestFormatCnpj(TestCase):
 
     def test_when_cnpj_has_alphanumeric_check_digits_returns_none(self):
         self.assertIsNone(format_cnpj("12ABC34501DEAA"))
+
+
+class TestFormatCNPJOptions(TestCase):
+    def test_pad(self):
+        self.assertIsNone(format_cnpj("191"))
+        self.assertEqual(format_cnpj("191", pad=True), "00.000.000/0001-91")
+
+    def test_obfuscate(self):
+        self.assertEqual(
+            format_cnpj("03560714000142", obfuscate=True), "**.560.714/0001-**"
+        )
+
+
+class TestGetCNPJInfo(TestCase):
+    def test_invalid(self):
+        for value in ("", "123", "abc", None, 123):
+            self.assertIsNone(get_cnpj_info(value))
+
+    def test_alphanumeric_cnpj_needs_version_2(self):
+        self.assertIsNone(get_cnpj_info("12ABC34501DE35"))
+        self.assertEqual(
+            get_cnpj_info("12ABC34501DE35", version=2)["root"], "12ABC345"
+        )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 from random import randint
 
+from brutils._internals import _apply_mask, _only_digits
+
 WEIGHTS = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 
 # FORMATTING
@@ -28,7 +30,9 @@ def remove_symbols(pis: str) -> str:
     return pis.replace(".", "").replace("-", "")
 
 
-def format_pis(pis: str) -> str:
+def format_pis(
+    pis: str, pad: bool = False, obfuscate: bool = False
+) -> str | None:
     """
     Format a valid PIS (Programa de Integração Social) string with
     standard visual aid symbols.
@@ -38,6 +42,8 @@ def format_pis(pis: str) -> str:
 
     Args:
         pis (str): A valid numbers-only PIS string.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+        obfuscate (bool, optional): Whether to hide digits with "*".
 
     Returns:
         str: A formatted PIS string with standard visual aid symbols
@@ -49,11 +55,31 @@ def format_pis(pis: str) -> str:
         >>> format_pis("98765432100")
         '987.65432.10-0'
     """
+    if pad and isinstance(pis, str) and pis.isdigit():
+        pis = pis.zfill(11)
 
     if not is_valid(pis):
         return None
 
-    return "{}.{}.{}-{}".format(pis[:3], pis[3:8], pis[8:10], pis[10:11])
+    return _apply_mask(pis, "***.00000.00-*" if obfuscate else "000.00000.00-0")
+
+
+def parse(pis: str | int) -> str:
+    """
+    Removes the formatting characters of a PIS number and returns only the
+    digits.
+
+    Args:
+        pis (str or int): The PIS.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("123.45678.90-9")
+        '12345678909'
+    """
+    return _only_digits(pis)[:11]
 
 
 # OPERATIONS

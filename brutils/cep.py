@@ -3,6 +3,7 @@ from random import randint
 from unicodedata import normalize
 from urllib.request import urlopen
 
+from brutils._internals import _only_digits
 from brutils.data.enums import UF
 from brutils.exceptions import CEPNotFound, InvalidCEP
 from brutils.schemas import Address
@@ -56,6 +57,23 @@ def format_cep(cep: str) -> str | None:
     """
 
     return f"{cep[:5]}-{cep[5:8]}" if is_valid(cep) else None
+
+
+def parse(cep: str | int) -> str:
+    """
+    Removes the formatting characters of a CEP and returns only the digits.
+
+    Args:
+        cep (str or int): The CEP.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("01310-200")
+        '01310200'
+    """
+    return _only_digits(cep)[:8]
 
 
 # OPERATIONS

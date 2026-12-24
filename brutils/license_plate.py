@@ -3,6 +3,8 @@ from random import choice, randint
 from string import ascii_uppercase
 from typing import Literal
 
+from brutils._internals import _only_alphanumeric
+
 # FORMATTING
 ############
 
@@ -63,6 +65,27 @@ def format_license_plate(license_plate: str) -> str | None:
         return license_plate.upper()
 
     return None
+
+
+def parse(license_plate: str) -> str:
+    """
+    Removes the formatting characters of a license plate and returns only the
+    letters and digits, in upper case.
+
+    Args:
+        license_plate (str): The license plate.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("abc-1234")
+        'ABC1234'
+    """
+    if not isinstance(license_plate, str):
+        return ""
+
+    return _only_alphanumeric(license_plate)[:7]
 
 
 # OPERATIONS

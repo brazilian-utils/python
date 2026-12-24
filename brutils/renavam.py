@@ -1,3 +1,5 @@
+from brutils._internals import _is_repeated, _random_digits
+
 RENAVAM_DV_WEIGHTS = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3]
 
 
@@ -54,3 +56,22 @@ def is_valid_renavam(renavam: str) -> bool:
         return False
 
     return _calculate_renavam_dv(renavam) == int(renavam[-1])
+
+
+def generate() -> str:
+    """
+    Generates a valid random RENAVAM number.
+
+    Returns:
+        str: A valid random value.
+
+    Example:
+        >>> generate()
+        "72028649661"
+    """
+    base = _random_digits(10)
+
+    while _is_repeated(base):
+        base = _random_digits(10)
+
+    return f"{base}{_calculate_renavam_dv(base + '0')}"
