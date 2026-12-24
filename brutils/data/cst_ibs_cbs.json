@@ -1,0 +1,20 @@
+{
+  "000": "Tributação integral",
+  "010": "Tributação com alíquotas uniformes",
+  "011": "Tributação com alíquotas uniformes reduzidas",
+  "200": "Alíquota reduzida",
+  "220": "Alíquota fixa",
+  "221": "Alíquota fixa proporcional",
+  "222": "Redução de base de cálculo",
+  "400": "Isenção",
+  "410": "Imunidade e não incidência",
+  "510": "Diferimento",
+  "515": "Diferimento com redução de alíquota",
+  "550": "Suspensão",
+  "620": "Tributação monofásica",
+  "800": "Transferência de crédito",
+  "810": "Ajuste de IBS na ZFM",
+  "811": "Ajustes",
+  "820": "Tributação em documento específico",
+  "830": "Exclusão de base de cálculo"
+}

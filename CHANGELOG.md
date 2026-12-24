@@ -92,6 +92,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `is_valid_ncm` [#834](https://github.com/brazilian-utils/python/pull/834)
 - Utilitário `is_valid_service_item` [#834](https://github.com/brazilian-utils/python/pull/834)
 - Utilitário `get_service_item` [#834](https://github.com/brazilian-utils/python/pull/834)
+- Utilitário `is_valid_class_trib` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `get_class_trib` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `is_valid_csosn` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `is_valid_cst` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `is_valid_cst_ibs_cbs` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `get_cst_ibs_cbs` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `format_nfe_key` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `parse_nfe_key` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `is_valid_nfe_key` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `get_nfe_key_info` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `parse_nfse_key` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `is_valid_nfse_key` [#835](https://github.com/brazilian-utils/python/pull/835)
+- Utilitário `get_nfse_key_info` [#835](https://github.com/brazilian-utils/python/pull/835)
 
 ### Fixed
 

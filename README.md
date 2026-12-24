@@ -134,6 +134,25 @@ False
 - [RENAVAM](#renavam)
   - [is_valid_renavam](#is_valid_renavam)
   - [generate_renavam](#generate_renavam)
+- [cClassTrib](#cclasstrib)
+  - [is_valid_class_trib](#is_valid_class_trib)
+  - [get_class_trib](#get_class_trib)
+- [CSOSN](#csosn)
+  - [is_valid_csosn](#is_valid_csosn)
+- [CST](#cst)
+  - [is_valid_cst](#is_valid_cst)
+- [CST IBS/CBS](#cst-ibscbs)
+  - [is_valid_cst_ibs_cbs](#is_valid_cst_ibs_cbs)
+  - [get_cst_ibs_cbs](#get_cst_ibs_cbs)
+- [Chave de NF-e](#chave-de-nf-e)
+  - [format_nfe_key](#format_nfe_key)
+  - [parse_nfe_key](#parse_nfe_key)
+  - [is_valid_nfe_key](#is_valid_nfe_key)
+  - [get_nfe_key_info](#get_nfe_key_info)
+- [Chave de NFS-e](#chave-de-nfs-e)
+  - [parse_nfse_key](#parse_nfse_key)
+  - [is_valid_nfse_key](#is_valid_nfse_key)
+  - [get_nfse_key_info](#get_nfse_key_info)
 - [Titulo Eleitoral](#titulo-eleitoral)
   - [is\_valid\_voter\_id](#is_valid_voter_id)
   - [format\_voter\_id](#format_voter_id)
@@ -3508,6 +3527,340 @@ Exemplo:
 >>> from brutils import generate_renavam
 >>> generate_renavam()
 "72028649661"
+```
+
+## cClassTrib
+
+### is_valid_class_trib
+
+Verifica se um cClassTrib existe na tabela oficial, opcionalmente junto com o
+seu CST-IBS/CBS.
+
+Argumentos:
+
+- class_trib (str ou int): O código cClassTrib.
+- cst (str ou int, opcional): O CST-IBS/CBS a que o código deve pertencer. Sem
+  ele qualquer CST é aceito, e None é inválido.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_class_trib
+>>> is_valid_class_trib("200001")
+True
+>>> is_valid_class_trib("200001", cst="000")
+False
+```
+
+### get_class_trib
+
+Consulta um cClassTrib na tabela oficial.
+
+Argumentos:
+
+- class_trib (str ou int): O código cClassTrib.
+
+Retorna:
+
+- ClassTrib ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_class_trib
+>>> get_class_trib("410999")
+{'code': '410999',
+ 'cst': '410',
+ 'name': 'Operações não onerosas sem previsão de tributação, não '
+         'especificadas anteriormente',
+ 'description': 'Operações não onerosas sem previsão de '
+                'tributação, não especificadas anteriormente, '
+                'observado o art. 4º da Lei Complementar nº 214, '
+                'de 2025.'}
+```
+
+## CSOSN
+
+### is_valid_csosn
+
+Verifica se um código CSOSN é válido.
+
+Argumentos:
+
+- csosn (str ou int): O código CSOSN.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_csosn
+>>> is_valid_csosn("101")
+True
+>>> is_valid_csosn("104")
+False
+```
+
+## CST
+
+### is_valid_cst
+
+Verifica se um código CST é válido para um tributo.
+
+Argumentos:
+
+- cst (str ou int): O código CST.
+- tax (str, opcional): "icms", "ipi", "pis" ou "cofins". Por padrão aceita os
+  códigos de qualquer um deles.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cst
+>>> is_valid_cst("110")
+True
+>>> is_valid_cst("49", tax="icms")
+False
+```
+
+## CST IBS/CBS
+
+### is_valid_cst_ibs_cbs
+
+Verifica se um CST-IBS/CBS existe na tabela oficial.
+
+Argumentos:
+
+- cst (str ou int): O código CST-IBS/CBS.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cst_ibs_cbs
+>>> is_valid_cst_ibs_cbs("410")
+True
+>>> is_valid_cst_ibs_cbs("999")
+False
+```
+
+### get_cst_ibs_cbs
+
+Consulta um CST-IBS/CBS na tabela oficial.
+
+Argumentos:
+
+- cst (str ou int): O código CST-IBS/CBS.
+
+Retorna:
+
+- CstIbsCbs ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_cst_ibs_cbs
+>>> get_cst_ibs_cbs("410")
+{'code': '410', 'description': 'Imunidade e não incidência'}
+```
+
+## Chave de NF-e
+
+### format_nfe_key
+
+Formata uma chave de acesso de DF-e (Documento Fiscal eletrônico) em grupos de
+4 caracteres separados por espaços.
+
+Argumentos:
+
+- nfe_key (str): A chave de acesso.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_nfe_key
+>>> format_nfe_key("35170458716523000119550010000000121000123458")
+'3517 0458 7165 2300 0119 5500 1000 0000 1210 0012 3458'
+```
+
+### parse_nfe_key
+
+Remove os caracteres de formatação de uma chave de acesso de DF-e (Documento
+Fiscal eletrônico) e retorna os caracteres da chave.
+
+Argumentos:
+
+- nfe_key (str ou int): A chave de acesso.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_nfe_key
+>>> parse_nfe_key("NFe35170458716523000119550010000000121000123458")
+'35170458716523000119550010000000121000123458'
+```
+
+### is_valid_nfe_key
+
+Verifica se uma chave de acesso de DF-e (Documento Fiscal eletrônico) é válida.
+
+Aceita as chaves de NF-e, NFC-e, CT-e, CT-e OS, MDF-e, BP-e, GTV-e, NF3e e
+NFCom.
+
+Argumentos:
+
+- nfe_key (str): A chave de acesso.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_nfe_key
+>>> is_valid_nfe_key("35170458716523000119550010000000121000123458")
+True
+>>> is_valid_nfe_key("35170458716523000119550010000000121000123459")
+False
+```
+
+### get_nfe_key_info
+
+Decompõe uma chave de acesso de DF-e (Documento Fiscal eletrônico) em seus
+campos.
+
+Argumentos:
+
+- nfe_key (str): A chave de acesso.
+
+Retorna:
+
+- NfeKeyInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_nfe_key_info
+>>> get_nfe_key_info("35170458716523000119550010000000121000123458")
+{'state_code': 'SP',
+ 'year': 2017,
+ 'month': 4,
+ 'tax_id': '58716523000119',
+ 'model': '55',
+ 'series': 1,
+ 'number': 12,
+ 'emission_type': 1,
+ 'code': '00012345',
+ 'check_digit': 8}
+```
+
+## Chave de NFS-e
+
+### parse_nfse_key
+
+Remove os caracteres de formatação da chave de acesso de uma NFS-e nacional.
+
+Argumentos:
+
+- nfse_key (str ou int): A chave de acesso.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_nfse_key
+>>> parse_nfse_key(
+...     "NFS35503082258716523000119000000000001226011357924683",
+... )
+'35503082258716523000119000000000001226011357924683'
+```
+
+### is_valid_nfse_key
+
+Verifica se a chave de acesso de uma NFS-e nacional é válida.
+
+Argumentos:
+
+- nfse_key (str): A chave de acesso.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_nfse_key
+>>> is_valid_nfse_key(
+...     "35503082258716523000119000000000001226011357924683",
+... )
+True
+>>> is_valid_nfse_key(
+...     "35503082258716523000119000000000001226011357924684",
+... )
+False
+```
+
+### get_nfse_key_info
+
+Decompõe a chave de acesso de uma NFS-e nacional em seus campos.
+
+Argumentos:
+
+- nfse_key (str): A chave de acesso.
+
+Retorna:
+
+- NfseKeyInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_nfse_key_info
+>>> get_nfse_key_info(
+...     "35503082258716523000119000000000001226011357924683",
+... )
+{'municipality_code': '3550308',
+ 'state_code': 'SP',
+ 'generator_environment': 2,
+ 'tax_id_type': 'cnpj',
+ 'tax_id': '58716523000119',
+ 'number': 12,
+ 'year': 2026,
+ 'month': 1,
+ 'code': '135792468',
+ 'check_digit': 3}
 ```
 
 ## Passaporte
