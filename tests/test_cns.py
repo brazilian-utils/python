@@ -1,21 +1,21 @@
 from unittest import TestCase, main
-from unittest.mock import patch
 
 from brutils.cns import (
     _generate_definitive,
     _generate_provisional,
-    _weighted_sum,
     format_cns,
     generate,
     is_valid,
+    parse,
     remove_symbols,
 )
 
 
 class TestCNS(TestCase):
     def test_is_valid(self):
-        # When CNS is not a string, returns False
+        # When CNS is not a string or an integer, returns False
         self.assertIs(is_valid(1), False)
+        self.assertIs(is_valid(161243374450004.0), False)
         self.assertIs(is_valid([]), False)
         self.assertIs(is_valid({}), False)
         self.assertIs(is_valid(None), False)
@@ -52,9 +52,11 @@ class TestCNS(TestCase):
         # When CNS is valid (provisional, starts with 7, 8 or 9)
         self.assertIs(is_valid("905885616557480"), True)
 
-    def test_weighted_sum(self):
-        self.assertEqual(_weighted_sum("161243374450004"), 374)
-        self.assertEqual(_weighted_sum("12345678901"), 440)
+        # When CNS is formatted or an integer
+        self.assertIs(is_valid("161 2433 7445 0004"), True)
+        self.assertIs(is_valid(" 161.2433-7445/0004 "), True)
+        self.assertIs(is_valid(161243374450004), True)
+        self.assertIs(is_valid("1612 4337 4450 004"), False)
 
     def test_generate_definitive(self):
         for _ in range(10_000):
@@ -82,22 +84,18 @@ class TestCNS(TestCase):
         self.assertEqual(remove_symbols("134..2435/.-1892.-"), "1342435/1892")
         self.assertEqual(remove_symbols("...---..."), "")
 
-    @patch("brutils.cns.is_valid")
-    def test_format_valid_cns(self, mock_is_valid):
-        mock_is_valid.return_value = True
-
-        # When CNS is_valid, returns formatted CNS
+    def test_format_cns(self):
         self.assertEqual(format_cns("161243374450004"), "161 2433 7445 0004")
+        self.assertEqual(format_cns(161243374450004), "161 2433 7445 0004")
+        self.assertEqual(format_cns("1612"), "161 2")
+        self.assertEqual(format_cns("1612", pad=True), "000 0000 0000 1612")
+        self.assertEqual(format_cns(""), "")
+        self.assertEqual(format_cns(None), "")
 
-        # Checks if function is_valid is called
-        mock_is_valid.assert_called_once_with("161243374450004")
-
-    @patch("brutils.cns.is_valid")
-    def test_format_invalid_cns(self, mock_is_valid):
-        mock_is_valid.return_value = False
-
-        # When CNS isn't valid, returns None
-        self.assertIsNone(format_cns("161243374450004"))
+    def test_parse(self):
+        self.assertEqual(parse("161 2433 7445 0004"), "161243374450004")
+        self.assertEqual(parse("1612433744500049"), "161243374450004")
+        self.assertEqual(parse(None), "")
 
 
 if __name__ == "__main__":

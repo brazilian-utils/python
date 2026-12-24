@@ -116,6 +116,12 @@ False
   - [format_cno](#format_cno)
   - [parse_cno](#parse_cno)
   - [is_valid_cno](#is_valid_cno)
+- [CNS](#cns)
+  - [is_valid_cns](#is_valid_cns)
+  - [format_cns](#format_cns)
+  - [parse_cns](#parse_cns)
+  - [remove_symbols_cns](#remove_symbols_cns)
+  - [generate_cns](#generate_cns)
 - [State Tax Registration](#state-tax-registration)
   - [is_valid_ie](#is_valid_ie)
 - [Professional Registration](#professional-registration)
@@ -1688,6 +1694,121 @@ Example:
 True
 >>> is_valid_cno("11.084.01680/63")
 False
+```
+
+## CNS
+
+### is_valid_cns
+
+Checks whether a CNS (Cartão Nacional de Saúde) number is valid. It does not
+check if the CNS actually exists. A definitive one starts with 1 or 2, and a
+provisional one with 7, 8 or 9.
+
+Args:
+
+- cns (str or int): The CNS.
+
+Returns:
+
+- bool: True if the CNS is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_cns
+>>> is_valid_cns("161243374450004")
+True
+>>> is_valid_cns("161 2433 7445 0004")
+True
+>>> is_valid_cns("123456789012345")
+False
+```
+
+### format_cns
+
+Formats a CNS number in groups of 3, 4, 4 and 4 digits.
+
+Args:
+
+- cns (str or int): The CNS.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cns
+>>> format_cns("161243374450004")
+'161 2433 7445 0004'
+>>> format_cns("1612")
+'161 2'
+```
+
+### parse_cns
+
+Removes the formatting characters of a CNS number and returns only the digits.
+
+Args:
+
+- cns (str or int): The CNS.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cns
+>>> parse_cns("161 2433 7445 0004")
+'161243374450004'
+```
+
+### remove_symbols_cns
+
+Removes only the symbols "-", "." and " " of a CNS and keeps the others.
+
+Args:
+
+- cns (str): The CNS.
+
+Returns:
+
+- str: The CNS without these symbols.
+
+Example:
+
+```python
+>>> from brutils import remove_symbols_cns
+>>> remove_symbols_cns("161 2433 7445 0004")
+'161243374450004'
+```
+
+### generate_cns
+
+Generates a valid random CNS number.
+
+Args:
+
+- is_final (bool, optional): True (default) for a definitive CNS, False for a
+  provisional one.
+
+Returns:
+
+- str: A valid random value.
+
+Example:
+
+```python
+>>> from brutils import generate_cns
+>>> generate_cns()
+"161243374450004"
+>>> generate_cns(is_final=False)
+"905885616557480"
 ```
 
 ## State Tax Registration
