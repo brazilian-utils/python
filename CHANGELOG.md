@@ -142,6 +142,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `convert_number_to_words` [#840](https://github.com/brazilian-utils/python/pull/840)
 - Utilitário `capitalize` [#840](https://github.com/brazilian-utils/python/pull/840)
 - Utilitário `remove_accents` [#840](https://github.com/brazilian-utils/python/pull/840)
+- Utilitário `is_valid_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
+- Utilitário `format_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
+- Utilitário `parse_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
+- Utilitário `remove_symbols_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
+- Utilitário `generate_cns` [#842](https://github.com/brazilian-utils/python/pull/842)
 
 ### Fixed
 
