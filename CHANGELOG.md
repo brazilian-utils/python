@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Cálculo do dígito verificador em `is_valid_legal_process` e `generate_legal_process`, que rejeitava números de processo reais e gerava números inválidos [#785](https://github.com/brazilian-utils/python/pull/785)
-- Validação de CNPJ volta a rejeitar `00000000000000`, aceito por engano desde o #754 [#827](https://github.com/brazilian-utils/python/pull/827)
+- Validação de CNPJ volta a rejeitar `00000000000000`, aceito por engano desde o #754 [#828](https://github.com/brazilian-utils/python/pull/828)
 
 ## [2.5.0] - 2026-06-30
 
