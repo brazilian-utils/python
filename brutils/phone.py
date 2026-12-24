@@ -1,6 +1,25 @@
 import re
 from random import choice, randint
 
+from brutils._internals import _load_data, _only_digits
+
+PHONE_CHARACTERS_REGEX = re.compile(r"[0-9\s()+./-]*")
+COUNTRY_CODE_REGEX = re.compile(r"\s*(?:\+|00)\s*55")
+LANDLINE_LENGTH = 10
+MOBILE_LENGTH = 11
+SATELLITE_PREFIX = "700"
+
+# Numbers without an area code: 0800 and similar, 4004 and 3003, and the
+# public utility codes, such as 190
+NON_GEOGRAPHIC_PREFIXES = ("0300", "0303", "0500", "0800", "0900")
+ABBREVIATED_PREFIXES = ("300", "400")
+UTILITY_CODES = (
+    "100 102 103 104 105 106 111 112 115 116 117 118 121 123 125 127 128 "
+    "129 130 132 133 134 135 136 138 141 142 145 146 147 148 150 151 152 "
+    "153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 174 "
+    "180 181 185 188 190 191 192 193 194 195 196 197 198 199"
+).split()
+
 
 # FORMATTING
 ############
@@ -28,6 +47,26 @@ def format_phone(phone: str) -> str | None:
     phone_number = phone[2:]
 
     return f"({ddd}){phone_number[:-4]}-{phone_number[-4:]}"
+
+
+def parse(phone: str | int) -> str:
+    """
+    Removes the formatting characters of a phone number and returns only the
+    digits, up to 11.
+
+    The country code is removed too.
+
+    Args:
+        phone (str or int): The phone number.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("+55 (11) 98888-7777")
+        '11988887777'
+    """
+    return _normalize(phone)[:MOBILE_LENGTH]
 
 
 # OPERATIONS
@@ -139,6 +178,155 @@ def remove_international_dialing_code(phone_number: str) -> str:
         return phone_number.replace("55", "", 1)
     else:
         return phone_number
+
+
+def is_valid_landline_phone(phone: str) -> bool:
+    """
+    Checks whether a phone number is a valid Brazilian landline number.
+
+    Unlike is_valid_phone, it accepts formatted numbers and the country code,
+    and checks if the DDD exists.
+
+    Args:
+        phone (str): The phone number.
+
+    Returns:
+        bool: True if it is valid, False otherwise.
+
+    Example:
+        >>> is_valid_landline_phone("(11) 3000-0000")
+        True
+        >>> is_valid_landline_phone("(20) 3000-0000")
+        False
+    """
+    if not _has_only_phone_characters(phone):
+        return False
+
+    digits = _normalize(phone)
+
+    return (
+        len(digits) == LANDLINE_LENGTH
+        and digits[:2] in _load_data("area_codes")
+        and digits[2] in "23456"
+    )
+
+
+def is_valid_mobile_phone(phone: str, version: int = 1) -> bool:
+    """
+    Checks whether a phone number is a valid Brazilian mobile number.
+
+    Unlike is_valid_phone, it accepts formatted numbers and the country code,
+    and checks if the DDD exists.
+
+    Args:
+        phone (str): The phone number.
+        version (int, optional): 1 (default), or 2 to refuse the satellite
+            numbers, which start with 700.
+
+    Returns:
+        bool: True if it is valid, False otherwise.
+
+    Example:
+        >>> is_valid_mobile_phone("+55 11 98765-4321")
+        True
+        >>> is_valid_mobile_phone("(11) 3000-0000")
+        False
+    """
+    if not _has_only_phone_characters(phone):
+        return False
+
+    digits = _normalize(phone)
+
+    return (
+        len(digits) == MOBILE_LENGTH
+        and digits[:2] in _load_data("area_codes")
+        and digits[2] in "789"
+        and (version != 2 or not digits.startswith(SATELLITE_PREFIX, 2))
+    )
+
+
+def is_valid_service_phone(phone: str) -> bool:
+    """
+    Checks whether a phone number is a valid Brazilian service number.
+
+    Service numbers are 0800 and similar, 4004 and 3003, and public utility
+    codes such as 190.
+
+    Args:
+        phone (str): The phone number.
+
+    Returns:
+        bool: True if it is valid, False otherwise.
+
+    Example:
+        >>> is_valid_service_phone("0800 123 4567")
+        True
+        >>> is_valid_service_phone("190")
+        True
+        >>> is_valid_service_phone("(11) 3000-0000")
+        False
+    """
+    if not _has_only_phone_characters(phone):
+        return False
+
+    # "55" may be a country code or the start of a number without one.
+    return any(
+        (len(digits) == 11 and digits.startswith(NON_GEOGRAPHIC_PREFIXES))
+        or (len(digits) == 8 and digits.startswith(ABBREVIATED_PREFIXES))
+        or digits in UTILITY_CODES
+        for digits in (_normalize(phone), _strip_country_code(phone))
+    )
+
+
+def _has_only_phone_characters(phone: object) -> bool:
+    return (
+        isinstance(phone, str)
+        and PHONE_CHARACTERS_REGEX.fullmatch(phone) is not None
+    )
+
+
+def _strip_country_code(phone: str | int) -> str:
+    """
+    Remove a country code written with "+55" or "0055".
+
+    Args:
+        phone (str or int): The phone number.
+
+    Returns:
+        str: The digits of the phone number.
+    """
+    return _only_digits(
+        COUNTRY_CODE_REGEX.sub("", phone, count=1)
+        if isinstance(phone, str) and COUNTRY_CODE_REGEX.match(phone)
+        else phone
+    )
+
+
+def _normalize(phone: str | int) -> str:
+    """
+    Convert a phone number to its national digits.
+
+    Args:
+        phone (str or int): The phone number.
+
+    Returns:
+        str: The digits without the country code. A "55" with no "+" is a
+            country code only if a complete number comes after it.
+    """
+    digits = _only_digits(phone)
+    national = _strip_country_code(phone)
+
+    if national != digits:
+        return national
+
+    for prefix in ("0055", "55"):
+        if digits.startswith(prefix) and len(digits) - len(prefix) in (
+            LANDLINE_LENGTH,
+            MOBILE_LENGTH,
+        ):
+            return digits[len(prefix) :]
+
+    return digits
 
 
 def _is_valid_mobile(phone_number: str) -> bool:

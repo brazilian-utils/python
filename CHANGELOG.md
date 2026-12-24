@@ -124,6 +124,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `get_state_capital` [#837](https://github.com/brazilian-utils/python/pull/837)
 - Utilitário `get_timezone_by_state` [#837](https://github.com/brazilian-utils/python/pull/837)
 - Utilitário `get_regions` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `parse_phone` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `is_valid_landline_phone` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `is_valid_mobile_phone` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `is_valid_service_phone` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `is_valid_pix_key` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `get_pix_key_info` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `generate_pix_payload` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `is_valid_pix_payload` [#838](https://github.com/brazilian-utils/python/pull/838)
+- Utilitário `get_pix_payload_info` [#838](https://github.com/brazilian-utils/python/pull/838)
 
 ### Fixed
 
