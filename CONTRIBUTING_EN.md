@@ -624,6 +624,8 @@ Each script downloads its source, checks the format and the number of entries, a
 
 The CBO table can only be downloaded after a reCAPTCHA, so it is kept in `scripts/data`. The instructions to update it are in `scripts/cbo.py`.
 
+The holidays (`national_holidays.json` and `state_holidays.json`) are kept by hand, because their source is laws, which have no machine-readable version. When you change them, mention the law in the PR.
+
 ## Release a New Version
 
 Here you will find how to deploy a new production version of brutils:
