@@ -150,6 +150,25 @@ False
 - [Monetary](#monetary)
   - [format_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
+- [Boleto](#boleto)
+  - [format_boleto](#format_boleto)
+  - [parse_boleto](#parse_boleto)
+  - [is_valid_boleto](#is_valid_boleto)
+  - [get_boleto_info](#get_boleto_info)
+  - [generate_boleto](#generate_boleto)
+- [Bank](#bank)
+  - [get_banks](#get_banks)
+  - [get_bank_by_code](#get_bank_by_code)
+  - [get_bank_by_ispb](#get_bank_by_ispb)
+- [Bank Account](#bank-account)
+  - [is_valid_bank_account](#is_valid_bank_account)
+- [Credit Card](#credit-card)
+  - [is_valid_credit_card](#is_valid_credit_card)
+- [IBAN](#iban)
+  - [format_iban](#format_iban)
+  - [parse_iban](#parse_iban)
+  - [is_valid_iban](#is_valid_iban)
+  - [get_iban_info](#get_iban_info)
 - [Legal Nature](#legal-nature)
   - [is_valid_legal_nature](#is_valid_legal_nature)
   - [get_legal_nature_description](#get_legal_nature_description)
@@ -2222,6 +2241,344 @@ Example:
 'Menos cinquenta reais e vinte e cinco centavos'
 >>> convert_real_to_text("invalid")
 None
+```
+
+## Boleto
+
+### format_boleto
+
+Formats a value as a Brazilian boleto.
+
+Args:
+
+- boleto (str or int): The boleto, as "linha digitável" or barcode.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_boleto
+>>> format_boleto("00190000090114971860168524522114675860000102656")
+'00190.00009 01149.718601 68524.522114 6 75860000102656'
+```
+
+### parse_boleto
+
+Removes the formatting characters of a boleto and returns only the digits.
+
+Args:
+
+- boleto (str or int): The boleto, as "linha digitável" or barcode.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_boleto
+>>> parse_boleto(
+...     "00190.00009 01149.718601 68524.522114 6 75860000102656",
+... )
+'00190000090114971860168524522114675860000102656'
+```
+
+### is_valid_boleto
+
+Checks whether a boleto number is valid.
+
+Accepts bank slips and collection slips (taxes and utility bills), as "linha
+digitável" or barcode.
+
+Args:
+
+- boleto (str): The boleto, as "linha digitável" or barcode.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_boleto
+>>> is_valid_boleto("00190000090114971860168524522114675860000102656")
+True
+>>> is_valid_boleto("00190000090114971860168524522114675860000102657")
+False
+```
+
+### get_boleto_info
+
+Extracts information from a boleto.
+
+"amount" is in cents. Collection slips ("arrecadação") also have "type",
+"segment", "value" (in reais) and "has_effective_value".
+
+Args:
+
+- boleto (str): The boleto, as "linha digitável" or barcode.
+- reference_date (date, optional): The date used to read the due date factor,
+  which restarts every 9000 days. Defaults to today.
+
+Returns:
+
+- BoletoInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_boleto_info
+>>> get_boleto_info("00190000090114971860168524522114675860000102656")
+{'amount': 102656,
+ 'expiration_date': datetime.date(2018, 7, 15),
+ 'bank_code': '001'}
+>>> get_boleto_info(
+...     "846100000005246100291102005460339004695895061080",
+... )
+{'amount': 2461,
+ 'expiration_date': None,
+ 'bank_code': '',
+ 'type': 'arrecadacao',
+ 'segment': 4,
+ 'value': 24.61,
+ 'has_effective_value': True}
+```
+
+### generate_boleto
+
+Generates a valid random boleto number.
+
+Args:
+
+- type (str, optional): "bancario" (default) or "arrecadacao" (taxes and
+  utility bills).
+
+Returns:
+
+- str: A valid random value.
+
+Example:
+
+```python
+>>> from brutils import generate_boleto
+>>> generate_boleto()
+"00190000090114971860168524522114675860000102656"
+```
+
+## Bank
+
+### get_banks
+
+Returns every Brazilian bank with a compensation code (COMPE) from the STR
+(Sistema de Transferência de Reservas) participants list that Banco Central do
+Brasil publishes.
+
+The list is a copy inside the package: it does not access the network.
+
+Returns:
+
+- list[Bank]: The code (COMPE), ISPB and name of each bank.
+
+Example:
+
+```python
+>>> from brutils import get_banks
+>>> get_banks()[0]
+{'code': '001', 'ispb': '00000000', 'name': 'Banco do Brasil S.A.'}
+```
+
+### get_bank_by_code
+
+Looks up a Brazilian bank by its compensation code (COMPE).
+
+Args:
+
+- code (str or int): The COMPE code.
+
+Returns:
+
+- Bank or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_bank_by_code
+>>> get_bank_by_code("001")
+{'code': '001', 'ispb': '00000000', 'name': 'Banco do Brasil S.A.'}
+```
+
+### get_bank_by_ispb
+
+Looks up a Brazilian bank by its ISPB (Identificador do Sistema de Pagamentos
+Brasileiro), which may be alphanumeric.
+
+Args:
+
+- ispb (str or int): The ISPB code, with 8 characters.
+
+Returns:
+
+- Bank or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_bank_by_ispb
+>>> get_bank_by_ispb("60701190")
+{'code': '341', 'ispb': '60701190', 'name': 'ITAÚ UNIBANCO S.A.'}
+```
+
+## Bank Account
+
+### is_valid_bank_account
+
+Validates a Brazilian bank account.
+
+Banco do Brasil, Santander, Banrisul, Caixa, Bradesco, Nubank, Itaú, HSBC and
+Citibank have their own algorithm. The banks that do not publish one only have
+the format checked, and the others use the usual modulus 10 and 11.
+
+Args:
+
+- bank_code (str, optional): The COMPE code of the bank, with 3 digits.
+- agency (str, optional): The branch, without its check digit.
+- account (str, optional): The account, without its check digit.
+- digit (str, optional): The check digit of the account.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_bank_account
+>>> is_valid_bank_account("001", "1584", "00210169", "6")
+True
+>>> is_valid_bank_account("001", "1584", "00210169", "7")
+False
+```
+
+## Credit Card
+
+### is_valid_credit_card
+
+Validates a payment card number (credit or debit) with the Luhn algorithm.
+
+Args:
+
+- credit_card (str or int): The card number.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_credit_card
+>>> is_valid_credit_card("4111 1111 1111 1111")
+True
+>>> is_valid_credit_card("4111 1111 1111 1112")
+False
+```
+
+## IBAN
+
+### format_iban
+
+Formats an IBAN in the ISO 13616 print grouping, with blocks of 4 characters.
+
+Args:
+
+- iban (str): The IBAN.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_iban
+>>> format_iban("BR1500000000000010932840814P2")
+'BR15 0000 0000 0000 1093 2840 814P 2'
+```
+
+### parse_iban
+
+Removes IBAN formatting characters, upper-cases the result and returns the
+compact IBAN.
+
+Args:
+
+- iban (str or int): The IBAN.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_iban
+>>> parse_iban("BR15 0000 0000 0000 1093 2840 814P 2")
+'BR1500000000000010932840814P2'
+```
+
+### is_valid_iban
+
+Checks whether a Brazilian IBAN is valid.
+
+Args:
+
+- iban (str): The IBAN.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_iban
+>>> is_valid_iban("BR1500000000000010932840814P2")
+True
+>>> is_valid_iban("BR1600000000000010932840814P2")
+False
+```
+
+### get_iban_info
+
+Splits a Brazilian IBAN into its fields.
+
+Args:
+
+- iban (str): The IBAN.
+
+Returns:
+
+- IbanInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_iban_info
+>>> get_iban_info("BR1500000000000010932840814P2")
+{'country_code': 'BR',
+ 'check_digits': '15',
+ 'bank_ispb': '00000000',
+ 'branch': '00001',
+ 'account': '0932840814',
+ 'account_type': 'P',
+ 'owner': '2'}
 ```
 
 ## Legal Nature

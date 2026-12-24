@@ -608,6 +608,7 @@ Each script downloads its source, checks the format and the number of entries, a
 | Script | Files | Source |
 | ------ | ----- | ------ |
 | `legal_nature` | `legal_nature.json` | [IBGE/CONCLA](https://concla.ibge.gov.br/estrutura/natjur-estrutura/natureza-juridica-2021) |
+| `bank` | `banks.json` | [Banco Central](https://www.bcb.gov.br/estabilidadefinanceira/participantesstr) |
 
 ## Release a New Version
 
