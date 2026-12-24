@@ -89,7 +89,7 @@ def get_pix_key_info(pix_key: str) -> PixKeyInfo | None:
     if (
         CNPJ_REGEX.fullmatch(key)
         and not _is_repeated(compact_key)
-        and cnpj.is_valid(compact_key)
+        and cnpj.is_valid(compact_key, version=2)
     ):
         return {"type": "cnpj", "value": compact_key}
 

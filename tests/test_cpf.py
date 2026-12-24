@@ -93,28 +93,43 @@ class TestRemoveSymbols(TestCase):
         mock_sieve.assert_called()
 
 
-@patch("brutils.cpf.is_valid")
-class TestIsValidToFormat(TestCase):
-    def test_when_cpf_is_valid_returns_true_to_format(self, mock_is_valid):
-        mock_is_valid.return_value = True
+class TestIsValidCPF(TestCase):
+    def test_symbols(self):
+        for cpf in (
+            "821.785.374-64",
+            " 821 785 374 64 ",
+            "821785374-64",
+            "821/785.374--64",
+        ):
+            with self.subTest(cpf=cpf):
+                self.assertIs(is_valid(cpf), True)
 
-        # When cpf is_valid, returns formatted cpf
-        self.assertEqual(format_cpf("11144477735"), "111.444.777-35")
-
-        # Checks if function is_valid_cpf is called
-        mock_is_valid.assert_called_once_with("11144477735")
-
-    def test_when_cpf_is_not_valid_returns_none(self, mock_is_valid):
-        mock_is_valid.return_value = False
-
-        # When cpf isn't valid, returns None
-        self.assertIsNone(format_cpf("11144477735"))
+    def test_invalid_symbols(self):
+        for cpf in ("8217.85.374-64", "821.785.374-64a", "821_785_374_64", ""):
+            with self.subTest(cpf=cpf):
+                self.assertIs(is_valid(cpf), False)
 
 
-class TestFormatCPFOptions(TestCase):
+class TestFormatCPF(TestCase):
+    def test_format_cpf(self):
+        self.assertEqual(format_cpf("82178537464"), "821.785.374-64")
+        self.assertEqual(format_cpf("821.785.374-64"), "821.785.374-64")
+        self.assertEqual(format_cpf(82178537464), "821.785.374-64")
+        self.assertEqual(format_cpf("82178537464999"), "821.785.374-64")
+
+    def test_incomplete(self):
+        self.assertEqual(format_cpf("191"), "191")
+        self.assertEqual(format_cpf("1911"), "191.1")
+
+    def test_nothing_to_format(self):
+        for value in ("", "abc", None, -1, 1.5, True):
+            with self.subTest(value=value):
+                self.assertEqual(format_cpf(value), "")
+                self.assertEqual(format_cpf(value, pad=True), "")
+
     def test_pad(self):
-        self.assertIsNone(format_cpf("191"))
         self.assertEqual(format_cpf("191", pad=True), "000.000.001-91")
+        self.assertEqual(format_cpf(191, pad=True), "000.000.001-91")
 
     def test_obfuscate(self):
         self.assertEqual(

@@ -7,7 +7,6 @@ from brutils.voter_id import (
     _get_federative_union,
     _get_sequential_number,
     _get_verifying_digits,
-    _is_length_valid,
     format_voter_id,
     generate,
     is_valid,
@@ -36,14 +35,23 @@ class TestIsValid(TestCase):
     def test_invalid_characters(self):
         # Test voter id with non-numeric characters
         invalid_characters = "ABCD56789012"
-        invalid_characters_space = "217633 460 930"
+        invalid_group = "217633 460 930"
         self.assertIs(is_valid(invalid_characters), False)
-        self.assertIs(is_valid(invalid_characters_space), False)
+        self.assertIs(is_valid(invalid_group), False)
+        self.assertIs(is_valid(None), False)
+        self.assertIs(is_valid(217633460930), False)
 
-    def test_valid_special_case(self):
-        # Test a valid edge case (SP & MG with 13 digits)
-        valid_special = "3244567800167"
-        self.assertIs(is_valid(valid_special), True)
+    def test_symbols(self):
+        self.assertIs(is_valid("2176 3346 09 30"), True)
+        self.assertIs(is_valid(" 2176.3346-09/30 "), True)
+
+    def test_without_the_zeros_on_the_left(self):
+        self.assertIs(is_valid("000012340639"), True)
+        self.assertIs(is_valid("12340639"), True)
+        self.assertIs(is_valid("1234 06 39"), True)
+
+    def test_13_digits(self):
+        self.assertIs(is_valid("3244567800167"), False)
 
     def test_invalid_vd1(self):
         voter_id = "427503840223"
@@ -68,15 +76,6 @@ class TestIsValid(TestCase):
 
         self.assertEqual(verifying_digits, "12")
         self.assertIsInstance(verifying_digits, str)
-
-    def test_valid_length_verify(self):
-        voter_id = "123456789012"
-        self.assertIs(_is_length_valid(voter_id), True)
-        self.assertIsInstance(_is_length_valid(voter_id), bool)
-
-    def test_invalid_length_verify(self):
-        voter_id = "12345678AB123"  # Invalid length
-        self.assertIs(_is_length_valid(voter_id), False)
 
     def test_calculate_vd1(self):
         self.assertIs(_calculate_vd1("07881476", "03"), 6)
@@ -115,23 +114,25 @@ class TestIsValid(TestCase):
         self.assertIs(is_valid(voter_id), True)
         self.assertIsInstance(voter_id, str)
 
-        # test if UF is not valid
-        voter_id = generate(federative_union="XX")
-        self.assertIs(is_valid(voter_id), False)
-        self.assertIsNone(voter_id)
+        # an unknown UF is the same as "ZZ"
+        for uf in ("XX", "", None, "zz"):
+            self.assertEqual(generate(federative_union=uf)[8:10], "28")
+
+        self.assertEqual(generate(federative_union=" mg ")[8:10], "02")
 
     def test_format_voter_id(self):
         self.assertEqual(format_voter_id("277627122852"), "2776 2712 28 52")
         self.assertIsInstance(format_voter_id("277627122852"), str)
-        self.assertIsNone(format_voter_id("00000000000"))
-        self.assertIsNone(format_voter_id("0000000000a"))
-        self.assertIsNone(format_voter_id("000000000000"))
-        self.assertIsNone(format_voter_id("800911840197"))
+        self.assertEqual(format_voter_id("2776 2712 28 52"), "2776 2712 28 52")
+        self.assertEqual(format_voter_id(277627122852), "2776 2712 28 52")
+        self.assertEqual(format_voter_id("2776271"), "2776 271")
+        self.assertEqual(format_voter_id("abc"), "")
+        self.assertEqual(format_voter_id(None, pad=True), "")
 
 
 class TestFormatVoterIdOptions(TestCase):
     def test_pad(self):
-        self.assertIsNone(format_voter_id("12340639"))
+        self.assertEqual(format_voter_id("12340639"), "1234 0639")
         self.assertEqual(
             format_voter_id("12340639", pad=True), "0000 1234 06 39"
         )

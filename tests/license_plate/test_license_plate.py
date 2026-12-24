@@ -24,20 +24,20 @@ class TestLicensePlate(TestCase):
         self.assertEqual(remove_symbols("---"), "")
 
     def test_convert_license_plate_to_mercosul(self):
-        # when license plate is not an instance of string, returns None
-        self.assertIsNone(convert_to_mercosul(1234567))
+        # when license plate is not an instance of string, returns ""
+        self.assertEqual(convert_to_mercosul(1234567), "")
 
-        # when license plate has a length different from 7, returns None
-        self.assertIsNone(convert_to_mercosul("ABC123"))
-        self.assertIsNone(convert_to_mercosul("ABC12356"))
+        # when license plate has a length different from 7, returns ""
+        self.assertEqual(convert_to_mercosul("ABC123"), "")
+        self.assertEqual(convert_to_mercosul("ABC12356"), "")
 
-        # when then license plate's 5th character is not a number, return None
-        self.assertIsNone(convert_to_mercosul("ABC1A34"))
-        self.assertIsNone(convert_to_mercosul("ABC1-34"))
-        self.assertIsNone(convert_to_mercosul("ABC1*34"))
-        self.assertIsNone(convert_to_mercosul("ABC1_34"))
-        self.assertIsNone(convert_to_mercosul("ABC1%34"))
-        self.assertIsNone(convert_to_mercosul("ABC1 34"))
+        # when then license plate's 5th character is not a number, return ""
+        self.assertEqual(convert_to_mercosul("ABC1A34"), "")
+        self.assertEqual(convert_to_mercosul("ABC1-34"), "")
+        self.assertEqual(convert_to_mercosul("ABC1*34"), "")
+        self.assertEqual(convert_to_mercosul("ABC1_34"), "")
+        self.assertEqual(convert_to_mercosul("ABC1%34"), "")
+        self.assertEqual(convert_to_mercosul("ABC1 34"), "")
 
         # when then license plate's 5th character is 0, return with a letter A
         self.assertEqual(convert_to_mercosul("AAA1011"), "AAA1A11")
@@ -64,12 +64,25 @@ class TestLicensePlate(TestCase):
         # and then returned value is in uppercase
         self.assertEqual(convert_to_mercosul("abc1234"), "ABC1C34")
 
+        # separators are ignored
+        self.assertEqual(convert_to_mercosul("ABC-1234"), "ABC1C34")
+
     def test_format_license_plate(self):
         self.assertEqual(format_license_plate("ABC1234"), "ABC-1234")
         self.assertEqual(format_license_plate("abc1234"), "ABC-1234")
         self.assertEqual(format_license_plate("ABC1D23"), "ABC1D23")
         self.assertEqual(format_license_plate("abc1d23"), "ABC1D23")
-        self.assertIsNone(format_license_plate("ABCD123"))
+        self.assertEqual(format_license_plate("ABC-1D23"), "ABC1D23")
+
+        # Incomplete values
+        self.assertEqual(format_license_plate("ab"), "AB")
+        self.assertEqual(format_license_plate("abc"), "ABC")
+        self.assertEqual(format_license_plate("abc1"), "ABC-1")
+        self.assertEqual(format_license_plate("abc1d"), "ABC1D")
+
+        for value in ("ABCD123", "1234", "AB1", "ABC1DE", "", None):
+            with self.subTest(value=value):
+                self.assertEqual(format_license_plate(value), "")
 
     def test_get_format(self):
         # Old format
@@ -79,18 +92,19 @@ class TestLicensePlate(TestCase):
         # Mercosul
         self.assertEqual(get_format("ABC4E67"), "LLLNLNN")
         self.assertEqual(get_format("XXX9X99"), "LLLNLNN")
+        self.assertEqual(get_format("ABC-1D23"), "LLLNLNN")
 
         # Invalid
         self.assertIsNone(get_format(None))
         self.assertIsNone(get_format(""))
-        self.assertIsNone(get_format("ABC-1D23"))
         self.assertIsNone(get_format("invalid plate"))
 
     def test_generate_license_plate(self):
-        with patch("brutils.license_plate.choice", return_value="X"):
-            with patch("brutils.license_plate.randint", return_value=9):
-                self.assertEqual(generate(format="LLLNNNN"), "XXX9999")
-                self.assertEqual(generate(format="LLLNLNN"), "XXX9X99")
+        with patch(
+            "brutils.license_plate.choice", side_effect=lambda items: items[-1]
+        ):
+            self.assertEqual(generate(format="LLLNNNN"), "ZZZ9999")
+            self.assertEqual(generate(format="LLLNLNN"), "ZZZ9Z99")
 
         for _ in range(10_000):
             self.assertTrue(_is_valid_mercosul(generate(format="LLLNLNN")))
@@ -101,8 +115,9 @@ class TestLicensePlate(TestCase):
         # When no format is provided, returns a valid Mercosul license plate
         self.assertTrue(_is_valid_mercosul(generate()))
 
-        # When invalid format is provided, returns None
-        self.assertIsNone(generate("LNLNLNL"))
+        # Any other format is the Mercosul one
+        for format in ("LNLNLNL", "lllnnnn", "", None):
+            self.assertTrue(_is_valid_mercosul(generate(format)))
 
 
 class TestParseLicensePlate(TestCase):

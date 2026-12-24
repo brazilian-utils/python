@@ -159,7 +159,7 @@ def _is_valid_tax_id(type_digit: str, tax_id: str) -> bool:
     if type_digit == CPF_TYPE:
         return tax_id.startswith(CPF_PADDING) and cpf.is_valid(tax_id[3:])
 
-    return not _is_repeated(tax_id) and cnpj.is_valid(tax_id)
+    return not _is_repeated(tax_id) and cnpj.is_valid(tax_id, version=2)
 
 
 def _checksum(base: str) -> str:

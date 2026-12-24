@@ -1,16 +1,18 @@
-from brutils._internals import _is_repeated, _random_digits
+import re
+
+from brutils._internals import (
+    SEPARATORS,
+    _is_code,
+    _is_repeated,
+    _random_digits,
+)
+
+RENAVAM_LENGTH = 11
+
+# The numbers issued before 2013 have 9 digits.
+RENAVAM_REGEX = re.compile("[0-9]{9}|[0-9]{11}")
 
 RENAVAM_DV_WEIGHTS = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3]
-
-
-def _validate_renavam_format(renavam: str):
-    if not isinstance(renavam, str):
-        return False
-    if len(renavam) != 11 or not renavam.isdigit():
-        return False
-    if len(set(renavam)) == 1:
-        return False
-    return True
 
 
 def _sum_weighted_digits(renavam: str) -> int:
@@ -24,38 +26,41 @@ def _calculate_renavam_dv(renavam: str):
     return 0 if dv >= 10 else dv
 
 
-def is_valid_renavam(renavam: str) -> bool:
+def is_valid_renavam(renavam: str | int) -> bool:
     """
-    Validates the Brazilian vehicle registration number (RENAVAM).
-
-    This function takes a RENAVAM string and checks if it is valid.
-    A valid RENAVAM consists of exactly 11 digits, with the last digit as
-    a verification digit calculated from the previous 10 digits.
+    Checks whether a RENAVAM is valid: 11 digits, or 9 in the old ones. Spaces,
+    dots, hyphens and slashes are ignored. It does not check if the document
+    exists.
 
     Args:
-        renavam (str): The RENAVAM string to be validated.
+        renavam (str or int): The RENAVAM.
 
     Returns:
-        bool: True if the RENAVAM is valid, False otherwise.
+        bool: True if it is valid, False otherwise.
 
     Example:
-        >>> is_valid_renavam('86769597308')
+        >>> is_valid_renavam("86769597308")
         True
-        >>> is_valid_renavam('12345678901')
-        False
-        >>> is_valid_renavam('1234567890a')
-        False
-        >>> is_valid_renavam('12345678 901')
-        False
-        >>> is_valid_renavam('12345678')
-        False
-        >>> is_valid_renavam('')
+        >>> is_valid_renavam("0063988496-2")
+        True
+        >>> is_valid_renavam(639884962)
+        True
+        >>> is_valid_renavam("12345678901")
         False
     """
-    if not _validate_renavam_format(renavam):
+    if not _is_code(renavam):
         return False
 
-    return _calculate_renavam_dv(renavam) == int(renavam[-1])
+    digits = re.sub(SEPARATORS, "", str(renavam))
+
+    if not RENAVAM_REGEX.fullmatch(digits):
+        return False
+
+    digits = digits.zfill(RENAVAM_LENGTH)
+
+    return not _is_repeated(digits) and _calculate_renavam_dv(digits) == int(
+        digits[-1]
+    )
 
 
 def generate() -> str:

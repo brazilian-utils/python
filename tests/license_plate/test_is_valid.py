@@ -108,9 +108,13 @@ class TestIsValidOldFormat(TestCase):
         # When license plate is not string, returns False
         self.assertIs(_is_valid_old_format(123456), False)
 
-        # When license plate is invalid with special characters,
-        # returns False
-        self.assertIs(_is_valid_old_format("ABC-1234"), False)
+        # When license plate has a separator after the letters, returns True
+        self.assertIs(_is_valid_old_format("ABC-1234"), True)
+        self.assertIs(_is_valid_old_format("ABC 1234"), True)
+
+        # When it is in another position, returns False
+        self.assertIs(_is_valid_old_format("ABC1-234"), False)
+        self.assertIs(_is_valid_old_format("ABC_1234"), False)
 
         # When license plate is invalid with numbers and letters out of
         # order, returns False
@@ -142,8 +146,9 @@ class TestIsValidMercosul(TestCase):
         # When license plate's length is different of 7, returns False
         self.assertIs(_is_valid_mercosul("ABC4E678"), False)
 
-        # When license plate has separator, returns false
-        self.assertIs(_is_valid_mercosul("ABC-1D23"), False)
+        # When license plate has a separator after the letters, returns True
+        self.assertIs(_is_valid_mercosul("ABC-1D23"), True)
+        self.assertIs(_is_valid_mercosul("ABC1D-23"), False)
 
         # When license plate is valid
         self.assertIs(_is_valid_mercosul("ABC4E67"), True)

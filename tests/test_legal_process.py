@@ -27,23 +27,20 @@ class TestLegalProcess(TestCase):
             format_legal_process("00000000000000000000"),
             str,
         )
-        self.assertIsNone(format_legal_process("2314194582005507"))
-        self.assertIsNone(format_legal_process("0000000000000000000000000"))
-        self.assertIsNone(format_legal_process("0000000000000000000asdasd"))
 
-    def test_format_legal_process_with_pad(self):
-        for value in ("20802520125150049", "2080-25.2012.5.15.0049"):
-            self.assertIsNone(format_legal_process(value))
-            self.assertEqual(
-                format_legal_process(value, pad=True),
-                "0002080-25.2012.5.15.0049",
-            )
-
+    def test_format_partial(self):
         self.assertEqual(
-            format_legal_process(12345678, pad=True),
-            "0000000-00.0001.2.34.5678",
+            format_legal_process("2314194582005507"), "2314194-58.2005.5.07"
         )
-        self.assertEqual(format_legal_process("", pad=True), "")
+        self.assertEqual(
+            format_legal_process("0" * 25), "0000000-00.0000.0.00.0000"
+        )
+        self.assertEqual(format_legal_process("abc"), "")
+        self.assertEqual(format_legal_process(None, pad=True), "")
+        self.assertEqual(
+            format_legal_process("20802520125150049", pad=True),
+            "0002080-25.2012.5.15.0049",
+        )
 
     def test_remove_symbols(self):
         self.assertEqual(
@@ -119,6 +116,22 @@ class TestGetLegalProcessInfo(TestCase):
 
 
 class TestLegalProcessTribunals(TestCase):
+    def test_is_valid_symbols(self):
+        for value in (
+            "0002080-25.2012.5.15.0049",
+            " 0002080 25 2012 5 15 0049 ",
+        ):
+            with self.subTest(value=value):
+                self.assertIs(is_valid(value), True)
+
+        for value in (
+            "000-2080-25.2012.5.15.0049",
+            "-00020802520125150049",
+            "00020802520125150049.",
+        ):
+            with self.subTest(value=value):
+                self.assertIs(is_valid(value), False)
+
     def test_every_tribunal(self):
         for segment, (_, tribunals) in SEGMENTS.items():
             for tribunal in range(100):

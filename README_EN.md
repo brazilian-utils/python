@@ -303,19 +303,16 @@ False
 
 ### is_valid_cpf
 
-Returns whether or not the verifying checksum digits of the given CPF
-(Brazilian Individual Taxpayer Number) match its base number.
-This function does not verify the existence of the CPF; it only
-validates the format of the string.
+Checks whether a CPF is valid. Spaces, dots, hyphens and slashes between the
+groups are accepted. It does not check if the document exists.
 
 Args:
 
-- cpf (str): The CPF to be validated, a 11-digit string
+- cpf (str): The value to check.
 
 Returns:
 
-- bool: True if the checksum digits match the base number,
-          False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
@@ -323,19 +320,20 @@ Example:
 >>> from brutils import is_valid_cpf
 >>> is_valid_cpf("82178537464")
 True
->>> is_valid_cpf('00011122233')
+>>> is_valid_cpf("821.785.374-64")
+True
+>>> is_valid_cpf("00011122233")
 False
 ```
 
 ### format_cpf
 
-Format a CPF (Brazilian Individual Taxpayer Number) for display with visual
-aid symbols. This function takes a numbers-only CPF string as input and adds
-standard formatting visual aid symbols for display.
+Formats a CPF. An incomplete value is formatted as far as it goes, and the
+check digits are not verified.
 
 Args:
 
-- cpf (str): A numbers-only CPF string.
+- cpf (str or int): The value to format.
 - pad (bool, optional): Whether to add the zeros missing on the left. Defaults
   to False.
 - obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
@@ -343,17 +341,18 @@ Args:
 
 Returns:
 
-- str: A formatted CPF string with standard visual aid symbols or
-         None if the input is invalid.
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
 
 ```python
 >>> from brutils import format_cpf
->>> format_cpf('82178537464')
+>>> format_cpf("82178537464")
 '821.785.374-64'
->>> format_cpf("55550207753")
-'555.502.077-53'
+>>> format_cpf("8217853")
+'821.785.3'
+>>> format_cpf("82178537464", obfuscate=True)
+'***.785.374-**'
 ```
 
 ### remove_symbols_cpf
@@ -448,56 +447,51 @@ Example:
 
 ### is_valid_cnpj
 
-Returns whether or not the verifying checksum digits of the given CNPJ
-(Brazilian Company Registration Number) match its base number.
-Input should be a 14-character string, allowing digits and uppercase letters
-in the first 12 positions and digits in the last 2 positions. This function
-does not verify the existence of the CNPJ; it only validates the format of the
-string.
+Checks whether a CNPJ is valid. Spaces, dots, hyphens and slashes between the
+groups are accepted. It does not check if the document exists.
 
 Args:
 
-- cnpj (str): The CNPJ to be validated.
-- version (int, optional): 1 to accept only the numeric CNPJ, 2 to accept the
-  alphanumeric one too. With it, spaces, dots, hyphens and slashes between the
-  groups are accepted.
+- cnpj (str): The value to check.
+- version (int, optional): 1 (default) for the numeric CNPJ, 2 to accept the
+  alphanumeric one too.
 
 Returns:
 
-- bool: True if the checksum digits match the base number,
-          False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
 >>> from brutils import is_valid_cnpj
->>> is_valid_cnpj('03560714000142')
+>>> is_valid_cnpj("03560714000142")
 True
->>> is_valid_cnpj('00111222000133')
+>>> is_valid_cnpj("03.560.714/0001-42")
+True
+>>> is_valid_cnpj("12ABC34501DE35")
 False
->>> is_valid_cnpj('12.ABC.345/01DE-35', version=2)
+>>> is_valid_cnpj("12ABC34501DE35", version=2)
 True
 ```
 
 ### format_cnpj
 
-Formats a CNPJ (Brazilian Company Registration Number) string for visual
-display.
-This function takes a CNPJ string as input, validates its format, and
-formats it with standard visual aid symbols for display purposes.
+Formats a CNPJ. An incomplete value is formatted as far as it goes, and the
+check digits are not verified.
 
 Args:
 
-- cnpj (str): The CNPJ string to be formatted for display.
+- cnpj (str or int): The value to format.
 - pad (bool, optional): Whether to add the zeros missing on the left. Defaults
   to False.
 - obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
   False.
+- version (int, optional): 1 (default) for the numeric CNPJ, 2 to accept the
+  alphanumeric one too.
 
 Returns:
 
-- str: The formatted CNPJ with visual aid symbols if it's valid,
-         None if it's not valid.
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
 
@@ -505,8 +499,10 @@ Example:
 >>> from brutils import format_cnpj
 >>> format_cnpj("03560714000142")
 '03.560.714/0001-42'
->>> format_cnpj("98765432100100")
-None
+>>> format_cnpj("03560714")
+'03.560.714'
+>>> format_cnpj("12abc34501de35", version=2)
+'12.ABC.345/01DE-35'
 ```
 
 ### remove_symbols_cnpj
@@ -534,36 +530,29 @@ Example:
 
 ### generate_cnpj
 
-Generates a random valid CNPJ (Brazilian Company Registration Number) string.
-An optional branch number parameter can be given; it defaults to 1. Use
-`alphanumeric=True` to generate a CNPJ whose first 12 positions may contain
-digits and uppercase letters.
+Generates a random valid CNPJ.
 
 Args:
 
-- branch (int | str): An optional branch number to be included in the CNPJ.
-  Alphanumeric branch values are accepted only with `alphanumeric=True`.
-- alphanumeric (bool): Whether the generated CNPJ should be alphanumeric.
+- version (int, optional): 1 (default) for a numeric CNPJ, 2 for an
+  alphanumeric one.
+- branch (int, optional): The branch, from 1 to 9999. By default, or out of
+  this range, it is random.
 
 Returns:
 
-- str: A randomly generated valid CNPJ string.
+- str: A valid CNPJ, without symbols.
 
 Example:
 
 ```python
 >>> from brutils import generate_cnpj
 >>> generate_cnpj()
-'34665388000161'
->>> generate_cnpj(1234)
+"34665388216107"
+>>> generate_cnpj(branch=1234)
 "01745284123455"
->>> generate_cnpj(alphanumeric=True)
-"9359QAG9000184"
->>> generate_cnpj(branch="AB12", alphanumeric=True)
-"BR2026UTAB1290"
->>> generate_cnpj(branch="CD34", alphanumeric=True)
-# Invalid CNPJ for validation examples:
-"NX9K79E2CD3400"
+>>> generate_cnpj(version=2)
+"NX9K79E2AB1200"
 ```
 
 ### parse_cnpj
@@ -620,57 +609,52 @@ Example:
 
 ### is_valid_cep
 
-Checks if a Brazilian CEP (Postal Code) is valid.
-To be considered valid, the input must be a string containing exactly 8 digits.
-This function does not verify if the CEP is a real postal code; it only
-validates the format of the string.
+Checks whether a CEP is valid: 8 digits. Spaces, dots, hyphens and slashes are
+ignored. It does not check if the CEP exists.
 
 Args:
 
-- cep (str): The string containing the CEP to be checked.
+- cep (str or int): The CEP. One that starts with 0 must be a string.
 
 Returns:
 
-- bool: True if the CEP is valid (8 digits), False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
 >>> from brutils import is_valid_cep
->>> is_valid_cep('01310200')
+>>> is_valid_cep("01310-200")
+True
+>>> is_valid_cep(20040020)
 True
 >>> is_valid_cep("12345")
-False
->>> is_valid_cep("abcdefgh")
 False
 ```
 
 ### format_cep
 
-This function takes a CEP (Postal Code) as input and, if it is a valid
-8-digit CEP, formats it into the standard "12345-678" format.
+Formats a CEP. An incomplete value is formatted as far as it goes, and the
+check digits are not verified.
 
 Args:
 
-- cep (str): The input CEP (Postal Code) to be formatted.
-- pad (bool, optional): Whether to add the zeros missing on the left. The CEP is
-  not validated then. Defaults to False.
+- cep (str or int): The value to format.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
 
 Returns:
 
-- str: The formatted CEP in the "12345-678" format if it's valid,
-         None if it's not valid.
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
 
 ```python
 >>> from brutils import format_cep
->>> format_cep('01310200')
+>>> format_cep("01310200")
 '01310-200'
->>> format_cep("12345678")
-"12345-678"
->>> format_cep("12345")
-None
+>>> format_cep("013102")
+'01310-2'
 >>> format_cep(1310200, pad=True)
 '01310-200'
 ```
@@ -1454,29 +1438,27 @@ Example:
 
 ### is_valid_cnh
 
-Checks if the registration number of a brazilian CNH (Carteira de Habilitação Nacional or Driver's License in En.) is valid.
-To be considered valid, the input must be a string containing exactly 11 digits. This function does not verify if the registration number of the CNH is a real one, it only validates it's verification numbers.
+Checks whether a CNH is valid. Spaces, dots, hyphens and slashes are ignored.
+It does not check if the document exists.
 
-Argumentos:
+Args:
 
-- cnh (str): A string containing the registration nunber of the CNH to be checked.
+- cnh (str): The CNH.
 
-Retorno:
+Returns:
 
-- bool: True if the CNH number is valid (11 digits), False otherwise.
+- bool: True if it is valid, False otherwise.
 
-Exemplo:
+Example:
 
 ```python
 >>> from brutils import is_valid_cnh
->>> is_valid_cnh("123456789")
-False
->>> is_valid_cnh("A2C45678901")
-False
 >>> is_valid_cnh("09770304734")
 True
 >>> is_valid_cnh("097703047-34")
 True
+>>> is_valid_cnh("A09770304734")
+False
 ```
 
 ### format_cnh
@@ -2102,69 +2084,59 @@ Example:
 
 ### is_valid_license_plate
 
-Check if a license plate is valid.
-This function does not verify if the license plate is a real license plate;
-it only validates the format of the string.
+Checks whether a license plate is valid. Spaces, dots, hyphens and slashes
+between the letters and the rest are accepted. It does not check if the plate
+exists.
 
 Args:
 
-- license_plate (str): A license plate string.
-- type (str): "old_format" (or "LLLNNNN") or "mercosul" (or "LLLNLNN").
-                If not specified, checks for one or another.
+- license_plate (str): The license plate.
+- type (str, optional): "old_format" (or "LLLNNNN") or "mercosul" (or
+  "LLLNLNN"). By default, both are accepted.
 
 Returns:
 
-- bool: True if the license plate is valid, False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
 >>> from brutils import is_valid_license_plate
->>> is_valid_license_plate('ABC1234')
+>>> is_valid_license_plate("ABC-1234")
 True
->>> is_valid_license_plate('def5678', type="old_format")
+>>> is_valid_license_plate("abc4e67")
 True
->>> is_valid_license_plate('ABC4E67')
-True
->>> is_valid_license_plate('ABC4E67', type="mercosul")
-True
->>> is_valid_license_plate('GHI-4567')
+>>> is_valid_license_plate("ABC1234", type="mercosul")
+False
+>>> is_valid_license_plate("ABCD123")
 False
 ```
 
 ### format_license_plate
 
-Formats a license plate into the correct pattern.
-This function receives a license plate in any pattern (LLLNNNN or LLLNLNN)
-and returns a formatted version.
+Formats a license plate. The old format has a hyphen, the Mercosul one does
+not. An incomplete value is formatted as far as it goes.
 
 Args:
 
-- license_plate (str): A license plate string.
+- license_plate (str): The license plate.
 
 Returns:
 
-- str: The formatted license plate string or
-         'None' if the input is invalid.
+- str: The formatted value, "" if it does not fit either format.
 
 Example:
 
 ```python
 >>> from brutils import format_license_plate
->>> format_license_plate("ABC1234")
-"ABC-1234"
-# old format (contains a dash)
 >>> format_license_plate("abc1234")
-"ABC-1234"
-# old format (contains a dash)
->>> format_license_plate("ABC1D23")
-"ABC1D23"
-# mercosul format
->>> format_license_plate("abc1d23")
-"ABC1D23"
-# mercosul format
->>> format_license_plate("ABCD123")
-None
+'ABC-1234'
+>>> format_license_plate("abc1e34")
+'ABC1E34'
+>>> format_license_plate("abc12")
+'ABC-12'
+>>> format_license_plate("1234")
+''
 ```
 
 ### remove_symbols_license_plate
@@ -2196,59 +2168,49 @@ from brutils import remove_symbols_license_plate
 
 ### generate_license_plate
 
-Generate a valid license plate in the given format. In case no format is
-provided, it will return a license plate in the Mercosul format.
+Generates a random valid license plate.
 
 Args:
 
-- format (str): The desired format for the license plate.
-                  'LLLNNNN' for the old pattern or 'LLLNLNN' for the
-                   Mercosul one. Default is 'LLLNLNN'
+- format (str, optional): "LLLNLNN" (default) for the Mercosul format,
+  "LLLNNNN" for the old one. Any other value is the default.
 
 Returns:
 
-- str: A randomly generated license plate number or
-         'None' if the format is invalid.
+- str: A valid license plate, without symbols.
 
 Example:
 
 ```python
-from brutils import generate_license_plate
+>>> from brutils import generate_license_plate
 >>> generate_license_plate()
-"ABC1D23"
->>> generate_license_plate(format="LLLNLNN")
-"ABC4D56"
->>> generate_license_plate(format="LLLNNNN")
-"ABC123"
->>> generate_license_plate(format="invalid")
-None
+"ABC1K23"
+>>> generate_license_plate("LLLNNNN")
+"ABC1234"
 ```
 
 ### convert_license_plate_to_mercosul
 
-Converts an old pattern license plate (LLLNNNN) to a Mercosul format
+Converts a license plate in the old format (LLLNNNN) to the Mercosul one
 (LLLNLNN).
 
 Args:
 
-- license_plate (str): A string of proper length representing the
-                         old pattern license plate.
+- license_plate (str): The license plate.
 
 Returns:
 
-- str: The converted Mercosul license plate (LLLNLNN) or
-         'None' if the input is invalid.
+- str: The Mercosul license plate, "" if the value is not a plate in the old
+  format.
 
 Example:
 
 ```python
 >>> from brutils import convert_license_plate_to_mercosul
->>> convert_license_plate_to_mercosul("ABC123")
-"ABC1C34"
->>> convert_license_plate_to_mercosul("abc123")
-"ABC1C34"
->>> convert_license_plate_to_mercosul("ABC1D23")
-None
+>>> convert_license_plate_to_mercosul("ABC-4567")
+'ABC4F67'
+>>> convert_license_plate_to_mercosul("ABC4F67")
+''
 ```
 
 ### get_format_license_plate
@@ -2477,37 +2439,37 @@ False
 
 ### is_valid_pis
 
-Verifies if the PIS/PASEP number is valid. Only numbers, formatted as a string. It does not check if the PIS/PASEP actually exists.
-
-References:
-
-- <https://www.macoratti.net/alg_pis.htm>.
+Checks whether a PIS is valid. Symbols are accepted. It does not check if the
+document exists.
 
 Args:
 
-- pis (str): PIS number as a string with the proper length.
+- pis (str): The value to check.
 
 Returns:
 
-- bool: True if the PIS is valid, False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
-from brutils import is_valid_pis
->>> is_valid_pis("82178537464")
-False
->>> is_valid_pis("12082043519")
+>>> from brutils import is_valid_pis
+>>> is_valid_pis("12038619494")
 True
+>>> is_valid_pis("120.38619.49-4")
+True
+>>> is_valid_pis("12038619490")
+False
 ```
 
 ### format_pis
 
-Formats a valid PIS (Programa de Integração Social) string with symbols and adds standard formatting symbols for display.
+Formats a PIS. An incomplete value is formatted as far as it goes, and the
+check digits are not verified.
 
 Args:
 
-- pis (str): A valid string of PIS containing only numbers.
+- pis (str or int): The value to format.
 - pad (bool, optional): Whether to add the zeros missing on the left. Defaults
   to False.
 - obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
@@ -2515,16 +2477,16 @@ Args:
 
 Returns:
 
-- str: A formatted PIS string with standard visual aid symbols or None if the input is invalid.
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
 
 ```python
-from brutils import format_pis
->>> format_pis("17033259504")
-'170.33259.50-4'
->>> format_pis("12013128292")
-'120.13128.29-2'
+>>> from brutils import format_pis
+>>> format_pis("12345678909")
+'123.45678.90-9'
+>>> format_pis("1234567")
+'123.4567'
 ```
 
 ### remove_symbols_pis
@@ -2553,20 +2515,18 @@ from brutils import remove_symbols_pis
 
 ### generate_pis
 
-Generates a string of digits containing a random valid Brazilian PIS number.
+Generates a random valid PIS.
 
 Returns:
 
-- str: A randomly generated valid PIS number as a string.
+- str: A valid PIS, without symbols.
 
 Example:
 
 ```python
-from brutils import generate_pis
+>>> from brutils import generate_pis
 >>> generate_pis()
-'61352489741'
->>> generate_pis()
-'73453349671'
+"12038619494"
 ```
 
 ### parse_pis
@@ -2591,64 +2551,55 @@ Example:
 
 ## Legal Process
 
-## is_valid_legal_process
+### is_valid_legal_process
 
-Check if a legal process ID is valid.
-
-This function does not verify if the legal process ID is a real legal
-process ID; it only validates the format of the string.
+Checks whether a legal process number is valid. The check digits, the segment
+and the court are verified. Spaces, dots, hyphens and slashes between the
+groups are accepted. It does not check if the document exists.
 
 Args:
 
-- legal_process_id (str): A digit-only string representing the legal
-                            process ID.
+- legal_process_id (str): The value to check.
 
 Returns:
 
-- bool: True if the legal process ID is valid, False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
 >>> from brutils import is_valid_legal_process
->>> is_valid_legal_process('10188748320234018200')
+>>> is_valid_legal_process("0002080-25.2012.5.15.0049")
 True
->>> is_valid_legal_process('45532347020234025107')
+>>> is_valid_legal_process("00020802520125150049")
 True
->>> is_valid_legal_process('00000000000000000000')
+>>> is_valid_legal_process("00020802620125150049")
 False
->>> is_valid_legal_process('455323423QQWEQWSsasd&*(()')
-False
->>>
 ```
 
 ### format_legal_process
 
-Format a legal process ID into a standard format.
+Formats a legal process number. An incomplete value is formatted as far as it
+goes, and the check digits are not verified.
 
 Args:
 
-- legal_process_id (str): A 20-digits string representing the legal
-                            process ID.
-- pad (bool, optional): Whether to add the zeros missing on the left. Symbols
-  and integers are accepted then. Defaults to False.
+- legal_process_id (str or int): The value to format.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
 
 Returns:
 
-- str: The formatted legal process ID or None if the input is invalid.
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
 
 ```python
 >>> from brutils import format_legal_process
->>> format_legal_process('23141945820055070079')
-'2314194-58.2005.5.07.0079'
->>> format_legal_process('00000000000000000000')
-'0000000-00.0000.0.00.0000'
->>> format_legal_process("123")
-None
->>> format_legal_process('2080-25.2012.5.15.0049', pad=True)
+>>> format_legal_process("00020802520125150049")
 '0002080-25.2012.5.15.0049'
+>>> format_legal_process("000208025")
+'0002080-25'
 ```
 
 ### remove_symbols_legal_process
@@ -2761,80 +2712,78 @@ Example:
 
 ### is_valid_voter_id
 
-Check if a Brazilian voter id number is valid.
-It does not verify if the voter id actually exists.
-
-References:
-
-- <https://pt.wikipedia.org/wiki/T%C3%ADtulo_de_eleitor>,
-- <http://clubes.obmep.org.br/blog/a-matematica-nos-documentos-titulo-de-eleitor/>
+Checks whether a voter ID is valid. Spaces, dots, hyphens and slashes between
+the groups are accepted. The zeros on the left may be missing. It does not
+check if the document exists.
 
 Args:
 
-- voter_id(str): string representing the voter id to be verified.
+- voter_id (str): The value to check.
 
 Returns:
 
-- bool: True if the voter id is valid. False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
 >>> from brutils import is_valid_voter_id
->>> is_valid_voter_id('123456789011')
-False
->>> is_valid_voter_id('427503840213')
+>>> is_valid_voter_id("690847092828")
 True
+>>> is_valid_voter_id("6908 4709 28 28")
+True
+>>> is_valid_voter_id("123")
+False
 ```
 
 ### format_voter_id
 
-Formats a voter ID number for visual display.
+Formats a voter ID. An incomplete value is formatted as far as it goes, and the
+check digits are not verified.
 
-This function takes a voter ID string containing only numbers as input
-and adds the standard formatting spaces for display.
+Args:
 
-Arguments:
-  * voter_id (str): A voter ID string containing only numbers.
-  * pad (bool, optional): Whether to add the zeros missing on the left.
-    Defaults to False.
-  * obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
-    False.
+- voter_id (str or int): The value to format.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+- obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+  False.
 
 Returns:
-  * str: The formatted voter ID with spaces if valid.
-         Returns None if not valid.
+
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
 
 ```python
 >>> from brutils import format_voter_id
->>> format_voter_id("246593980493")
-'2465 9398 04 93'
->>> format_voter_id("202715292895")
-'2027 1529 28 95'
->>> format_voter_id("739035552205")
->>>
+>>> format_voter_id("690847092828")
+'6908 4709 28 28'
+>>> format_voter_id("6908470")
+'6908 470'
 ```
 
 ### generate_voter_id
 
-Generate a valid random Voter ID string of digits from an informed Brazilian federation union.
+Generates a random valid voter ID.
 
 Args:
-  * federative_union(str): federative union for the voter id that will be generated. The default value "ZZ" is used for voter IDs issued to foreigners.
+
+- federative_union (str, optional): The code of the state. Defaults to "ZZ"
+  (voters abroad), also used for an unknown code.
 
 Returns:
-  * str: A randomly generated valid voter ID.
+
+- str: A valid voter ID, without symbols.
 
 Example:
 
 ```python
 >>> from brutils import generate_voter_id
 >>> generate_voter_id()
-'183475722801'
->>> generate_voter_id(federative_union ="MG")
-'950125640248'
+"950125640248"
+>>> generate_voter_id(federative_union="MG")
+"950125640248"
 ```
 
 ### parse_voter_id
@@ -4842,24 +4791,27 @@ Example:
 
 ### is_valid_renavam
 
-Validates whether the verification digit of the given RENAVAM
-matches its first 10 digits. This function does not check if the vehicle exists;
-it only validates the string format and the verification digit.
+Checks whether a RENAVAM is valid: 11 digits, or 9 in the old ones. Spaces,
+dots, hyphens and slashes are ignored. It does not check if the document
+exists.
 
-Arguments:
+Args:
 
-- renavam (str): The RENAVAM to be validated, a string of 11 digits.
+- renavam (str or int): The RENAVAM.
 
 Returns:
 
-- bool: True if RENAVAM is valid,  
-  False otherwise.
+- bool: True if it is valid, False otherwise.
 
 Example:
 
 ```python
 >>> from brutils import is_valid_renavam
 >>> is_valid_renavam("86769597308")
+True
+>>> is_valid_renavam("0063988496-2")
+True
+>>> is_valid_renavam(639884962)
 True
 >>> is_valid_renavam("12345678901")
 False
@@ -5217,48 +5169,50 @@ Example:
 
 ### is_valid_passport
 
-Checks if a Brazilian passport number is valid.
-
-To be considered valid, the input must be a string containing exactly two alphabetical characters followed by exactly six numerical digits.
-
-This function does not verify is the input is a real passport number, as there are no checksums for the Brazilian passport.
+Checks whether a Brazilian passport number is valid: 2 letters and 6 digits.
+Case and symbols are ignored. It does not check if the passport exists.
 
 Args:
-- passport (str): The string containing the passport number to be checked.
+
+- passport (str): The passport number.
 
 Returns:
-- bool: True if the passport number is valid (2 letters followed by 6 digits). False otherwise.
 
-Example: 
+- bool: True if it is valid, False otherwise.
+
+Example:
+
 ```python
 >>> from brutils import is_valid_passport
->>> is_valid_passport("Ab123456")
+>>> is_valid_passport("AB123456")
+True
+>>> is_valid_passport("ab-123.456")
 True
 >>> is_valid_passport("12345678")
 False
->>> is_valid_passport("DC-221345")
-False
 ```
+
 ### format_passport
 
-Formats a Brazilian passport number for display. 
-
-This function takes a string representing a valid passport number and returns it formatted (uppercase, without symbols).
+Formats a Brazilian passport number: upper case, without symbols and with at
+most 8 characters.
 
 Args:
-- passport (str | None): A Brazilian passport number (lower or uppercase, possibly including symbols)
+
+- passport (str): The passport number.
 
 Returns:
-- str: The formatted passport number (uppercase, without symbols) or None if the input is invalid
+
+- str: The formatted value, "" if there is nothing to format.
 
 Example:
+
 ```python
->>> format_passport("Ab123456")
-AB123456
->>> format_passport("Ab-123456")
-AB123456
->>> format_passport("111111")
-None
+>>> from brutils import format_passport
+>>> format_passport("ab-123.456")
+'AB123456'
+>>> format_passport("ab12")
+'AB12'
 ```
 
 ### remove_symbols_passport

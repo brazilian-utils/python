@@ -35,6 +35,14 @@ class TestPIS(TestCase):
         self.assertIs(is_valid("12016784018"), True)
         self.assertIs(is_valid("12083210826"), True)
 
+        # When PIS has symbols
+        self.assertIs(is_valid("120.38619.49-4"), True)
+        self.assertIs(is_valid(" (120) 38619/49*4 "), True)
+        self.assertIs(is_valid("120.38619.49-4a"), False)
+
+        # When PIS has only the same digit, returns False
+        self.assertIs(is_valid("00000000000"), False)
+
     def test_checksum(self):
         # Checksum digit is 0 when the subtracted number is 10 or 11
         self.assertEqual(_checksum("1204152015"), 0)
@@ -49,6 +57,13 @@ class TestPIS(TestCase):
         for _ in range(10_000):
             self.assertIs(is_valid(generate()), True)
 
+    def test_generate_draws_again(self):
+        with patch(
+            "brutils.pis._random_digits",
+            side_effect=["0000000000", "1203861949"],
+        ):
+            self.assertEqual(generate(), "12038619494")
+
     def test_remove_symbols(self):
         self.assertEqual(remove_symbols("00000000000"), "00000000000")
         self.assertEqual(remove_symbols("170.33259.50-4"), "17033259504")
@@ -56,27 +71,17 @@ class TestPIS(TestCase):
         self.assertEqual(remove_symbols("abc1230916*!*&#"), "abc1230916*!*&#")
         self.assertEqual(remove_symbols("...---..."), "")
 
-    @patch("brutils.pis.is_valid")
-    def test_format_valid_pis(self, mock_is_valid):
-        mock_is_valid.return_value = True
-
-        # When PIS is_valid, returns formatted PIS
+    def test_format(self):
         self.assertEqual(format_pis("14372195539"), "143.72195.53-9")
-
-        # Checks if function is_valid_pis is called
-        mock_is_valid.assert_called_once_with("14372195539")
-
-    @patch("brutils.pis.is_valid")
-    def test_format_invalid_pis(self, mock_is_valid):
-        mock_is_valid.return_value = False
-
-        # When PIS isn't valid, returns None
-        self.assertIsNone(format_pis("14372195539"))
+        self.assertEqual(format_pis("143.72195.53-9"), "143.72195.53-9")
+        self.assertEqual(format_pis(14372195539), "143.72195.53-9")
+        self.assertEqual(format_pis("1437"), "143.7")
+        self.assertEqual(format_pis(""), "")
+        self.assertEqual(format_pis(None, pad=True), "")
 
 
 class TestFormatPISOptions(TestCase):
     def test_pad(self):
-        self.assertIsNone(format_pis("19"))
         self.assertEqual(format_pis("19", pad=True), "000.00000.01-9")
 
     def test_obfuscate(self):
