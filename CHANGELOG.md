@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Utilitário `parse_cep` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `format_cnh` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_cnh` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `generate_cnh` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_cnpj` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `get_cnpj_info` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_cpf` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `get_cpf_info` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_legal_process` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `get_legal_process_info` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_license_plate` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_passport` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_pis` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `generate_renavam` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `parse_voter_id` [#830](https://github.com/brazilian-utils/python/pull/830)
+- Utilitário `get_voter_id_info` [#830](https://github.com/brazilian-utils/python/pull/830)
+
 ### Fixed
 
 - Cálculo do dígito verificador em `is_valid_legal_process` e `generate_legal_process`, que rejeitava números de processo reais e gerava números inválidos [#785](https://github.com/brazilian-utils/python/pull/785)

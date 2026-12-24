@@ -1,0 +1,5 @@
+{
+  "generate_renavam": [
+    {"args": [], "satisfies": "is_valid_renavam", "repeat": 5}
+  ]
+}

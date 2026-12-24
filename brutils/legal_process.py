@@ -5,9 +5,31 @@ from datetime import datetime
 from random import randint
 from typing import Final
 
+from brutils._internals import SEPARATORS, _only_digits
+from brutils.schemas.legal_process import LegalProcessInfo
+
 ROOT_DIR: Final[str] = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR: Final[str] = f"{ROOT_DIR}/data"
 VALID_IDS_FILE: Final[str] = f"{DATA_DIR}/legal_process_ids.json"
+
+LEGAL_PROCESS_LENGTH = 20
+LEGAL_PROCESS_REGEX = re.compile(
+    SEPARATORS.join(f"[0-9]{{{size}}}" for size in (7, 2, 4, 1, 2, 4))
+)
+
+# Resolução CNJ 65/2008, art. 1, § 4 and § 5: the segment of the Judiciary
+# and the numbers of its courts
+SEGMENTS = {
+    "1": ("supreme-federal-court", [0]),
+    "2": ("national-council-of-justice", [0]),
+    "3": ("superior-court-of-justice", [0]),
+    "4": ("federal", [*range(1, 7), 90]),
+    "5": ("labor", [*range(0, 25), 90]),
+    "6": ("electoral", [*range(0, 28)]),
+    "7": ("military", [*range(0, 13)]),
+    "8": ("state", [*range(1, 28)]),
+    "9": ("state-military", [13, 21, 26]),
+}
 
 # FORMATTING
 ############
@@ -63,6 +85,24 @@ def format_legal_process(legal_process_id: str) -> str | None:
         return re.sub(capture_fields, include_chars, legal_process_id)
 
     return None
+
+
+def parse(legal_process_id: str | int) -> str:
+    """
+    Removes the formatting characters of a court case number and returns only
+    the digits.
+
+    Args:
+        legal_process_id (str or int): The legal process number.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("0002080-25.2012.5.15.0049")
+        '00020802520125150049'
+    """
+    return _only_digits(legal_process_id)[:LEGAL_PROCESS_LENGTH]
 
 
 # OPERATIONS
@@ -154,6 +194,52 @@ def generate(
         DD = _checksum(f"{NNNNNNN}{year}{orgao}{TR}{OOOO}")
 
         return f"{NNNNNNN}{DD}{year}{orgao}{TR}{OOOO}"
+
+
+def get_legal_process_info(legal_process_id: str) -> LegalProcessInfo | None:
+    """
+    Reads the fields of a processo jurídico number (NNNNNNN-DD.AAAA.J.TR.OOOO).
+
+    Args:
+        legal_process_id (str): The legal process number.
+
+    Returns:
+        LegalProcessInfo or None: The data, or None if the value is invalid or
+            not found.
+
+    Example:
+        >>> get_legal_process_info("0002080-25.2012.5.15.0049")
+        {'sequential_number': '0002080',
+         'check_digits': '25',
+         'year': 2012,
+         'segment': 'labor',
+         'segment_code': '5',
+         'tribunal_code': '15',
+         'origin_unit': '0049'}
+    """
+    if not isinstance(
+        legal_process_id, str
+    ) or not LEGAL_PROCESS_REGEX.fullmatch(legal_process_id.strip()):
+        return None
+
+    digits = _only_digits(legal_process_id)
+    segment, tribunals = SEGMENTS.get(digits[13], ("", []))
+
+    if (
+        int(digits[14:16]) not in tribunals
+        or _checksum(int(digits[:7] + digits[9:])) != digits[7:9]
+    ):
+        return None
+
+    return {
+        "sequential_number": digits[:7],
+        "check_digits": digits[7:9],
+        "year": int(digits[9:13]),
+        "segment": segment,
+        "segment_code": digits[13],
+        "tribunal_code": digits[14:16],
+        "origin_unit": digits[16:],
+    }
 
 
 def _checksum(basenum: int) -> str:

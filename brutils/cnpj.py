@@ -3,7 +3,20 @@ import re
 from itertools import chain
 from string import ascii_uppercase, digits
 
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _only_alphanumeric,
+    _only_digits,
+)
+from brutils.schemas.cnpj import CnpjInfo
+
 CNPJ_RE = re.compile(r"[A-Z0-9]{12}[0-9]{2}")
+MASKED_CNPJ_REGEX = re.compile(
+    SEPARATORS.join([f"[0-9A-Z]{{{size}}}" for size in (2, 3, 3, 4)])
+    + f"{SEPARATORS}[0-9]{{2}}",
+    re.I | re.A,
+)
 
 # FORMATTING
 ############
@@ -95,7 +108,9 @@ def display(cnpj: str) -> str | None:
     )
 
 
-def format_cnpj(cnpj: str) -> str | None:
+def format_cnpj(
+    cnpj: str, pad: bool = False, obfuscate: bool = False
+) -> str | None:
     """
     Formats a CNPJ (Brazilian Company Registration Number) string for visual
     display.
@@ -105,6 +120,8 @@ def format_cnpj(cnpj: str) -> str | None:
 
     Args:
         cnpj (str): The CNPJ string to be formatted for display.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+        obfuscate (bool, optional): Whether to hide digits with "*".
 
     Returns:
         str: The formatted CNPJ with visual aid symbols if it's valid,
@@ -116,11 +133,40 @@ def format_cnpj(cnpj: str) -> str | None:
         >>> format_cnpj("98765432100100")
         None
     """
+    if pad and isinstance(cnpj, str) and cnpj.isdigit():
+        cnpj = cnpj.zfill(14)
 
     if not is_valid(cnpj):
         return None
 
-    return display(cnpj)
+    return _apply_mask(
+        cnpj, "**.000.000/0000-**" if obfuscate else "00.000.000/0000-00"
+    )
+
+
+def parse(cnpj: str | int, version: int = 1) -> str:
+    """
+    Removes the CNPJ formatting characters and returns the digits, or the
+    letters and digits in upper case (version 2).
+
+    Args:
+        cnpj (str or int): The CNPJ.
+        version (int, optional): 1 (default) for the numeric CNPJ, 2 to accept
+            the alphanumeric one too.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("03.560.714/0001-42")
+        '03560714000142'
+        >>> parse("12.abc.345/01de-35", version=2)
+        '12ABC34501DE35'
+    """
+    if version == 2:
+        return _only_alphanumeric(cnpj)[:14]
+
+    return _only_digits(cnpj)[:14]
 
 
 # OPERATIONS
@@ -217,6 +263,48 @@ def generate(branch: int | str = 1, alphanumeric: bool = False) -> str:
     cnpj_base = "".join(random.sample(character_choices, 8)) + final_branch
 
     return cnpj_base + _checksum(cnpj_base)
+
+
+def get_cnpj_info(cnpj: str, version: int = 1) -> CnpjInfo | None:
+    """
+    Reads the root, branch and check digits of a CNPJ.
+
+    Args:
+        cnpj (str): The CNPJ.
+        version (int, optional): 1 (default) for the numeric CNPJ, 2 to accept
+            the alphanumeric one too.
+
+    Returns:
+        CnpjInfo or None: The data, or None if the value is invalid or not
+            found.
+
+    Example:
+        >>> get_cnpj_info("03.560.714/0001-42")
+        {'root': '03560714',
+         'branch': '0001',
+         'check_digits': '42',
+         'is_initial_headquarters': True}
+    """
+    if not isinstance(cnpj, str) or not MASKED_CNPJ_REGEX.fullmatch(
+        cnpj.strip()
+    ):
+        return None
+
+    clean_cnpj = _only_alphanumeric(cnpj)
+
+    if (
+        not is_valid(clean_cnpj)
+        or len(set(clean_cnpj)) == 1
+        or (version != 2 and not clean_cnpj.isdigit())
+    ):
+        return None
+
+    return {
+        "root": clean_cnpj[:8],
+        "branch": clean_cnpj[8:12],
+        "check_digits": clean_cnpj[12:],
+        "is_initial_headquarters": clean_cnpj[8:12] == "0001",
+    }
 
 
 def _hashdigit(cnpj: str, position: int) -> int:

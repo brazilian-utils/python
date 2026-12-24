@@ -1,4 +1,24 @@
+import re
 from random import randint
+
+from brutils._internals import SEPARATORS, _apply_mask, _only_digits
+from brutils.schemas.cpf import CpfInfo
+
+CPF_REGEX = re.compile(SEPARATORS.join(["[0-9]{3}"] * 3 + ["[0-9]{2}"]))
+
+# The ninth digit is the tax region ("região fiscal") that issued the CPF.
+STATES_BY_FISCAL_REGION = {
+    "0": ["RS"],
+    "1": ["DF", "GO", "MT", "MS", "TO"],
+    "2": ["AC", "AP", "AM", "PA", "RO", "RR"],
+    "3": ["CE", "MA", "PI"],
+    "4": ["AL", "PB", "PE", "RN"],
+    "5": ["BA", "SE"],
+    "6": ["MG"],
+    "7": ["ES", "RJ"],
+    "8": ["SP"],
+    "9": ["PR", "SC"],
+}
 
 # FORMATTING
 ############
@@ -77,7 +97,9 @@ def display(cpf: str) -> str:
     return "{}.{}.{}-{}".format(cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])
 
 
-def format_cpf(cpf: str) -> str:
+def format_cpf(
+    cpf: str, pad: bool = False, obfuscate: bool = False
+) -> str | None:
     """
     Format a CPF for display with visual aid symbols.
 
@@ -86,6 +108,8 @@ def format_cpf(cpf: str) -> str:
 
     Args:
         cpf (str): A numbers-only CPF string.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+        obfuscate (bool, optional): Whether to hide digits with "*".
 
     Returns:
         str: A formatted CPF string with standard visual aid symbols or None
@@ -97,11 +121,30 @@ def format_cpf(cpf: str) -> str:
         >>> format_cpf("55550207753")
         '555.502.077-53'
     """
+    if pad and isinstance(cpf, str) and cpf.isdigit():
+        cpf = cpf.zfill(11)
 
     if not is_valid(cpf):
         return None
 
-    return "{}.{}.{}-{}".format(cpf[:3], cpf[3:6], cpf[6:9], cpf[9:11])
+    return _apply_mask(cpf, "***.000.000-**" if obfuscate else "000.000.000-00")
+
+
+def parse(cpf: str | int) -> str:
+    """
+    Removes the formatting characters of a CPF and returns only the digits.
+
+    Args:
+        cpf (str or int): The CPF.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("821.785.374-64")
+        '82178537464'
+    """
+    return _only_digits(cpf)[:11]
 
 
 # OPERATIONS
@@ -164,11 +207,15 @@ def is_valid(cpf: str) -> bool:
     return isinstance(cpf, str) and validate(cpf)
 
 
-def generate() -> str:
+def generate(uf: str | None = None) -> str:
     """
     Generate a random valid CPF digit string.
 
     This function generates a random valid CPF string.
+
+    Args:
+        uf (str, optional): The state whose tax region issues the CPF (ninth
+            digit). A random region is used if it is not given or unknown.
 
     Returns:
         str: A random valid CPF string.
@@ -176,13 +223,52 @@ def generate() -> str:
     Example:
         >>> generate()
         "10895948109"
-        >>> generate()
-        "52837606502"
+        >>> generate("SP")
+        "52837606855"
     """
 
     base = str(randint(1, 999999998)).zfill(9)
+    state = uf.strip().upper() if isinstance(uf, str) else None
+
+    for fiscal_region, states in STATES_BY_FISCAL_REGION.items():
+        if state in states:
+            base = str(randint(1, 99999998)).zfill(8) + fiscal_region
 
     return base + _checksum(base)
+
+
+def get_cpf_info(cpf: str) -> CpfInfo | None:
+    """
+    Reads the fields of a CPF, including its fiscal region.
+
+    Args:
+        cpf (str): The CPF.
+
+    Returns:
+        CpfInfo or None: The data, or None if the value is invalid or not
+            found.
+
+    Example:
+        >>> get_cpf_info("821.785.374-64")
+        {'base': '82178537',
+         'fiscal_region': '4',
+         'states': ['AL', 'PB', 'PE', 'RN'],
+         'check_digits': '64'}
+    """
+    if not isinstance(cpf, str) or not CPF_REGEX.fullmatch(cpf.strip()):
+        return None
+
+    digits = _only_digits(cpf)
+
+    if not is_valid(digits):
+        return None
+
+    return {
+        "base": digits[:8],
+        "fiscal_region": digits[8],
+        "states": list(STATES_BY_FISCAL_REGION[digits[8]]),
+        "check_digits": digits[9:],
+    }
 
 
 def _hashdigit(cpf: str, position: int) -> int:

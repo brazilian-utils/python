@@ -1,6 +1,7 @@
 from unittest import TestCase, main
 from unittest.mock import patch
 
+from brutils import generate_cpf, get_cpf_info, is_valid_cpf
 from brutils.cpf import (
     _checksum,
     _hashdigit,
@@ -12,6 +13,7 @@ from brutils.cpf import (
     sieve,
     validate,
 )
+from brutils.data.enums import UF
 
 
 class TestCPF(TestCase):
@@ -107,6 +109,37 @@ class TestIsValidToFormat(TestCase):
 
         # When cpf isn't valid, returns None
         self.assertIsNone(format_cpf("11144477735"))
+
+
+class TestFormatCPFOptions(TestCase):
+    def test_pad(self):
+        self.assertIsNone(format_cpf("191"))
+        self.assertEqual(format_cpf("191", pad=True), "000.000.001-91")
+
+    def test_obfuscate(self):
+        self.assertEqual(
+            format_cpf("82178537464", obfuscate=True), "***.785.374-**"
+        )
+
+
+class TestGenerateCPFOfAState(TestCase):
+    def test_generate_cpf_of_a_state(self):
+        for uf in UF.names:
+            cpf = generate_cpf(uf.lower())
+            self.assertIs(is_valid_cpf(cpf), True)
+            self.assertIn(uf, get_cpf_info(cpf)["states"])
+
+        self.assertIs(is_valid_cpf(generate_cpf("XX")), True)
+
+
+class TestGetCPFInfo(TestCase):
+    def test_invalid(self):
+        for value in ("", "123", "abc", None, 123):
+            self.assertIsNone(get_cpf_info(value))
+
+    def test_every_state_has_a_fiscal_region(self):
+        for uf in UF.names:
+            self.assertRegex(get_cpf_info(generate_cpf(uf))["base"], r"^\d{8}$")
 
 
 if __name__ == "__main__":

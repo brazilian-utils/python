@@ -1,5 +1,6 @@
 from unittest import TestCase, main
 
+from brutils import get_voter_id_info
 from brutils.voter_id import (
     _calculate_vd1,
     _calculate_vd2,
@@ -126,6 +127,25 @@ class TestIsValid(TestCase):
         self.assertIsNone(format_voter_id("0000000000a"))
         self.assertIsNone(format_voter_id("000000000000"))
         self.assertIsNone(format_voter_id("800911840197"))
+
+
+class TestFormatVoterIdOptions(TestCase):
+    def test_pad(self):
+        self.assertIsNone(format_voter_id("12340639"))
+        self.assertEqual(
+            format_voter_id("12340639", pad=True), "0000 1234 06 39"
+        )
+
+    def test_obfuscate(self):
+        self.assertEqual(
+            format_voter_id("690847092828", obfuscate=True), "***8 4709 28 **"
+        )
+
+
+class TestGetVoterIdInfo(TestCase):
+    def test_invalid(self):
+        for value in ("", "123", "abc", None, 123):
+            self.assertIsNone(get_voter_id_info(value))
 
 
 if __name__ == "__main__":

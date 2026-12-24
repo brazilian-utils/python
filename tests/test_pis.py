@@ -74,5 +74,16 @@ class TestPIS(TestCase):
         self.assertIsNone(format_pis("14372195539"))
 
 
+class TestFormatPISOptions(TestCase):
+    def test_pad(self):
+        self.assertIsNone(format_pis("19"))
+        self.assertEqual(format_pis("19", pad=True), "000.00000.01-9")
+
+    def test_obfuscate(self):
+        self.assertEqual(
+            format_pis("55984775363", obfuscate=True), "***.84775.36-*"
+        )
+
+
 if __name__ == "__main__":
     main()
