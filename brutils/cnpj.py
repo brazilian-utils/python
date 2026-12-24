@@ -154,7 +154,7 @@ def validate(cnpj: str) -> bool:
        backward compatibility.
     """
 
-    if not CNPJ_RE.fullmatch(cnpj):
+    if not CNPJ_RE.fullmatch(cnpj) or len(set(cnpj)) == 1:
         return False
 
     return all(
