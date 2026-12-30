@@ -31,7 +31,8 @@
     {"args": ["200001"], "kwargs": {"cst": ""}, "returns": false},
     {"args": ["200001"], "kwargs": {"cst": "200001"}, "returns": false},
     {"args": ["200001"], "kwargs": {"cst": -200}, "returns": false},
-    {"args": ["200001"], "kwargs": {"cst": null}, "returns": false}
+    {"args": ["200001"], "kwargs": {"cst": null}, "returns": false},
+    {"args": ["000006"], "kwargs": {"cst": "000"}, "returns": true}
   ],
   "get_class_trib": [
     {"args": ["000002"], "returns": {"code": "000002", "cst": "000", "name": "Exploração de via", "description": "Exploração de via, observado o art. 11 da Lei Complementar nº 214, de 2025."}},
@@ -55,6 +56,10 @@
     {"args": [""], "returns": null},
     {"args": ["__proto__"], "returns": null},
     {"args": [-200001], "returns": null},
-    {"args": [200001.5], "returns": null}
+    {"args": [200001.5], "returns": null},
+    {"args": ["000006"], "returns": {"code": "000006", "cst": "000", "name": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo", "description": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo"}},
+    {"args": ["200055"], "returns": {"code": "200055", "cst": "200", "name": "Fornecimento dos serviços com redução de alíquota de 60% realizado por autônomo", "description": "Fornecimento dos serviços com redução de alíquota de 60% realizado por autônomo, observado o art. 128 da Lei Complementar nº 214, de 2025."}},
+    {"args": ["410003"], "returns": {"code": "410003", "cst": "410", "name": "Doações e amostras grátis sem contraprestação em benefício do doador", "description": "Doações e amostras grátis que não tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, observado o art. 6º da Lei Complementar nº 214, de 2025."}},
+    {"args": ["620007"], "returns": {"code": "620007", "cst": "620", "name": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico", "description": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025."}}
   ]
 }
