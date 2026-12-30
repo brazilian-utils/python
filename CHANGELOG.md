@@ -182,6 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `generate_license_plate` só gera letras de placas Mercosul novas [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_cep` só gera CEPs das faixas dos estados [#843](https://github.com/brazilian-utils/python/pull/843)
 - `format_currency` não mostra mais o sinal de valores negativos que arredondam para zero [#843](https://github.com/brazilian-utils/python/pull/843)
+- `get_code_by_municipality_name` encontra nomes escritos com `’`, `‘`, `´` ou `` ` `` no lugar do apóstrofo [#843](https://github.com/brazilian-utils/python/pull/843)
 
 ## [2.5.0] - 2026-06-30
 
