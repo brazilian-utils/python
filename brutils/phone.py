@@ -215,7 +215,9 @@ def is_valid(
     """
 
     if accept is not None or version is not None:
-        if not isinstance(accept, (list, tuple, set)):
+        if isinstance(accept, str):
+            accept = [accept]
+        elif not isinstance(accept, (list, tuple, set)):
             accept = [type] if type in PHONE_TYPES else ["mobile", "landline"]
 
         return (
