@@ -57,6 +57,11 @@ class TestGetCodeByMunicipalityName(TestCase):
             ("Lauro Müller", "SC", "4209607"),
             ("aurora", "ce", "2301703"),
             ("aurora", "sc", "4201901"),
+            ("Santa Bárbara d'Oeste", "SP", "3545803"),
+            ("Santa Bárbara d’Oeste", "SP", "3545803"),
+            ("santa barbara d‘oeste", "SP", "3545803"),
+            ("Santa Bárbara d´Oeste", "SP", "3545803"),
+            ("Santa Bárbara d`Oeste", "SP", "3545803"),
         ):
             with self.subTest(name=name, uf=uf):
                 self.assertEqual(get_code_by_municipality_name(name, uf), code)

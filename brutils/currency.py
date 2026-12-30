@@ -256,12 +256,15 @@ def _parse_decimal(value: str, minor_units: int, max_decimals: int) -> float:
     if not digits:
         return 0.0
 
-    match = re.search(r"[.,]([0-9]*)$", cleaned)
+    # The punctuation that ends the text does not count: "R$ 10,00." is 10.
+    groups = re.split(r"[.,]", cleaned.rstrip(".,"))
 
-    if match is None:
+    if cleaned == digits:
         decimals = minor_units
+    elif len(groups) > 1 and len(groups[-1]) <= max_decimals:
+        decimals = len(groups[-1])
     else:
-        decimals = len(match[1]) if len(match[1]) <= max_decimals else 0
+        decimals = 0
 
     return sign * float(Decimal(digits).scaleb(-decimals)) or 0.0
 

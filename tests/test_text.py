@@ -17,6 +17,22 @@ class TestText(TestCase):
             "Empresa ABC Ltda",
         )
 
+    def test_capitalize_me_attached_to_a_designation(self):
+        for text, expected in (
+            ("fulano comércio ltda-me", "Fulano Comércio LTDA-ME"),
+            ("fulano s/a-me", "Fulano S/A-ME"),
+            ("fulano ltda-me epp", "Fulano LTDA-ME EPP"),
+            ("fulano ltda-me centro", "Fulano LTDA-Me Centro"),
+            ("diga-me", "Diga-Me"),
+            ("-me", "-Me"),
+        ):
+            self.assertEqual(capitalize(text), expected)
+
+        self.assertEqual(
+            capitalize("fulano ltda-me", upper_case_words=["ME"]),
+            "Fulano Ltda-ME",
+        )
+
     def test_not_strings(self):
         self.assertEqual(capitalize(None), "")
         self.assertEqual(remove_accents(123), "")

@@ -1,9 +1,13 @@
+import re
 from functools import lru_cache
 
 from brutils._internals import NOT_GIVEN, _load_data, _only_digits
 from brutils.data.enums import UF_CODE
 from brutils.schemas.municipality import Municipality
 from brutils.text import remove_accents
+
+# What is typed in place of the apostrophe of "d'Oeste"
+APOSTROPHES_REGEX = re.compile("[’‘´`]")
 
 
 def get_municipality_by_code(code: str | int) -> Municipality | None:
@@ -178,4 +182,6 @@ def _normalize_name(name: str) -> str:
     Returns:
         str: The name in upper case, without accents or extra whitespace.
     """
-    return " ".join(remove_accents(name).split()).upper()
+    name = APOSTROPHES_REGEX.sub("'", remove_accents(name))
+
+    return " ".join(name.split()).upper()

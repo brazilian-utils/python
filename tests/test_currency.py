@@ -213,6 +213,17 @@ class TestParseCurrency(TestCase):
         self.assertEqual(parse_currency("1.234", precision=3), 1.234)
         self.assertEqual(parse_currency("1.234", precision=3.9), 1.234)
 
+    def test_punctuation_at_the_end(self):
+        for text, expected in (
+            ("R$ 1.234,56.", 1234.56),
+            ("R$ 10,00 (dez reais).", 10.0),
+            ("R$ 10,00...", 10.0),
+            ("1.234,", 1234.0),
+            ("1234.", 1234.0),
+            ("R$ .", 0.0),
+        ):
+            self.assertEqual(parse_currency(text), expected)
+
     def test_result_is_float(self):
         for value in ("", "abc", "-", "-0,00", "R$ 1.234,56", None):
             result = parse_currency(value)
