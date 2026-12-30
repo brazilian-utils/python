@@ -1,8 +1,8 @@
-import math
 import re
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
 
+from brutils._internals import _is_finite
 from brutils.pix_key import get_pix_key_info
 from brutils.schemas.pix_payload import PixPayloadInfo
 
@@ -409,7 +409,7 @@ def _format_amount(amount: object) -> str | None:
     if (
         not isinstance(amount, (int, float, Decimal))
         or isinstance(amount, bool)
-        or not math.isfinite(amount)
+        or not _is_finite(amount)
         or amount <= 0
         or amount >= 10**AMOUNT_MAX_LENGTH
     ):
