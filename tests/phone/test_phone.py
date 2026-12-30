@@ -158,6 +158,11 @@ class TestPhone(TestCase):
         self.assertIs(is_valid("(11) 98765-4321"), False)
         self.assertIs(is_valid("(11) 98765-4321", accept=["mobile"]), True)
 
+        for accept in (5, True, "foo", {}):
+            with self.subTest(accept=accept):
+                self.assertIs(is_valid(mobile, accept=accept), True)
+                self.assertIs(is_valid(service, accept=accept), False)
+
     def test_version(self):
         satellite = "11700123456"
 
