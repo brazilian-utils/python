@@ -34,7 +34,8 @@
     {"args": [-3550308], "returns": null},
     {"args": [355030.8], "returns": null},
     {"args": [3550308.5], "returns": null},
-    {"args": ["3550308 SP"], "returns": {"code": "3550308", "name": "São Paulo", "state_code": "SP"}}
+    {"args": ["3550308 SP"], "returns": {"code": "3550308", "name": "São Paulo", "state_code": "SP"}},
+    {"args": ["2104552"], "returns": {"code": "2104552", "name": "Ribeirãozinho do Maranhão", "state_code": "MA"}}
   ],
   "get_code_by_municipality_name": [
     {"args": [], "kwargs": {"municipality_name": "Conceição do Coité", "uf": "Ba"}, "returns": "2908408"},
@@ -59,6 +60,12 @@
     {"args": [], "kwargs": {"municipality_name": "   ", "uf": "SP"}, "returns": null},
     {"args": [], "kwargs": {"municipality_name": null, "uf": "SP"}, "returns": null},
     {"args": [], "kwargs": {"municipality_name": "São Paulo", "uf": null}, "returns": null},
-    {"args": [], "kwargs": {"municipality_name": "São Paulo", "uf": 35}, "returns": null}
+    {"args": [], "kwargs": {"municipality_name": "São Paulo", "uf": 35}, "returns": null},
+    {"args": [], "kwargs": {"municipality_name": "Santa Bárbara d’Oeste", "uf": "SP"}, "returns": "3545803"},
+    {"args": [], "kwargs": {"municipality_name": "Santa Bárbara d‘Oeste", "uf": "SP"}, "returns": "3545803"},
+    {"args": [], "kwargs": {"municipality_name": "Santa Bárbara d´Oeste", "uf": "SP"}, "returns": "3545803"},
+    {"args": [], "kwargs": {"municipality_name": "Santa Bárbara d`Oeste", "uf": "SP"}, "returns": "3545803"},
+    {"args": [], "kwargs": {"municipality_name": "Ribeirãozinho do Maranhão", "uf": "MA"}, "returns": "2104552"},
+    {"args": [], "kwargs": {"municipality_name": "Governador Edison Lobão", "uf": "MA"}, "returns": null}
   ]
 }

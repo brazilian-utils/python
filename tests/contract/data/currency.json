@@ -157,6 +157,13 @@
     {"args": ["abc"], "returns": "0,00"},
     {"args": [null], "returns": "0,00"},
     {"args": [-1050], "returns": "-1.050,00"},
-    {"args": [10756.123], "kwargs": {"precision": 3}, "returns": "10.756,123"}
+    {"args": [10756.123], "kwargs": {"precision": 3}, "returns": "10.756,123"},
+    {"args": [-0.001], "returns": "0,00"},
+    {"args": [-0.004], "kwargs": {"symbol": true}, "returns": "R$ 0,00"},
+    {"args": [-0.4], "kwargs": {"precision": 0}, "returns": "0"},
+    {"args": ["-0,00"], "returns": "0,00"},
+    {"args": [-0.006], "returns": "-0,01"},
+    {"args": [-0.001], "kwargs": {"precision": 3}, "returns": "-0,001"},
+    {"args": ["R$ 1.234,56."], "returns": "1.234,56"}
   ]
 }
