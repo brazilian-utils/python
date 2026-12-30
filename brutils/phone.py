@@ -241,7 +241,11 @@ def is_valid_mobile_phone(phone: str, version: int = 1) -> bool:
         len(digits) == MOBILE_LENGTH
         and digits[:2] in _load_data("area_codes")
         and digits[2] in "789"
-        and (version != 2 or not digits.startswith(SATELLITE_PREFIX, 2))
+        and (
+            not version
+            or version == 1
+            or not digits.startswith(SATELLITE_PREFIX, 2)
+        )
     )
 
 
