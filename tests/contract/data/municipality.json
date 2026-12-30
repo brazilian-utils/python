@@ -66,6 +66,25 @@
     {"args": [], "kwargs": {"municipality_name": "Santa Bárbara d´Oeste", "uf": "SP"}, "returns": "3545803"},
     {"args": [], "kwargs": {"municipality_name": "Santa Bárbara d`Oeste", "uf": "SP"}, "returns": "3545803"},
     {"args": [], "kwargs": {"municipality_name": "Ribeirãozinho do Maranhão", "uf": "MA"}, "returns": "2104552"},
-    {"args": [], "kwargs": {"municipality_name": "Governador Edison Lobão", "uf": "MA"}, "returns": null}
+    {"args": [], "kwargs": {"municipality_name": "Governador Edison Lobão", "uf": "MA"}, "returns": null},
+    {"args": [], "kwargs": {"municipality_name": "Rio Branco", "uf": "AC"}, "returns": "1200401"},
+    {"args": [], "kwargs": {"municipality_name": "Maceió", "uf": "AL"}, "returns": "2704302"},
+    {"args": [], "kwargs": {"municipality_name": "Macapá", "uf": "AP"}, "returns": "1600303"},
+    {"args": [], "kwargs": {"municipality_name": "Manaus", "uf": "AM"}, "returns": "1302603"},
+    {"args": [], "kwargs": {"municipality_name": "Fortaleza", "uf": "CE"}, "returns": "2304400"},
+    {"args": [], "kwargs": {"municipality_name": "Brasília", "uf": "DF"}, "returns": "5300108"},
+    {"args": [], "kwargs": {"municipality_name": "Vitória", "uf": "ES"}, "returns": "3205309"},
+    {"args": [], "kwargs": {"municipality_name": "Goiânia", "uf": "GO"}, "returns": "5208707"},
+    {"args": [], "kwargs": {"municipality_name": "Cuiabá", "uf": "MT"}, "returns": "5103403"},
+    {"args": [], "kwargs": {"municipality_name": "Campo Grande", "uf": "MS"}, "returns": "5002704"},
+    {"args": [], "kwargs": {"municipality_name": "Belém", "uf": "PA"}, "returns": "1501402"},
+    {"args": [], "kwargs": {"municipality_name": "João Pessoa", "uf": "PB"}, "returns": "2507507"},
+    {"args": [], "kwargs": {"municipality_name": "Curitiba", "uf": "PR"}, "returns": "4106902"},
+    {"args": [], "kwargs": {"municipality_name": "Recife", "uf": "PE"}, "returns": "2611606"},
+    {"args": [], "kwargs": {"municipality_name": "Porto Velho", "uf": "RO"}, "returns": "1100205"},
+    {"args": [], "kwargs": {"municipality_name": "Boa Vista", "uf": "RR"}, "returns": "1400100"},
+    {"args": [], "kwargs": {"municipality_name": "Florianópolis", "uf": "SC"}, "returns": "4205407"},
+    {"args": [], "kwargs": {"municipality_name": "Aracaju", "uf": "SE"}, "returns": "2800308"},
+    {"args": [], "kwargs": {"municipality_name": "Palmas", "uf": "TO"}, "returns": "1721000"}
   ]
 }

@@ -165,6 +165,7 @@
     {"args": ["-0,00"], "returns": "0,00"},
     {"args": [-0.006], "returns": "-0,01"},
     {"args": [-0.001], "kwargs": {"precision": 3}, "returns": "-0,001"},
-    {"args": ["R$ 1.234,56."], "returns": "1.234,56"}
+    {"args": ["R$ 1.234,56."], "returns": "1.234,56"},
+    {"args": [{}], "returns": ""}
   ]
 }

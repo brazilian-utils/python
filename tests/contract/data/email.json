@@ -50,6 +50,7 @@
     {"args": ["x'@a.com"], "returns": false},
     {"args": ["user@localhost"], "returns": false},
     {"args": ["john.doe@hotmail.com"], "returns": true},
-    {"args": ["test@domain.co.uk"], "returns": true}
+    {"args": ["test@domain.co.uk"], "returns": true},
+    {"args": [null], "returns": false}
   ]
 }
