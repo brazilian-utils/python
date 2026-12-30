@@ -19,9 +19,8 @@ EMAIL_REGEX = re.compile(
 CPF_REGEX = re.compile(SEPARATORS.join(["[0-9]{3}"] * 3 + ["[0-9]{2}"]))
 CNPJ_REGEX = re.compile(
     SEPARATORS.join(
-        ["[0-9A-Z]{2}", "[0-9A-Z]{3}", "[0-9A-Z]{3}", "[0-9A-Z]{4}", "[0-9]{2}"]
-    ),
-    re.I | re.A,
+        [f"[0-9A-Za-z]{{{size}}}" for size in (2, 3, 3, 4)] + ["[0-9]{2}"]
+    )
 )
 PHONE_REGEX = re.compile(r"[0-9 ()+.-]+")
 

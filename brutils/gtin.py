@@ -37,8 +37,8 @@ def is_valid(gtin: str, lengths: list[GtinLength] | None = None) -> bool:
 
     if (
         not re.fullmatch(r"[0-9]+", digits)
-        or int(digits) == 0
         or len(digits) not in GTIN_LENGTHS
+        or int(digits) == 0
         or (isinstance(lengths, list) and len(digits) not in lengths)
     ):
         return False

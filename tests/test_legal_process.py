@@ -141,6 +141,15 @@ class TestLegalProcessTribunals(TestCase):
                 with self.subTest(digits=digits):
                     self.assertIs(is_valid(digits), tribunal in tribunals)
 
+    def test_superior_courts_have_no_tribunal_code(self):
+        # Resolução CNJ 65/2008, art. 1, § 5: TR is 00 in the STF, CNJ and STJ
+        for segment in "123":
+            for tribunal, expected in (("00", True), (f"0{segment}", False)):
+                rest = f"2008{segment}{tribunal}0000"
+                process = f"0000100{_checksum(int(f'0000100{rest}'))}{rest}"
+                with self.subTest(process=process):
+                    self.assertIs(is_valid(process), expected)
+
     def test_is_valid_does_not_raise(self):
         for value in (None, 10188748320234018200, "", "1", "0" * 20, "²" * 20):
             with self.subTest(value=value):

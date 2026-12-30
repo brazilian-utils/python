@@ -186,11 +186,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Cálculo do dígito verificador em `is_valid_legal_process` e `generate_legal_process`, que rejeitava números de processo reais e gerava números inválidos [#785](https://github.com/brazilian-utils/python/pull/785)
 - `is_valid_cnh` aceita as CNHs em que o primeiro resto é 10 [#843](https://github.com/brazilian-utils/python/pull/843)
-- `is_valid_legal_process` reconhece todos os tribunais da Resolução CNJ 65/2008 e não lança mais exceção [#843](https://github.com/brazilian-utils/python/pull/843)
+- `is_valid_legal_process` reconhece todos os tribunais da Resolução CNJ 65/2008 (no STF, no CNJ e no STJ, só o código `00`) e não lança mais exceção [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_legal_process` calcula o ano e o órgão a cada chamada [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_phone` só usa DDDs existentes [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_license_plate` só gera letras de placas Mercosul novas [#843](https://github.com/brazilian-utils/python/pull/843)
 - `generate_cep` só gera CEPs das faixas dos estados [#843](https://github.com/brazilian-utils/python/pull/843)
+- `format_currency` não mostra mais o sinal de valores negativos que arredondam para zero [#843](https://github.com/brazilian-utils/python/pull/843)
 
 ### Removed
 
