@@ -170,6 +170,12 @@ class TestConvertDateToWords(TestCase):
             ],
         )
 
+    def test_unknown_options_are_ignored(self):
+        self.assertEqual(
+            convert_date_to_words("01/03/2024", style="foo", weekday="x"),
+            "primeiro de março de dois mil e vinte e quatro",
+        )
+
     def test_invalid(self):
         for value in (
             None,

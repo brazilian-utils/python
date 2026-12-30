@@ -149,7 +149,10 @@ def get_boleto_info(
     if barcode is None:
         return None
 
-    if barcode.startswith(COLLECTION_PRODUCT):
+    # Only the line of a bank slip has 47 digits, even if its bank starts with 8.
+    is_bank_line = len(_only_digits(boleto)) == BANK_LINE_LENGTH
+
+    if barcode.startswith(COLLECTION_PRODUCT) and not is_bank_line:
         amount = int(barcode[4:15])
 
         return {

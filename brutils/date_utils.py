@@ -139,7 +139,7 @@ def convert_date_to_words(
 
     words = f"{day_words} de {MONTHS[day.month - 1]} de {year_words}"
 
-    return f"{WEEKDAYS[day.weekday()]}, {words}" if weekday else words
+    return f"{WEEKDAYS[day.weekday()]}, {words}" if weekday is True else words
 
 
 def _parse_date(value: date | str) -> date | None:

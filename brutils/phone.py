@@ -198,10 +198,10 @@ def is_valid(
         >>> is_valid("0800 123 4567", accept=["service"])
         True
     """
-    if accept is None:
-        accept = ["mobile", "landline"]
-    elif isinstance(accept, str):
+    if accept in ("mobile", "landline", "service"):
         accept = [accept]
+    elif not isinstance(accept, (list, tuple, set)):
+        accept = ["mobile", "landline"]
 
     if _is_code(phone_number):
         phone_number = str(phone_number)
@@ -360,7 +360,11 @@ def is_valid_mobile_phone(phone: str, version: int = 1) -> bool:
         len(digits) == MOBILE_LENGTH
         and digits[:2] in _load_data("area_codes")
         and digits[2] in "789"
-        and (version != 2 or not digits.startswith(SATELLITE_PREFIX, 2))
+        and (
+            not version
+            or version == 1
+            or not digits.startswith(SATELLITE_PREFIX, 2)
+        )
     )
 
 
