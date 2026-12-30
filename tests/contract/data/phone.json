@@ -93,7 +93,13 @@
     {"args": ["11612345678"], "returns": false},
     {"args": ["11700123456"], "returns": true},
     {"args": ["11 98765-4321x"], "returns": false},
-    {"args": ["+55 11 98765-4321 a"], "returns": false}
+    {"args": ["+55 11 98765-4321 a"], "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": 3}, "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": 0}, "returns": true},
+    {"args": ["11700123456"], "kwargs": {"version": "2"}, "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": "1"}, "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": null}, "returns": true},
+    {"args": ["11987654321"], "kwargs": {"version": 3}, "returns": true}
   ],
   "is_valid_service_phone": [
     {"args": ["08001234567"], "returns": true},
@@ -371,6 +377,17 @@
     {"args": ["112"], "kwargs": {"accept": ["service"]}, "returns": true},
     {"args": ["abc190"], "kwargs": {"accept": ["service"]}, "returns": false},
     {"args": ["0800 123 4567 ramal 1"], "kwargs": {"accept": ["service"]}, "returns": false},
-    {"args": ["11900000000"], "kwargs": {"accept": []}, "returns": false}
+    {"args": ["11900000000"], "kwargs": {"accept": []}, "returns": false},
+    {"args": ["11987654321"], "kwargs": {"accept": null}, "returns": true},
+    {"args": ["08001234567"], "kwargs": {"accept": null}, "returns": false},
+    {"args": ["11987654321"], "kwargs": {"accept": {}}, "returns": true},
+    {"args": ["08001234567"], "kwargs": {"accept": {}}, "returns": false},
+    {"args": ["11987654321"], "kwargs": {"accept": 7}, "returns": true},
+    {"args": ["08001234567"], "kwargs": {"accept": 7}, "returns": false},
+    {"args": ["11987654321"], "kwargs": {"accept": ["nope"]}, "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": 3}, "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": 0}, "returns": true},
+    {"args": ["11700123456"], "kwargs": {"version": "2"}, "returns": false},
+    {"args": ["11700123456"], "kwargs": {"version": "1"}, "returns": false}
   ]
 }

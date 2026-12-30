@@ -42,6 +42,7 @@
     {"args": ["1HGCM8263ſA004352"], "returns": false},
     {"args": ["1HGCM8263ßA004352"], "returns": false},
     {"args": ["ſ9BWZZZ377VT00425"], "returns": false},
-    {"args": ["1HGCM82633A004352 "], "kwargs": {"check_digit": true}, "returns": true}
+    {"args": ["1HGCM82633A004352 "], "kwargs": {"check_digit": true}, "returns": true},
+    {"args": [null], "returns": false}
   ]
 }
