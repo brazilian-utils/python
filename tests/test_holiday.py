@@ -142,6 +142,15 @@ class TestBusinessDays(TestCase):
             datetime(2024, 7, 10, 9, 30),
         )
 
+    def test_include_optional_none_is_the_default(self):
+        carnaval = date(2024, 2, 13)
+
+        self.assertIs(is_business_day(carnaval, include_optional=None), False)
+        self.assertEqual(
+            add_business_days(date(2024, 2, 9), 1, include_optional=None),
+            date(2024, 2, 14),
+        )
+
     def test_add_out_of_range(self):
         self.assertIsNone(add_business_days(date(2099, 12, 31), 1))
         self.assertIsNone(sub_business_days(date(1900, 1, 1), 1))
