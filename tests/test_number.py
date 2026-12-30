@@ -10,7 +10,16 @@ class TestNumber(TestCase):
     def test_types(self):
         self.assertEqual(convert_number_to_words(Decimal("-2.9")), "menos dois")
 
-        for value in ("1", None, True, float("nan"), float("inf"), 10**15):
+        for value in (
+            "1",
+            None,
+            True,
+            float("nan"),
+            float("inf"),
+            Decimal("sNaN"),
+            10**15,
+            10**400,
+        ):
             self.assertEqual(convert_number_to_words(value), "")
 
 

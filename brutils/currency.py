@@ -1,10 +1,9 @@
-import math
 import re
 from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
 from num2words import num2words
 
-from brutils._internals import MAX_SAFE_INTEGER
+from brutils._internals import MAX_SAFE_INTEGER, _is_finite
 from brutils.number import NUMBER_MAX_VALUE, convert_number_to_words
 
 DEFAULT_PRECISION = 2
@@ -157,7 +156,7 @@ def convert_currency_to_words(amount: int | float | Decimal) -> str:
     if (
         not isinstance(amount, (int, float, Decimal))
         or isinstance(amount, bool)
-        or not math.isfinite(amount)
+        or not _is_finite(amount)
     ):
         return ""
 
@@ -240,7 +239,7 @@ def _clamp_precision(precision: object) -> int:
     if (
         not isinstance(precision, (int, float))
         or isinstance(precision, bool)
-        or not math.isfinite(precision)
+        or not _is_finite(precision)
     ):
         return DEFAULT_PRECISION
 

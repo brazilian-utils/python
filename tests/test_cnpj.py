@@ -196,6 +196,16 @@ class TestGetCNPJInfo(TestCase):
         for value in ("", "123", "abc", None, 123):
             self.assertIsNone(get_cnpj_info(value))
 
+    def test_info_accepts_any_whitespace(self):
+        for space in (" ", "\u00a0", "\u2003"):
+            with self.subTest(space=space):
+                self.assertIsNotNone(
+                    get_cnpj_info(f"03.560.714{space}0001{space}42")
+                )
+
+        # In upper case, "ı" is "I"
+        self.assertIsNone(get_cnpj_info("12Aı\u017f34501DE35", version=2))
+
     def test_alphanumeric_cnpj_needs_version_2(self):
         self.assertIsNone(get_cnpj_info("12ABC34501DE35"))
         self.assertEqual(
