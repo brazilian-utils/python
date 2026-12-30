@@ -1,6 +1,7 @@
 """Private helpers shared by the utilities. Nothing here is public API."""
 
 import json
+import math
 import os
 import re
 from functools import lru_cache
@@ -88,6 +89,17 @@ def _pad_code(value: str | int, length: int) -> str:
     code = str(value).strip()
 
     return code.zfill(length) if re.fullmatch(r"[0-9]+", code) else code
+
+
+def _is_finite(value: Any) -> bool:
+    """
+    Tell whether a number is finite. An integer too large for a float counts as
+    infinite, and a signaling NaN as a NaN: math.isfinite() raises for them.
+    """
+    try:
+        return math.isfinite(value)
+    except (OverflowError, ValueError):
+        return False
 
 
 def _is_repeated(value: str) -> bool:

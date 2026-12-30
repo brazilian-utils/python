@@ -14,9 +14,8 @@ from brutils.schemas.cnpj import CnpjInfo
 
 CNPJ_RE = re.compile(r"[A-Z0-9]{12}[0-9]{2}")
 CNPJ_REGEX = re.compile(
-    SEPARATORS.join([f"[0-9A-Z]{{{size}}}" for size in (2, 3, 3, 4)])
-    + f"{SEPARATORS}[0-9]{{2}}",
-    re.I | re.A,
+    SEPARATORS.join([f"[0-9A-Za-z]{{{size}}}" for size in (2, 3, 3, 4)])
+    + f"{SEPARATORS}[0-9]{{2}}"
 )
 
 ROOT_LENGTH = 8

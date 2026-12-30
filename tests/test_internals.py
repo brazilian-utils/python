@@ -1,9 +1,11 @@
+from decimal import Decimal
 from unittest import TestCase, main
 
 from brutils._internals import (
     NOT_GIVEN,
     _apply_mask,
     _is_code,
+    _is_finite,
     _is_repeated,
     _load_data,
     _mod10,
@@ -22,6 +24,19 @@ class TestInternals(TestCase):
 
         for value in (None, True, -1, 1.0, 2**53, [], {}):
             self.assertIs(_is_code(value), False)
+
+    def test_is_finite(self):
+        for value in (0, -1.5, 10**300, Decimal("0.1")):
+            self.assertIs(_is_finite(value), True)
+
+        for value in (
+            float("inf"),
+            float("nan"),
+            10**400,
+            Decimal("1e400"),
+            Decimal("sNaN"),
+        ):
+            self.assertIs(_is_finite(value), False)
 
     def test_not_given(self):
         self.assertEqual(repr(NOT_GIVEN), "NOT_GIVEN")

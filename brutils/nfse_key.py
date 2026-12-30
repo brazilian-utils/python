@@ -13,20 +13,19 @@ from brutils.schemas.nfse_key import NfseKeyInfo
 NFSE_KEY_LENGTH = 50
 # Municipality, environment, tax id type, tax id, number, date, code and digit
 NFSE_KEY_REGEX = re.compile(
-    r"(?:NFS)?"
+    r"(?:[Nn][Ff][Ss])?"
     + SEPARATORS.join(
         [
             "[0-9]{7}",
             "[12]",
             "[12]",
-            "[0-9A-Z]{14}",
+            "[0-9A-Za-z]{14}",
             "[0-9]{13}",
             "[0-9]{4}",
             "[0-9]{9}",
             "[0-9]",
         ]
-    ),
-    re.I | re.A,
+    )
 )
 CPF_TYPE = "1"
 CPF_PADDING = "000"

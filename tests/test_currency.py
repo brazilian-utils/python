@@ -76,6 +76,8 @@ class TestFormatCurrency(TestCase):
             float("inf"),
             Decimal("NaN"),
             Decimal("-Infinity"),
+            Decimal("sNaN"),
+            10**400,
             [],
             {},
             b"1",
@@ -194,7 +196,14 @@ class TestConvertRealToText(TestCase):
 
 class TestParseCurrency(TestCase):
     def test_invalid_precision(self):
-        for precision in (None, "3", True, float("nan"), float("inf")):
+        for precision in (
+            None,
+            "3",
+            True,
+            float("nan"),
+            float("inf"),
+            10**400,
+        ):
             self.assertEqual(parse_currency("123456", precision), 1234.56)
 
     def test_precision(self):
@@ -245,7 +254,17 @@ class TestConvertCurrencyToWords(TestCase):
                 self.assertEqual(convert_currency_to_words(value), expected)
 
     def test_invalid(self):
-        for value in (None, "", "1", True, float("nan"), float("inf"), 10**15):
+        for value in (
+            None,
+            "",
+            "1",
+            True,
+            float("nan"),
+            float("inf"),
+            Decimal("sNaN"),
+            10**15,
+            10**400,
+        ):
             with self.subTest(value=value):
                 self.assertEqual(convert_currency_to_words(value), "")
 

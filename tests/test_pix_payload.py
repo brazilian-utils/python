@@ -69,6 +69,8 @@ class TestPixPayload(TestCase):
             {"key": KEY, "amount": float("inf")},
             {"key": KEY, "amount": float("nan")},
             {"key": KEY, "amount": 10**12},
+            {"key": KEY, "amount": 10**400},
+            {"key": KEY, "amount": Decimal("sNaN")},
             {"key": KEY, "amount": "10"},
             {"key": KEY, "txid": "a-b"},
         ):
