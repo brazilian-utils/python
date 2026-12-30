@@ -7,6 +7,7 @@ from brutils.phone import (
     format_phone,
     generate,
     is_valid,
+    is_valid_mobile_phone,
     is_valid_service_phone,
     remove_international_dialing_code,
     remove_symbols_phone,
@@ -81,6 +82,19 @@ class TestPhone(TestCase):
                     _is_valid_landline(landline_phone_generated), True
                 )
 
+    def test_mobile_phone_version(self):
+        for version, expected in (
+            (1, True),
+            (None, True),
+            (2, False),
+            (3, False),
+            ("2", False),
+        ):
+            with self.subTest(version=version):
+                self.assertIs(
+                    is_valid_mobile_phone("11700123456", version), expected
+                )
+
     def test_remove_international_dialing_code(self):
         # When the phone number does not have the international code,
         # return the same phone number
@@ -143,6 +157,11 @@ class TestPhone(TestCase):
         self.assertIs(is_valid(mobile, "landline", ["mobile"]), True)
         self.assertIs(is_valid("(11) 98765-4321"), False)
         self.assertIs(is_valid("(11) 98765-4321", accept=["mobile"]), True)
+
+        for accept in (5, True, "foo", {}):
+            with self.subTest(accept=accept):
+                self.assertIs(is_valid(mobile, accept=accept), True)
+                self.assertIs(is_valid(service, accept=accept), False)
 
     def test_version(self):
         satellite = "11700123456"

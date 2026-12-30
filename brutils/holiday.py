@@ -97,6 +97,9 @@ def is_business_day(
     if not _is_supported_date(target_date) or not _is_valid_uf(uf):
         return False
 
+    if include_optional is None:
+        include_optional = True
+
     weekday = target_date.weekday()
 
     if weekday == SUNDAY or (weekday == SATURDAY and not include_saturday):
