@@ -72,7 +72,6 @@ def capitalize(
             continue
 
         lower, upper = token.lower(), token.upper()
-        previous = tokens[index - 1] if index else ""
         joined, next_word = _look_ahead(tokens, index)
         # "S/A" is split in three tokens.
         compound = "".join(output[-2:]).upper() + upper
@@ -85,7 +84,7 @@ def capitalize(
             output.append(lower)
         elif upper in upper_words and (
             upper != "ME"
-            or _is_company_me(previous, joined, next_word, upper_words)
+            or _is_company_me(output, joined, next_word, upper_words)
         ):
             output.append(upper)
         elif upper in UF.names and _is_uf_position(output, next_word):
@@ -204,21 +203,26 @@ def _is_particle(tokens: list[str], index: int) -> bool:
 
 
 def _is_company_me(
-    previous: str, joined: bool, next_word: str, upper_words: set[str]
+    output: list[str], joined: bool, next_word: str, upper_words: set[str]
 ) -> bool:
     """
     Tell whether "me" is the company size (Microempresa), not the pronoun.
 
     Args:
-        previous (str): The token before it.
+        output (list[str]): The text already capitalized.
         joined (bool): Whether no punctuation comes before the next word.
         next_word (str): The next word, "" if there is none.
         upper_words (set[str]): The words written in upper case.
 
     Returns:
-        bool: True at the end of the text or before another designation.
+        bool: True at the end of the text or before another designation,
+            unless it is attached to a word that is not one ("diga-me").
     """
-    if previous and previous in f"-{APOSTROPHES}":
+    if (
+        output
+        and output[-1] in f"-{APOSTROPHES}"
+        and "".join(output[-2:-1]).upper() not in COMPANY_DESIGNATIONS
+    ):
         return False
 
     designation = next_word.upper()
