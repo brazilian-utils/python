@@ -38,7 +38,12 @@
     {"args": ["(R$ 1,00)"], "returns": 1.0},
     {"args": ["1,00-"], "returns": 1.0},
     {"args": ["1e5"], "returns": 0.15},
-    {"args": ["R$ 1,001"], "kwargs": {"precision": 3}, "returns": 1.001}
+    {"args": ["R$ 1,001"], "kwargs": {"precision": 3}, "returns": 1.001},
+    {"args": ["R$ 1.234,56."], "returns": 1234.56},
+    {"args": ["R$ 10,00 (dez reais)."], "returns": 10.0},
+    {"args": ["1234."], "returns": 1234.0},
+    {"args": ["R$ 10,00..."], "returns": 10.0},
+    {"args": ["-1.234,56."], "returns": -1234.56}
   ],
   "convert_currency_to_words": [
     {"args": [0], "returns": "zero reais"},
