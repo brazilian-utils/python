@@ -72,6 +72,16 @@ class TestBoleto(TestCase):
         info = get_boleto_info(self._with_factor("0000"))
         self.assertIsNone(info["expiration_date"])
 
+    def test_bank_slip_of_a_bank_that_starts_with_8(self):
+        self.assertEqual(
+            get_boleto_info("85891682881796323208159286736067334747960134083"),
+            {
+                "amount": 7960134083,
+                "expiration_date": date(2031, 12, 2),
+                "bank_code": "858",
+            },
+        )
+
     def _with_factor(self, factor):
         """Return a barcode with a due date factor."""
         base = f"0019{factor}" + "0" * 35
