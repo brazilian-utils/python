@@ -14,7 +14,8 @@ SOURCE_URL = (
 )
 MINIMUM = 1000
 
-# Annex I has the segments, and each one of the others the goods of a segment
+# Annex I has the segments, and each one of the others the goods of a segment.
+# The page has more annexes after them, which repeat goods or have forms.
 ANNEXES = (
     "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX "
     "XXI XXII XXIII XXIV XXV XXVI"
@@ -108,7 +109,11 @@ def parse_goods(html: str) -> dict[str, str]:
     """Return the description of each CEST of an annex, by its 7 digits."""
     goods: dict[str, str] = {}
 
-    for _, cest, _, description in read_current_rows(html, 1, CEST_RE):
+    # Some rows of the page have an empty cell after the description
+    for _, cest, _, description, *extra in read_current_rows(html, 1, CEST_RE):
+        if any(extra):
+            raise ValueError(f"CEST {cest} has more cells than expected")
+
         if description.upper().startswith("REVOGADO"):
             continue
 
@@ -130,8 +135,10 @@ def parse_cest(html: str, today: date) -> dict[str, dict[str, str]]:
     """Return the CEST table and the segments."""
     annexes = split_annexes(html)
 
-    if list(annexes) != ANNEXES:
+    if list(annexes)[: len(ANNEXES)] != ANNEXES:
         raise ValueError(f"unexpected annexes: {', '.join(annexes)}")
+
+    annexes = {number: annexes[number] for number in ANNEXES}
 
     for annex in annexes.values():
         check_amendments(annex, today)
