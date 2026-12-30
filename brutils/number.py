@@ -1,6 +1,7 @@
-import math
 from decimal import Decimal
 from typing import Literal
+
+from brutils._internals import _is_finite
 
 NUMBER_MAX_VALUE = 999_999_999_999_999
 
@@ -51,7 +52,7 @@ def convert_number_to_words(
     if (
         not isinstance(number, (int, float, Decimal))
         or isinstance(number, bool)
-        or not math.isfinite(number)
+        or not _is_finite(number)
     ):
         return ""
 

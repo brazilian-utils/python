@@ -1,8 +1,9 @@
-import math
 import re
 from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
 from num2words import num2words
+
+from brutils._internals import _is_finite
 
 DEFAULT_PRECISION = 2
 MAX_PRECISION = 20
@@ -163,7 +164,7 @@ def _clamp_precision(precision: object) -> int:
     if (
         not isinstance(precision, (int, float))
         or isinstance(precision, bool)
-        or not math.isfinite(precision)
+        or not _is_finite(precision)
     ):
         return DEFAULT_PRECISION
 
