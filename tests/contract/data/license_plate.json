@@ -137,6 +137,12 @@
     {"args": ["ABC.1234"], "returns": true},
     {"args": ["ABC/1234"], "returns": true},
     {"args": ["ABC - 1234"], "returns": true},
-    {"args": ["ABC-1234"], "kwargs": {"type": "LLLNNNN"}, "returns": true}
+    {"args": ["ABC-1234"], "kwargs": {"type": "LLLNNNN"}, "returns": true},
+    {"args": ["ABC1D23"], "kwargs": {"type": ""}, "returns": true},
+    {"args": ["ABC1234"], "kwargs": {"type": ""}, "returns": true},
+    {"args": ["ABC1D23"], "kwargs": {"type": null}, "returns": true},
+    {"args": ["ABC1234"], "kwargs": {"type": null}, "returns": true},
+    {"args": ["ABC1D23"], "kwargs": {"type": "lllnnnn"}, "returns": true},
+    {"args": ["ABC1234"], "kwargs": {"type": "lllnnnn"}, "returns": true}
   ]
 }

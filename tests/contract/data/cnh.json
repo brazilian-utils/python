@@ -69,6 +69,7 @@
     {"args": ["00000000119ab"], "returns": false},
     {"args": ["000000001/19"], "returns": true},
     {"args": ["000000001_19"], "returns": false},
-    {"args": ["0000.0000 1/19"], "returns": true}
+    {"args": ["0000.0000 1/19"], "returns": true},
+    {"args": [null], "returns": false}
   ]
 }

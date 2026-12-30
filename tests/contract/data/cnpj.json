@@ -210,6 +210,7 @@
     {"args": ["1z000000000039"], "kwargs": {"version": 2}, "returns": true},
     {"args": ["15515147234255"], "returns": false},
     {"args": ["q0slfmbd7vx439"], "returns": false},
-    {"args": ["03.560.714/0001-42"], "returns": true}
+    {"args": ["03.560.714/0001-42"], "returns": true},
+    {"args": [null], "returns": false}
   ]
 }

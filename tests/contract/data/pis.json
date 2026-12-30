@@ -128,6 +128,7 @@
     {"args": ["120 56874 10 7"], "returns": true},
     {"args": ["120.1213.266-0"], "returns": true},
     {"args": ["120.7041.469-0"], "returns": true},
-    {"args": ["120.56412.84-7"], "returns": true}
+    {"args": ["120.56412.84-7"], "returns": true},
+    {"args": [null], "returns": false}
   ]
 }
