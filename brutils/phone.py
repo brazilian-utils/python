@@ -198,7 +198,7 @@ def is_valid(
         >>> is_valid("0800 123 4567", accept=["service"])
         True
     """
-    if accept in ("mobile", "landline", "service"):
+    if isinstance(accept, str):
         accept = [accept]
     elif not isinstance(accept, (list, tuple, set)):
         accept = ["mobile", "landline"]
