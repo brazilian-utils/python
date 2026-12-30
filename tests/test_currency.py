@@ -137,7 +137,14 @@ class TestConvertRealToText(TestCase):
 
 class TestParseCurrency(TestCase):
     def test_invalid_precision(self):
-        for precision in (None, "3", True, float("nan"), float("inf")):
+        for precision in (
+            None,
+            "3",
+            True,
+            float("nan"),
+            float("inf"),
+            10**400,
+        ):
             self.assertEqual(parse_currency("123456", precision), 1234.56)
 
     def test_precision(self):

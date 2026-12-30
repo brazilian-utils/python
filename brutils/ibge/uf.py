@@ -298,13 +298,10 @@ def get_state_by_ibge_code(code: str | int) -> State | None:
          'region_name': 'Sudeste',
          'ibge_code': 35}
     """
-    digits = _only_digits(code)
-
-    if not digits:
-        return None
+    digits = _only_digits(code).lstrip("0")
 
     return next(
-        (state for state in get_states() if state["ibge_code"] == int(digits)),
+        (state for state in get_states() if str(state["ibge_code"]) == digits),
         None,
     )
 

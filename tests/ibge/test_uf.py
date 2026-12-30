@@ -177,6 +177,13 @@ class TestStates(TestCase):
             self.assertIsNone(get_state_capital(value))
             self.assertEqual(get_states_by_region(value), [])
 
+    def test_get_state_by_ibge_code(self):
+        self.assertEqual(get_state_by_ibge_code("035")["code"], "SP")
+
+        # Python refuses to convert so many digits to an integer
+        for value in ("", "0", "1" * 5000):
+            self.assertIsNone(get_state_by_ibge_code(value))
+
     def test_get_states(self):
         states = get_states()
 
