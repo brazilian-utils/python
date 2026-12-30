@@ -161,7 +161,13 @@
     {"args": ["empresa s.a"], "returns": "Empresa S.A"},
     {"args": ["empresa s.a."], "returns": "Empresa S.A."},
     {"args": ["empresa sa"], "returns": "Empresa Sa"},
-    {"args": ["  josé   maria  "], "returns": "José Maria"}
+    {"args": ["  josé   maria  "], "returns": "José Maria"},
+    {"args": ["fulano comércio ltda-me"], "returns": "Fulano Comércio LTDA-ME"},
+    {"args": ["fulano s/a-me"], "returns": "Fulano S/A-ME"},
+    {"args": ["fulano ltda-me epp"], "returns": "Fulano LTDA-ME EPP"},
+    {"args": ["fulano ltda-me centro"], "returns": "Fulano LTDA-Me Centro"},
+    {"args": ["fulano ltda-me"], "kwargs": {"upper_case_words": ["ME"]}, "returns": "Fulano Ltda-ME"},
+    {"args": ["-me"], "returns": "-Me"}
   ],
   "remove_accents": [
     {"args": ["São Paulo"], "returns": "Sao Paulo"},
