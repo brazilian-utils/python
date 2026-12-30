@@ -49,17 +49,22 @@ class TestCest(TestCase):
             + row("2.0", "01.002.00", "39", "Antiga", style="A9-1verde")
             + note("Revogado")
             + row("3.0", "01.003.00", "", "REVOGADO")
+            + row("4.0", "01.004.00", "40", "Com célula vazia", "")
+        )
+        # The annexes after the XXVI repeat goods of the others
+        html += '<p class="A6-1Subtitulo">ANEXO XXVII</p>' + row(
+            "1.0", "01.001.00", "38", "Item 1"
         )
 
         with (
             patch.object(cest, "fetch", return_value=html.encode()),
-            patch.object(cest, "MINIMUM", 26),
+            patch.object(cest, "MINIMUM", 27),
         ):
             files = cest.build()
 
         self.assertEqual(files["cest"]["0100200"], "Tubos & milho verde")
         self.assertEqual(files["cest"]["0100100"], "Item 1")
-        self.assertEqual(len(files["cest"]), 26)
+        self.assertEqual(len(files["cest"]), 27)
         self.assertEqual(files["cest_segments"]["25"], "Segmento 25")
 
     def test_invalid_pages(self):
@@ -67,6 +72,7 @@ class TestCest(TestCase):
             ("<html>", "unexpected annexes"),
             (page(row("2.0", "01.001.00", "", "Outra")), "repeated"),
             (page(row("2.0", "02.002.00", "", "Outra")), "one segment"),
+            (page(row("2.0", "01.002.00", "", "Outra", "x")), "more cells"),
             (page(segments=row("26", "Outro", "01")), "repeated"),
             (
                 page()
