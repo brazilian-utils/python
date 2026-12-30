@@ -17,6 +17,13 @@ class TestNfseKey(TestCase):
             changed = KEY[:position] + other + KEY[position + 1 :]
             self.assertIs(is_valid_nfse_key(changed), False)
 
+    def test_any_whitespace(self):
+        for space in (" ", "\u00a0", "\u2003"):
+            with self.subTest(space=space):
+                self.assertIs(
+                    is_valid_nfse_key(f"nfs{KEY[:7]}{space}{KEY[7:]}"), True
+                )
+
     def test_not_a_key(self):
         for value in (
             KEY[:-1],
