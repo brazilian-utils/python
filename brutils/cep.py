@@ -1,4 +1,3 @@
-import math
 from collections.abc import Callable
 from json import loads
 from queue import Empty, SimpleQueue
@@ -11,7 +10,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-from brutils._internals import _apply_mask, _only_digits
+from brutils._internals import _apply_mask, _is_finite, _only_digits
 from brutils.data.enums import UF
 from brutils.exceptions import CEPNotFound, CEPServiceError, InvalidCEP
 from brutils.ibge.uf import CEP_RANGES, get_state_by_cep
@@ -382,7 +381,7 @@ def get_address_info_by_cep(
     if timeout_ms is None:
         return _race(fetchers, digits, None)
 
-    if not math.isfinite(timeout_ms) or timeout_ms <= 0:
+    if not _is_finite(timeout_ms) or timeout_ms <= 0:
         raise ValueError(f"Invalid timeout: {timeout_ms}")
 
     return _race(fetchers, digits, timeout_ms / 1000)
@@ -412,11 +411,10 @@ def get_cep_info_by_address(
         URLError: If the connection fails.
 
     Example:
-        >>> get_cep_info_by_address(
-        ...     "SP",
-        ...     "São Paulo",
-        ...     "Avenida Paulista")[0]["cep",
+        >>> addresses = get_cep_info_by_address(
+        ...     "SP", "São Paulo", "Avenida Paulista"
         ... )
+        >>> addresses[0]["cep"]
         '01311-000'
     """
     uf = federal_unit.strip().upper() if isinstance(federal_unit, str) else ""

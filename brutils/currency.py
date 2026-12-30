@@ -46,7 +46,7 @@ def format_currency(
         return None
 
     # A negative value that rounds to zero has no sign
-    if rounded_value.startswith("-") and not re.search("[1-9]", rounded_value):
+    if re.fullmatch("-[0.,]+", rounded_value):
         rounded_value = rounded_value[1:]
 
     formatted_value = (

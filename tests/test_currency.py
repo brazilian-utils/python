@@ -25,6 +25,9 @@ class TestFormatCurrency(TestCase):
 
         assert format_currency(-0.006) == "R$ -0,01"
 
+    def test_when_value_is_negative_infinity(self):
+        assert format_currency(float("-inf")) == "R$ -Infinity"
+
     def test_value_decimal_replace_rounding(self):
         assert format_currency(-123236.7676) == "R$ -123.236,77"
 
@@ -201,7 +204,17 @@ class TestConvertCurrencyToWords(TestCase):
                 self.assertEqual(convert_currency_to_words(value), expected)
 
     def test_invalid(self):
-        for value in (None, "", "1", True, float("nan"), float("inf"), 10**15):
+        for value in (
+            None,
+            "",
+            "1",
+            True,
+            float("nan"),
+            float("inf"),
+            Decimal("sNaN"),
+            10**15,
+            10**400,
+        ):
             with self.subTest(value=value):
                 self.assertEqual(convert_currency_to_words(value), "")
 

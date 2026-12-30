@@ -873,11 +873,10 @@ Example:
 
 ```python
 >>> from brutils import get_cep_info_by_address
->>> get_cep_info_by_address(
-...     "SP",
-...     "São Paulo",
-...     "Avenida Paulista")[0]["cep",
+>>> addresses = get_cep_info_by_address(
+...     "SP", "São Paulo", "Avenida Paulista"
 ... )
+>>> addresses[0]["cep"]
 '01311-000'
 ```
 
