@@ -10,7 +10,8 @@
     {"args": ["GJG8U82"], "returns": "GJG8U82"},
     {"args": ["KDS4W15"], "returns": "KDS4W15"},
     {"args": ["KDS4W16"], "returns": "KDS4W16"},
-    {"args": ["abc1d23xyz"], "returns": "ABC1D23"}
+    {"args": ["abc1d23xyz"], "returns": "ABC1D23"},
+    {"args": [null], "returns": ""}
   ],
   "get_format_license_plate": [
     {"args": ["WDG1S21"], "returns": "LLLNLNN"},

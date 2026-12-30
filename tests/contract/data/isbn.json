@@ -13,7 +13,9 @@
     {"args": ["978 85 333 0227 3"], "returns": "978-85-333-0227-3"},
     {"args": ["978.85.333.0227.3"], "returns": "978-85-333-0227-3"},
     {"args": ["9786597000005"], "returns": "978-65-970000-0-5"},
-    {"args": ["9786076800003"], "returns": "978-607-68-0000-3"}
+    {"args": ["9786076800003"], "returns": "978-607-68-0000-3"},
+    {"args": ["9781060500006"], "returns": ""},
+    {"args": ["9791200500001"], "returns": ""}
   ],
   "parse_isbn": [
     {"args": ["ISBN-13: 978-85-333-0227-3"], "returns": "1397885333022"},
@@ -84,6 +86,11 @@
     {"args": [""], "returns": null},
     {"args": ["978-65-89999-01-0"], "returns": {"isbn": "9786589999010", "prefix": "978", "registration_group": "65", "registrant": "89999", "publication": "01", "check_digit": 0, "agency": "Brazil", "is_brazilian": true}},
     {"args": ["9786597000005"], "returns": {"isbn": "9786597000005", "prefix": "978", "registration_group": "65", "registrant": "970000", "publication": "0", "check_digit": 5, "agency": "Brazil", "is_brazilian": true}},
-    {"args": ["9786076800003"], "returns": {"isbn": "9786076800003", "prefix": "978", "registration_group": "607", "registrant": "68", "publication": "0000", "check_digit": 3, "agency": "Mexico", "is_brazilian": false}}
+    {"args": ["9786076800003"], "returns": {"isbn": "9786076800003", "prefix": "978", "registration_group": "607", "registrant": "68", "publication": "0000", "check_digit": 3, "agency": "Mexico", "is_brazilian": false}},
+    {"args": ["9799999999990"], "returns": null},
+    {"args": ["9786999999990"], "returns": null},
+    {"args": ["9789999999991"], "returns": null},
+    {"args": ["9781060500006"], "returns": null},
+    {"args": ["9791200500001"], "returns": null}
   ]
 }

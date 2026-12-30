@@ -61,7 +61,17 @@
     {"args": ["10453901552013900012021000012398"], "returns": true},
     {"args": ["10453901552013800012021000012343"], "kwargs": {"accept": ["emancipation"]}, "returns": true},
     {"args": ["10453901552013800012021000012343"], "kwargs": {"accept": ["other"]}, "returns": false},
-    {"args": ["104539 01 55 2013 1 00012 021 0000123 21"], "kwargs": {"accept": "birth"}, "returns": true}
+    {"args": ["104539 01 55 2013 1 00012 021 0000123 21"], "kwargs": {"accept": "birth"}, "returns": true},
+    {"args": ["10453901552013200012021000012376"], "kwargs": {"accept": ["marriage"]}, "returns": true},
+    {"args": ["10453901552013300012021000012310"], "kwargs": {"accept": ["religious-marriage"]}, "returns": true},
+    {"args": ["10453901552013500012021000012301"], "kwargs": {"accept": ["stillbirth"]}, "returns": true},
+    {"args": ["10453901552013600012021000012354"], "kwargs": {"accept": ["banns"]}, "returns": true},
+    {"args": ["10453901552013300012021000012310"], "kwargs": {"accept": ["marriage"]}, "returns": false},
+    {"args": ["10453901552013100012021000012321"], "kwargs": {"accept": ["nope"]}, "returns": false},
+    {"args": ["10453901552013100012021000012321"], "kwargs": {"accept": ["nope", "birth"]}, "returns": true},
+    {"args": ["10453901552013100012021000012321"], "kwargs": {"accept": null}, "returns": true},
+    {"args": ["10453901552013100012021000012321"], "kwargs": {"accept": {}}, "returns": true},
+    {"args": [null], "returns": false}
   ],
   "get_certidao_info": [
     {"args": ["104539 01 55 2013 1 00012 021 0000123 21"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "birth", "type_code": 1, "book": "00012", "page": "021", "term": "0000123", "check_digits": "21"}},
@@ -73,6 +83,12 @@
     {"args": ["09400301542011100110002005191744"], "returns": null},
     {"args": ["82668301552015209245842999011418"], "returns": {"registry_cns": "826683", "acervo": "01", "service": "55", "year": 2015, "type": "marriage", "type_code": 2, "book": "09245", "page": "842", "term": "9990114", "check_digits": "18"}},
     {"args": ["10453901552013800012021000012343"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "emancipation", "type_code": 8, "book": "00012", "page": "021", "term": "0000123", "check_digits": "43"}},
-    {"args": ["10453901552013900012021000012398"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "interdiction", "type_code": 9, "book": "00012", "page": "021", "term": "0000123", "check_digits": "98"}}
+    {"args": ["10453901552013900012021000012398"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "interdiction", "type_code": 9, "book": "00012", "page": "021", "term": "0000123", "check_digits": "98"}},
+    {"args": ["10453901552013300012021000012310"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "religious-marriage", "type_code": 3, "book": "00012", "page": "021", "term": "0000123", "check_digits": "10"}},
+    {"args": ["10453901552013400012021000012365"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "death", "type_code": 4, "book": "00012", "page": "021", "term": "0000123", "check_digits": "65"}},
+    {"args": ["10453901552013500012021000012301"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "stillbirth", "type_code": 5, "book": "00012", "page": "021", "term": "0000123", "check_digits": "01"}},
+    {"args": ["10453901552013600012021000012354"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "banns", "type_code": 6, "book": "00012", "page": "021", "term": "0000123", "check_digits": "54"}},
+    {"args": ["10453901552013700012021000012315"], "returns": {"registry_cns": "104539", "acervo": "01", "service": "55", "year": 2013, "type": "other", "type_code": 7, "book": "00012", "page": "021", "term": "0000123", "check_digits": "15"}},
+    {"args": ["10453902552013100012021000012302"], "returns": {"registry_cns": "104539", "acervo": "02", "service": "55", "year": 2013, "type": "birth", "type_code": 1, "book": "00012", "page": "021", "term": "0000123", "check_digits": "02"}}
   ]
 }

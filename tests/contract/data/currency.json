@@ -43,7 +43,8 @@
     {"args": ["R$ 10,00 (dez reais)."], "returns": 10.0},
     {"args": ["1234."], "returns": 1234.0},
     {"args": ["R$ 10,00..."], "returns": 10.0},
-    {"args": ["-1.234,56."], "returns": -1234.56}
+    {"args": ["-1.234,56."], "returns": -1234.56},
+    {"args": [null], "returns": 0.0}
   ],
   "convert_currency_to_words": [
     {"args": [0], "returns": "zero reais"},
