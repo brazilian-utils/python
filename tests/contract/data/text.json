@@ -167,7 +167,8 @@
     {"args": ["fulano ltda-me epp"], "returns": "Fulano LTDA-ME EPP"},
     {"args": ["fulano ltda-me centro"], "returns": "Fulano LTDA-Me Centro"},
     {"args": ["fulano ltda-me"], "kwargs": {"upper_case_words": ["ME"]}, "returns": "Fulano Ltda-ME"},
-    {"args": ["-me"], "returns": "-Me"}
+    {"args": ["-me"], "returns": "-Me"},
+    {"args": [null], "returns": ""}
   ],
   "remove_accents": [
     {"args": ["São Paulo"], "returns": "Sao Paulo"},

@@ -27,6 +27,9 @@
     {"args": [null], "returns": ""},
     {"args": [1000000], "kwargs": {"gender": "feminine"}, "returns": "um milhão"},
     {"args": [2000000], "kwargs": {"gender": "feminine"}, "returns": "dois milhões"},
-    {"args": [1000200], "kwargs": {"gender": "feminine"}, "returns": "um milhão e duzentas"}
+    {"args": [1000200], "kwargs": {"gender": "feminine"}, "returns": "um milhão e duzentas"},
+    {"args": [2], "kwargs": {"gender": "masculine"}, "returns": "dois"},
+    {"args": [201], "kwargs": {"gender": "masculine"}, "returns": "duzentos e um"},
+    {"args": [2], "kwargs": {"gender": "other"}, "returns": "dois"}
   ]
 }

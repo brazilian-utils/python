@@ -7,7 +7,8 @@
     {"args": [""], "returns": ""},
     {"args": [".AB.1.23.456."], "returns": "AB123456"},
     {"args": [".A B.1.2-3.45 -. 6."], "returns": "AB123456"},
-    {"args": ["AB-123.456"], "returns": "AB123456"}
+    {"args": ["AB-123.456"], "returns": "AB123456"},
+    {"args": [null], "returns": ""}
   ],
   "generate_passport": [
     {"args": [], "satisfies": "is_valid_passport", "repeat": 5}

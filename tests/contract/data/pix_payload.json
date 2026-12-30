@@ -38,7 +38,10 @@
     {"args": [], "kwargs": {"key": "71c7d9be-4b85-4e43-9f1c-1f3b8b4e9a2d", "merchant_name": "Fulano", "merchant_city": "Brasília", "amount": 99999999999.99}, "returns": null},
     {"args": [], "kwargs": {"key": "123e4567-e12b-12d1-a456-426655440000", "merchant_name": "Fulano", "merchant_city": "Brasilia", "amount": 10}, "returns": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000520400005303986540510.005802BR5906Fulano6008Brasilia62070503***6304314F"},
     {"args": [], "kwargs": {"key": "123e4567-e12b-12d1-a456-426655440000", "merchant_name": "Fulano", "merchant_city": "Brasilia", "amount": 1}, "returns": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-42665544000052040000530398654041.005802BR5906Fulano6008Brasilia62070503***63046FD5"},
-    {"args": [], "kwargs": {"key": "123e4567-e12b-12d1-a456-426655440000", "merchant_name": "Fulano", "merchant_city": "Brasilia", "amount": 1000}, "returns": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-42665544000052040000530398654071000.005802BR5906Fulano6008Brasilia62070503***630438C3"}
+    {"args": [], "kwargs": {"key": "123e4567-e12b-12d1-a456-426655440000", "merchant_name": "Fulano", "merchant_city": "Brasilia", "amount": 1000}, "returns": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-42665544000052040000530398654071000.005802BR5906Fulano6008Brasilia62070503***630438C3"},
+    {"args": [], "kwargs": {"key": "nope", "merchant_name": "Fulano", "merchant_city": "BRASILIA"}, "returns": null},
+    {"args": [], "kwargs": {"key": "12345678909", "merchant_name": "Fulano", "merchant_city": "BRASILIA", "amount": 99999999999.99}, "returns": null},
+    {"args": [], "returns": null}
   ],
   "is_valid_pix_payload": [
     {"args": ["00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D"], "returns": true},
