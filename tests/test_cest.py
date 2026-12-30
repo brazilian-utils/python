@@ -8,7 +8,7 @@ class TestCest(TestCase):
     def test_every_code(self):
         table = _load_data("cest")
 
-        self.assertEqual(len(table), 1040)
+        self.assertEqual(len(table), 1043)
 
         for code, description in table.items():
             with self.subTest(code=code):
