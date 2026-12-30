@@ -12,7 +12,7 @@ class TestClassTrib(TestCase):
     def test_every_code_belongs_to_a_cst(self):
         codes = _load_data("class_trib")
 
-        self.assertEqual(len(codes), 161)
+        self.assertEqual(len(codes), 179)
 
         for code in codes:
             info = get_class_trib(code)
