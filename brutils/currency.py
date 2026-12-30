@@ -221,13 +221,14 @@ def parse_currency(value: str, precision: int | float = 2) -> float:
     if not digits:
         return 0.0
 
-    # The last separator is the decimal one if few digits come after it.
-    match = re.search(r"[.,]([0-9]*)$", cleaned)
+    # The last separator is the decimal one if few digits come after it. The
+    # punctuation that ends the text does not count: "R$ 10,00." is 10.
+    groups = re.split(r"[.,]", cleaned.rstrip(".,"))
 
-    if match is None:
+    if cleaned == digits:
         decimals = precision
-    elif len(match[1]) <= max(2, precision):
-        decimals = len(match[1])
+    elif len(groups) > 1 and len(groups[-1]) <= max(2, precision):
+        decimals = len(groups[-1])
     else:
         decimals = 0
 
