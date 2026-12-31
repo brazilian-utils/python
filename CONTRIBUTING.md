@@ -69,7 +69,7 @@ Certifique-se de ter o git instalado, seguindo os passos do [tutorial de instala
 Entre na pasta do brutils:
 
 ```bash
-$ cd brutils-python
+$ cd python
 >
 ```
 
@@ -100,9 +100,7 @@ Switched to a new branch '386'
 Crie um [virtualenv][virtualenv] para o brutils e o ative através do comando:
 
 ```shell
-$ make shell
-Spawning shell within ...-py3.x
-emulate bash -c '. .../bin/activate'
+$ eval $(poetry env activate)
 ```
 
 Para testar se o ambiente virtual está ativo corretamente, execute o comando e verifique se a resposta é algo parecido com a seguinte:
@@ -115,7 +113,7 @@ Implementation: CPython
 ...
 ```
 
-**Observação: Você precisa executar `make shell` toda vez que abrir uma nova janela ou aba do terminal.**
+**Observação: Você precisa executar `eval $(poetry env activate)` toda vez que abrir uma nova janela ou aba do terminal.**
 
 Instale as dependências:
 
@@ -352,12 +350,12 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 ### 10. Atualizar READMEs
 
-Atualize os arquivos `brutils-python/README.md` e `brutils-python/README_EN.md` com suas alterações.
+Atualize os arquivos `python/README.md` e `python/README_EN.md` com suas alterações.
 
 Esses arquivos são essenciais para a documentação da biblioteca, ajudando os usuários a entender como utilizar os recursos oferecidos. Portanto, é importante mantê-los sempre atualizados.
 
-- O arquivo brutils-python/README_EN.md contém a documentação em Inglês, e pode usar o conteúdo já descrito na docstring diretamente.
-- O arquivo brutils-python/README.md contém a documentação em Português. Para este, basta traduzir a docstring da função.
+- O arquivo python/README_EN.md contém a documentação em Inglês, e pode usar o conteúdo já descrito na docstring diretamente.
+- O arquivo python/README.md contém a documentação em Português. Para este, basta traduzir a docstring da função.
 
 Se precisar de assistência na tradução para o Português, ferramentas como Google Tradutor ou ChatGPT podem ajudar. Não se preocupe com possíveis erros de tradução, pois sugeriremos ajustes quando necessário.
 
@@ -484,9 +482,9 @@ Total 4 (delta 3), reused 0 (delta 0), pack-reused 0
 remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
 remote:
 remote: Create a pull request for '386' on GitHub by visiting:
-remote:      https://github.com/brazilian-utils/brutils-python/pull/new/386
+remote:      https://github.com/brazilian-utils/python/pull/new/386
 remote:
-To github.com:brazilian-utils/brutils-python.git
+To github.com:brazilian-utils/python.git
  * [new branch]      386 -> 386
 ```
 
@@ -759,10 +757,10 @@ Quando o Deploy via GitHub for concluído, a nova versão também será lançada
 [PyPI][brutils-on-pypi]. Baixe a nova versão do brutils do PyPI e teste se tudo está
 funcionando conforme o esperado.
 
-[brutils-issues]: https://github.com/brazilian-utils/brutils-python/issues
+[brutils-issues]: https://github.com/brazilian-utils/python/issues
 [brutils-on-pypi]: https://pypi.org/project/brutils/
-[brutils-releases]: https://github.com/brazilian-utils/brutils-python/releases
-[changelog]: https://github.com/brazilian-utils/brutils-python/blob/main/CHANGELOG.md
+[brutils-releases]: https://github.com/brazilian-utils/python/releases
+[changelog]: https://github.com/brazilian-utils/python/blob/main/CHANGELOG.md
 [creating-releases]: https://docs.github.com/pt/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release
 [docstring-definition]: https://www.python.org/dev/peps/pep-0257/#what-is-a-docstring
 [github-cloning]: https://docs.github.com/pt/repositories/creating-and-managing-repositories/cloning-a-repository
@@ -775,6 +773,6 @@ funcionando conforme o esperado.
 [keep-a-changelog]: https://keepachangelog.com/en/1.0.0/
 [poetry]: https://python-poetry.org/docs/#installation
 [python]: https://www.python.org/downloads/
-[release-pr-example]: https://github.com/brazilian-utils/brutils-python/pull/326
+[release-pr-example]: https://github.com/brazilian-utils/python/pull/326
 [semantic-versioning]: https://semver.org/lang/pt-BR/
 [virtualenv]: https://virtualenv.pypa.io/en/latest/
