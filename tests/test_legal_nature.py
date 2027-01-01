@@ -21,7 +21,9 @@ from brutils.legal_nature import (
 class TestNaturezaJuridica(TestCase):
     def test_is_valid_non_string(self):
         # When input is not string, returns False
-        self.assertIs(is_valid(1234), False)
+        self.assertIs(is_valid(206.2), False)
+        self.assertIs(is_valid(-2062), False)
+        self.assertIs(is_valid(True), False)
         self.assertIs(is_valid(None), False)
         self.assertIs(is_valid([]), False)
         self.assertIs(is_valid({}), False)
@@ -33,6 +35,13 @@ class TestNaturezaJuridica(TestCase):
         self.assertIs(is_valid("20623"), False)
         self.assertIs(is_valid("abcd"), False)
         self.assertIs(is_valid("---"), False)
+        self.assertIs(is_valid("2062a"), False)
+        self.assertIs(is_valid("20-62"), False)
+        self.assertIs(is_valid("206_2"), False)
+
+    def test_is_valid_integer(self):
+        self.assertIs(is_valid(2062), True)
+        self.assertIs(is_valid(1234), False)
 
     def test_is_valid_formats_hyphen_and_plain(self):
         # Accept both "NNNN" and "NNN-N" formats

@@ -12,6 +12,10 @@ class TestEmailValidation(TestCase):
             "test.email@mydomain.co.uk",
             "johndoe@sub.domain.example",
             "f99999999@place.university-campus.ac.in",
+            "User_+-1'x@Example.COM",
+            "a" * 64 + "@example.com",
+            "user@" + "a" * 63 + ".com",
+            "user@example.xn--p1ai",
         ]
         for email in valid_emails:
             try:
@@ -31,6 +35,17 @@ class TestEmailValidation(TestCase):
             "user@.incomplete",
             "user@inva!id.com",
             "user@missing-tld.",
+            "joao..ninguem@gmail.com",
+            "joao.@gmail.com",
+            "joao%ninguem@gmail.com",
+            "user@example-.com",
+            "user@-example.com",
+            "a" * 65 + "@example.com",
+            "user@" + "a" * 64 + ".com",
+            "user@" + ("a" * 62 + ".") * 4 + "com",
+            "user@example.com\n",
+            "joão@gmail.com",
+            "user@example.c",
         ]
         for email in invalid_emails:
             try:

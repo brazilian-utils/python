@@ -182,31 +182,26 @@ for _code, _description in _load_data("legal_nature").items():
 ############
 
 
-def is_valid(code: str) -> bool:
+def is_valid(code: str | int) -> bool:
     """
-    Check if a string corresponds to a valid *Natureza Jurídica* code.
+    Checks whether a legal nature code exists, including the ones no longer in
+    force. Separators before the last digit are accepted.
 
     Args:
-        code (str): The code to be validated. Accepts either "NNNN" or "NNN-N".
+        code (str or int): The code.
 
     Returns:
-        bool: True if the normalized code exists in the official table, False otherwise.
+        bool: True if it exists, False otherwise.
 
     Example:
-        >>> is_valid("2062")
-        True
         >>> is_valid("206-2")
+        True
+        >>> is_valid(2062)
         True
         >>> is_valid("9999")
         False
-
-    .. note::
-        Validation is based solely on the presence of the code in the
-        official RFB table. It does not verify the current legal status
-        or registration of the entity.
     """
-    normalized = _normalize(code)
-    return normalized in LEGAL_NATURE if normalized else False
+    return get_legal_nature(code) is not None
 
 
 def get_description(code: str) -> Optional[str]:

@@ -1,5 +1,12 @@
 import re
-from decimal import ROUND_DOWN, Decimal, InvalidOperation
+from decimal import (
+    MAX_PREC,
+    ROUND_DOWN,
+    ROUND_HALF_UP,
+    Decimal,
+    InvalidOperation,
+    localcontext,
+)
 
 from num2words import num2words
 
@@ -11,49 +18,59 @@ MAX_PRECISION = 20
 
 
 def format_currency(
-    value: float | int | str | Decimal,
-    symbol: bool = True,
+    value: float | int | str | Decimal | None,
+    symbol: bool = False,
     precision: int | float = 2,
-) -> str | None:
+) -> str:
     """
-    Format a numeric value as Brazilian currency (R$).
+    Formats an amount in reais.
 
     Args:
-        value: The numeric value to format. Accepts float, int, str, or Decimal.
-        symbol: Whether to add the R$ symbol. Defaults to True.
-        precision: The number of decimal places, from 0 to 20. Defaults to 2.
+        value (float, int, str or Decimal): The amount. A string can be in the
+            Brazilian or in the English format. None is zero.
+        symbol (bool, optional): Whether to add "R$". Defaults to False.
+        precision (int, optional): The number of decimal places, from 0 to 20.
+            Defaults to 2.
 
     Returns:
-        Formatted currency string (e.g., "R$ 1.234,56") or None if invalid.
+        str: The formatted amount, "" if it is not a finite number.
 
     Example:
-        >>> format_currency(1234.56)
-        'R$ 1.234,56'
-        >>> format_currency(0)
-        'R$ 0,00'
-        >>> format_currency(-9876.54)
-        'R$ -9.876,54'
-        >>> format_currency(1234.5, symbol=False, precision=3)
+        >>> format_currency(1259.03)
+        '1.259,03'
+        >>> format_currency(-1259.03, symbol=True)
+        '-R$ 1.259,03'
+        >>> format_currency("R$ 1.234,5", precision=3)
         '1.234,500'
-        >>> format_currency("invalid")
-        None
     """
     precision = _clamp_precision(precision)
 
-    try:
-        rounded_value = f"{Decimal(value):,.{precision}f}"
-    except (InvalidOperation, TypeError, ValueError):
-        return None
+    if isinstance(value, str):
+        value = _parse_decimal(value, 0, max(DEFAULT_PRECISION, precision))
+    elif value is None:
+        value = 0
+
+    if not isinstance(value, (int, float, Decimal)) or not _is_finite(value):
+        return ""
+
+    with localcontext() as context:
+        # The default precision, 28 digits, is not enough for every float.
+        context.prec = MAX_PREC
+        context.rounding = ROUND_HALF_UP
+        # A float counts as it is written: 1.005 is not 1.00499999999999989...
+        exact_value = Decimal(
+            repr(value) if isinstance(value, float) else value
+        )
+        rounded_value = f"{exact_value:,.{precision}f}"
 
     # A negative value that rounds to zero has no sign
-    if re.fullmatch("-[0.,]+", rounded_value):
-        rounded_value = rounded_value[1:]
-
-    formatted_value = (
-        rounded_value.replace(",", "_").replace(".", ",").replace("_", ".")
+    sign = "-" if value < 0 and re.search("[1-9]", rounded_value) else ""
+    prefix = "R$ " if symbol else ""
+    amount = rounded_value.lstrip("-").translate(
+        str.maketrans({",": ".", ".": ","})
     )
 
-    return f"R$ {formatted_value}" if symbol else formatted_value
+    return f"{sign}{prefix}{amount}"
 
 
 def convert_real_to_text(amount: Decimal | float | int | str) -> str | None:
@@ -213,6 +230,24 @@ def parse_currency(value: str, precision: int | float = 2) -> float:
         return 0.0
 
     precision = _clamp_precision(precision)
+
+    return _parse_decimal(value, precision, max(DEFAULT_PRECISION, precision))
+
+
+def _parse_decimal(value: str, minor_units: int, max_decimals: int) -> float:
+    """
+    Read a number in the Brazilian or in the English format.
+
+    Args:
+        value (str): The text.
+        minor_units (int): The number of decimal places of a text without
+            separators.
+        max_decimals (int): The last separator is a thousands one if more
+            digits than this come after it.
+
+    Returns:
+        float: The number, 0.0 if the text has no digits.
+    """
     # A minus sign counts only before the first digit.
     sign = -1 if "-" in re.split(r"[0-9]", value, maxsplit=1)[0] else 1
     cleaned = re.sub(r"[^0-9.,]", "", value)
@@ -221,13 +256,12 @@ def parse_currency(value: str, precision: int | float = 2) -> float:
     if not digits:
         return 0.0
 
-    # The last separator is the decimal one if few digits come after it. The
-    # punctuation that ends the text does not count: "R$ 10,00." is 10.
+    # The punctuation that ends the text does not count: "R$ 10,00." is 10.
     groups = re.split(r"[.,]", cleaned.rstrip(".,"))
 
     if cleaned == digits:
-        decimals = precision
-    elif len(groups) > 1 and len(groups[-1]) <= max(2, precision):
+        decimals = minor_units
+    elif len(groups) > 1 and len(groups[-1]) <= max_decimals:
         decimals = len(groups[-1])
     else:
         decimals = 0
