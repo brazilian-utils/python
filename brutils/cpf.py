@@ -1,7 +1,13 @@
 import re
 from random import randint
 
-from brutils._internals import SEPARATORS, _apply_mask, _only_digits
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _is_ascii_digits,
+    _is_repeated,
+    _only_digits,
+)
 from brutils.schemas.cpf import CpfInfo
 
 CPF_REGEX = re.compile(SEPARATORS.join(["[0-9]{3}"] * 3 + ["[0-9]{2}"]))
@@ -121,7 +127,7 @@ def format_cpf(
         >>> format_cpf("55550207753")
         '555.502.077-53'
     """
-    if pad and isinstance(cpf, str) and cpf.isdigit():
+    if pad and _is_ascii_digits(cpf):
         cpf = cpf.zfill(11)
 
     if not is_valid(cpf):
@@ -204,7 +210,7 @@ def is_valid(cpf: str) -> bool:
         True
     """
 
-    return isinstance(cpf, str) and validate(cpf)
+    return _is_ascii_digits(cpf) and validate(cpf)
 
 
 def generate(uf: str | None = None) -> str:
@@ -227,14 +233,23 @@ def generate(uf: str | None = None) -> str:
         "52837606855"
     """
 
-    base = str(randint(1, 999999998)).zfill(9)
     state = uf.strip().upper() if isinstance(uf, str) else None
+    fiscal_region = next(
+        (
+            region
+            for region, states in STATES_BY_FISCAL_REGION.items()
+            if state in states
+        ),
+        "",
+    )
+    length = 9 - len(fiscal_region)
 
-    for fiscal_region, states in STATES_BY_FISCAL_REGION.items():
-        if state in states:
-            base = str(randint(1, 99999998)).zfill(8) + fiscal_region
+    while True:
+        base = str(randint(1, 10**length - 2)).zfill(length) + fiscal_region
 
-    return base + _checksum(base)
+        # A CPF with every digit the same is not valid.
+        if not _is_repeated(base):
+            return base + _checksum(base)
 
 
 def get_cpf_info(cpf: str) -> CpfInfo | None:

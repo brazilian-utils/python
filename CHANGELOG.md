@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Cálculo do dígito verificador em `is_valid_legal_process` e `generate_legal_process`, que rejeitava números de processo reais e gerava números inválidos [#785](https://github.com/brazilian-utils/python/pull/785)
+- `generate_cpf` podia gerar um CPF com todos os dígitos iguais, que `is_valid_cpf` recusa [#830](https://github.com/brazilian-utils/python/pull/830)
+- `is_valid_cpf`, `is_valid_pis` e `is_valid_voter_id` geravam `ValueError` ou aceitavam dígitos que não são de 0 a 9, como `²` e `٠` [#830](https://github.com/brazilian-utils/python/pull/830)
 
 ## [2.5.0] - 2026-06-30
 
