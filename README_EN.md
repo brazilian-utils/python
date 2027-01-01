@@ -76,6 +76,17 @@ False
   - [remove\_symbols\_phone](#remove_symbols_phone)
   - [remove\_international\_dialing\_code](#remove_international_dialing_code)
   - [generate\_phone](#generate_phone)
+  - [parse_phone](#parse_phone)
+  - [is_valid_landline_phone](#is_valid_landline_phone)
+  - [is_valid_mobile_phone](#is_valid_mobile_phone)
+  - [is_valid_service_phone](#is_valid_service_phone)
+- [Pix Key](#pix-key)
+  - [is_valid_pix_key](#is_valid_pix_key)
+  - [get_pix_key_info](#get_pix_key_info)
+- [Pix Payload](#pix-payload)
+  - [generate_pix_payload](#generate_pix_payload)
+  - [is_valid_pix_payload](#is_valid_pix_payload)
+  - [get_pix_payload_info](#get_pix_payload_info)
 - [Email](#email)
   - [is\_valid\_email](#is_valid_email)
 - [CNH](#cnh)
@@ -929,6 +940,243 @@ Example:
 "1899115895"
 >>> generate_phone("landline")
 "5535317900"
+```
+
+### parse_phone
+
+Removes the formatting characters of a phone number and returns only the
+digits, up to 11.
+
+The country code is removed too.
+
+Args:
+
+- phone (str or int): The phone number.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_phone
+>>> parse_phone("+55 (11) 98888-7777")
+'11988887777'
+```
+
+### is_valid_landline_phone
+
+Checks whether a phone number is a valid Brazilian landline number.
+
+Unlike is_valid_phone, it accepts formatted numbers and the country code, and
+checks if the DDD exists.
+
+Args:
+
+- phone (str): The phone number.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_landline_phone
+>>> is_valid_landline_phone("(11) 3000-0000")
+True
+>>> is_valid_landline_phone("(20) 3000-0000")
+False
+```
+
+### is_valid_mobile_phone
+
+Checks whether a phone number is a valid Brazilian mobile number.
+
+Unlike is_valid_phone, it accepts formatted numbers and the country code, and
+checks if the DDD exists.
+
+Args:
+
+- phone (str): The phone number.
+- version (int, optional): 1 (default), or 2 to refuse the satellite numbers,
+  which start with 700.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_mobile_phone
+>>> is_valid_mobile_phone("+55 11 98765-4321")
+True
+>>> is_valid_mobile_phone("(11) 3000-0000")
+False
+```
+
+### is_valid_service_phone
+
+Checks whether a phone number is a valid Brazilian service number.
+
+Service numbers are 0800 and similar, 4004 and 3003, and public utility codes
+such as 190.
+
+Args:
+
+- phone (str): The phone number.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_service_phone
+>>> is_valid_service_phone("0800 123 4567")
+True
+>>> is_valid_service_phone("190")
+True
+>>> is_valid_service_phone("(11) 3000-0000")
+False
+```
+
+## Pix Key
+
+### is_valid_pix_key
+
+Validates a Pix key against the DICT key formats.
+
+Args:
+
+- pix_key (str): The Pix key.
+- accept (list[str], optional): The types of key to accept: "cpf", "cnpj",
+  "email", "phone" and "evp" (random key). Accepts all by default.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_pix_key
+>>> is_valid_pix_key("123.456.789-09")
+True
+>>> is_valid_pix_key("123.456.789-09", accept=["email"])
+False
+```
+
+### get_pix_key_info
+
+Identifies the type of a Pix key and returns the key in canonical form.
+
+Args:
+
+- pix_key (str): The Pix key.
+
+Returns:
+
+- PixKeyInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_pix_key_info
+>>> get_pix_key_info("(11) 98765-4321")
+{'type': 'phone', 'value': '+5511987654321'}
+```
+
+## Pix Payload
+
+### generate_pix_payload
+
+Generates the payload of a Pix BR Code, the string behind a Pix QR Code and
+behind "Pix copia e cola".
+
+Args:
+
+- merchant_name (str, optional): The name of the receiver, cut at 25
+  characters.
+- merchant_city (str, optional): The city of the receiver, cut at 15
+  characters.
+- key (str, optional): The Pix key, for a static payload.
+- url (str, optional): The URL of the charge, without "https://", for a dynamic
+  payload. Give either this or the key.
+- amount (float or Decimal, optional): The amount in reais. The payer chooses
+  it if absent. Only with a key.
+- txid (str, optional): The identifier of the charge, with up to 25 letters and
+  digits. Only with a key.
+- description (str, optional): A message to the payer.
+
+Returns:
+
+- str or None: The payload ("copia e cola"), or None if a parameter is invalid.
+
+Example:
+
+```python
+>>> from brutils import generate_pix_payload
+>>> generate_pix_payload(
+...     "Fulano de Tal",
+...     "BRASILIA",
+...     key="123e4567-e12b-12d1-a456-426655440000",
+... )
+('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano '
+ 'de Tal6008BRASILIA62070503***63041D3D')
+```
+
+### is_valid_pix_payload
+
+Validates a Pix BR Code payload, the string behind a Pix QR Code and behind
+"Pix copia e cola".
+
+Args:
+
+- pix_payload (str): The payload.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_pix_payload
+>>> is_valid_pix_payload(
+...     "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D",
+... )
+True
+```
+
+### get_pix_payload_info
+
+Splits a Pix BR Code payload, the string behind a Pix QR Code and behind "Pix
+copia e cola", into its fields.
+
+Args:
+
+- pix_payload (str): The payload.
+
+Returns:
+
+- PixPayloadInfo or None: The data, or None if the value is invalid or not
+  found.
+
+Example:
+
+```python
+>>> from brutils import get_pix_payload_info
+>>> get_pix_payload_info(
+...     "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D",
+... )
+{'merchant_name': 'Fulano de Tal',
+ 'merchant_city': 'BRASILIA',
+ 'point_of_initiation': 'static',
+ 'key': '123e4567-e12b-12d1-a456-426655440000'}
 ```
 
 ## Email

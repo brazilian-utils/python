@@ -75,6 +75,17 @@ False
   - [remove\_symbols\_phone](#remove_symbols_phone)
   - [remove\_international\_dialing\_code](#remove_international_dialing_code)
   - [generate\_phone](#generate_phone)
+  - [parse_phone](#parse_phone)
+  - [is_valid_landline_phone](#is_valid_landline_phone)
+  - [is_valid_mobile_phone](#is_valid_mobile_phone)
+  - [is_valid_service_phone](#is_valid_service_phone)
+- [Chave Pix](#chave-pix)
+  - [is_valid_pix_key](#is_valid_pix_key)
+  - [get_pix_key_info](#get_pix_key_info)
+- [Pix Copia e Cola](#pix-copia-e-cola)
+  - [generate_pix_payload](#generate_pix_payload)
+  - [is_valid_pix_payload](#is_valid_pix_payload)
+  - [get_pix_payload_info](#get_pix_payload_info)
 - [Email](#email)
   - [is\_valid\_email](#is_valid_email)
 - [Data](#date)
@@ -910,6 +921,245 @@ Exemplo:
 "1899115895"
 >>> generate_phone("landline")
 "5535317900"
+```
+
+### parse_phone
+
+Remove os caracteres de formatação de um telefone e retorna só os dígitos, até
+11.
+
+O código do país também é removido.
+
+Argumentos:
+
+- phone (str ou int): O número de telefone.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_phone
+>>> parse_phone("+55 (11) 98888-7777")
+'11988887777'
+```
+
+### is_valid_landline_phone
+
+Verifica se um número de telefone é um fixo brasileiro válido.
+
+Diferente de is_valid_phone, aceita números formatados e com o código do país,
+e confere se o DDD existe.
+
+Argumentos:
+
+- phone (str): O número de telefone.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_landline_phone
+>>> is_valid_landline_phone("(11) 3000-0000")
+True
+>>> is_valid_landline_phone("(20) 3000-0000")
+False
+```
+
+### is_valid_mobile_phone
+
+Verifica se um número de telefone é um celular brasileiro válido.
+
+Diferente de is_valid_phone, aceita números formatados e com o código do país,
+e confere se o DDD existe.
+
+Argumentos:
+
+- phone (str): O número de telefone.
+- version (int, opcional): 1 (padrão), ou 2 para recusar os números de
+  satélite, que começam com 700.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_mobile_phone
+>>> is_valid_mobile_phone("+55 11 98765-4321")
+True
+>>> is_valid_mobile_phone("(11) 3000-0000")
+False
+```
+
+### is_valid_service_phone
+
+Verifica se um número de telefone é um número de serviço brasileiro válido.
+
+Números de serviço são 0800 e similares, 4004 e 3003, e códigos de utilidade
+pública, como 190.
+
+Argumentos:
+
+- phone (str): O número de telefone.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_service_phone
+>>> is_valid_service_phone("0800 123 4567")
+True
+>>> is_valid_service_phone("190")
+True
+>>> is_valid_service_phone("(11) 3000-0000")
+False
+```
+
+## Chave Pix
+
+### is_valid_pix_key
+
+Valida uma chave Pix de acordo com os formatos de chave do DICT.
+
+Argumentos:
+
+- pix_key (str): A chave Pix.
+- accept (list[str], opcional): Os tipos de chave aceitos: "cpf", "cnpj",
+  "email", "phone" e "evp" (chave aleatória). Aceita todos por padrão.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_pix_key
+>>> is_valid_pix_key("123.456.789-09")
+True
+>>> is_valid_pix_key("123.456.789-09", accept=["email"])
+False
+```
+
+### get_pix_key_info
+
+Identifica o tipo de uma chave Pix e retorna a chave na forma canônica.
+
+Argumentos:
+
+- pix_key (str): A chave Pix.
+
+Retorna:
+
+- PixKeyInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_pix_key_info
+>>> get_pix_key_info("(11) 98765-4321")
+{'type': 'phone', 'value': '+5511987654321'}
+```
+
+## Pix Copia e Cola
+
+### generate_pix_payload
+
+Gera o payload de um BR Code Pix, a string por trás de um QR Code Pix e do Pix
+copia e cola.
+
+Argumentos:
+
+- merchant_name (str, opcional): O nome de quem recebe, cortado em 25
+  caracteres.
+- merchant_city (str, opcional): A cidade de quem recebe, cortada em 15
+  caracteres.
+- key (str, opcional): A chave Pix, para um payload estático.
+- url (str, opcional): A URL da cobrança, sem "https://", para um payload
+  dinâmico. Informe esta ou a chave.
+- amount (float ou Decimal, opcional): O valor em reais. Se ausente, quem paga
+  escolhe. Só com chave.
+- txid (str, opcional): O identificador da cobrança, com até 25 letras e
+  dígitos. Só com chave.
+- description (str, opcional): Uma mensagem para quem paga.
+
+Retorna:
+
+- str ou None: O payload ("copia e cola"), ou None se algum parâmetro for
+  inválido.
+
+Exemplo:
+
+```python
+>>> from brutils import generate_pix_payload
+>>> generate_pix_payload(
+...     "Fulano de Tal",
+...     "BRASILIA",
+...     key="123e4567-e12b-12d1-a456-426655440000",
+... )
+('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano '
+ 'de Tal6008BRASILIA62070503***63041D3D')
+```
+
+### is_valid_pix_payload
+
+Valida o payload de um BR Code Pix, a string por trás de um QR Code Pix e do
+Pix copia e cola.
+
+Argumentos:
+
+- pix_payload (str): O payload.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_pix_payload
+>>> is_valid_pix_payload(
+...     "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D",
+... )
+True
+```
+
+### get_pix_payload_info
+
+Decompõe o payload de um BR Code Pix, a string por trás de um QR Code Pix e do
+Pix copia e cola, em seus campos.
+
+Argumentos:
+
+- pix_payload (str): O payload.
+
+Retorna:
+
+- PixPayloadInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_pix_payload_info
+>>> get_pix_payload_info(
+...     "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D",
+... )
+{'merchant_name': 'Fulano de Tal',
+ 'merchant_city': 'BRASILIA',
+ 'point_of_initiation': 'static',
+ 'key': '123e4567-e12b-12d1-a456-426655440000'}
 ```
 
 ## Email

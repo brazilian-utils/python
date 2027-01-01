@@ -216,11 +216,15 @@ from brutils.passport import remove_symbols as remove_symbols_passport
 # Phone Imports
 from brutils.phone import (
     format_phone,
+    is_valid_landline_phone,
+    is_valid_mobile_phone,
+    is_valid_service_phone,
     remove_international_dialing_code,
     remove_symbols_phone,
 )
 from brutils.phone import generate as generate_phone
 from brutils.phone import is_valid as is_valid_phone
+from brutils.phone import parse as parse_phone
 
 # PIS Imports
 from brutils.pis import format_pis
@@ -228,6 +232,15 @@ from brutils.pis import generate as generate_pis
 from brutils.pis import is_valid as is_valid_pis
 from brutils.pis import parse as parse_pis
 from brutils.pis import remove_symbols as remove_symbols_pis
+
+# Pix Key Imports
+from brutils.pix_key import get_pix_key_info
+from brutils.pix_key import is_valid as is_valid_pix_key
+
+# Pix Payload Imports
+from brutils.pix_payload import generate as generate_pix_payload
+from brutils.pix_payload import get_pix_payload_info
+from brutils.pix_payload import is_valid as is_valid_pix_payload
 
 # Registro Profissional Imports
 from brutils.registro_profissional import (
@@ -345,6 +358,17 @@ __all__ = [
     "remove_symbols_phone",
     "generate_phone",
     "is_valid_phone",
+    "parse_phone",
+    "is_valid_landline_phone",
+    "is_valid_mobile_phone",
+    "is_valid_service_phone",
+    # Pix Key
+    "is_valid_pix_key",
+    "get_pix_key_info",
+    # Pix Payload
+    "generate_pix_payload",
+    "is_valid_pix_payload",
+    "get_pix_payload_info",
     # PIS
     "format_pis",
     "generate_pis",
