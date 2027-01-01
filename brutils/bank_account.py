@@ -72,8 +72,11 @@ def is_valid(
         >>> is_valid("001", "1584", "00210169", "7")
         False
     """
-    if not all(
-        isinstance(value, str) for value in (bank_code, agency, account, digit)
+    if (
+        not isinstance(bank_code, str)
+        or not isinstance(agency, str)
+        or not isinstance(account, str)
+        or not isinstance(digit, str)
     ):
         return False
 
