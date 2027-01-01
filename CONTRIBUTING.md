@@ -708,6 +708,16 @@ Cada script baixa a fonte, confere o formato e a quantidade de registros e só e
 | ------ | -------- | ----- |
 | `legal_nature` | `legal_nature.json` | [IBGE/CONCLA](https://concla.ibge.gov.br/estrutura/natjur-estrutura/natureza-juridica-2021) |
 | `bank` | `banks.json` | [Banco Central](https://www.bcb.gov.br/estabilidadefinanceira/participantesstr) |
+| `cbo` | `cbo.json` | [MTE](https://cbo.mte.gov.br/cbosite/pages/downloads.jsf) |
+| `cest` | `cest.json`, `cest_segments.json` | [CONFAZ](https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18) |
+| `cfop` | `cfop.json` | [CONFAZ](https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_1-6.24) |
+| `cid10` | `cid10.json` | [DATASUS](http://www2.datasus.gov.br/cid10/V2008/descrcsv.htm) |
+| `cnae` | `cnae.json` | [IBGE](https://servicodados.ibge.gov.br/api/docs/CNAE?versao=2) |
+| `nbs` | `nbs.json` | [MDIC](https://www.gov.br/mdic/pt-br/assuntos/sdic/comercio-e-servicos/nbs-nomenclatura-brasileira-de-servicos) |
+| `ncm` | `ncm.json` | [Siscomex](https://portalunico.siscomex.gov.br/classif/) |
+| `service_item` | `service_item.json` | [NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual) |
+
+A tabela da CBO só pode ser baixada depois de um reCAPTCHA, então fica em `scripts/data`. As instruções para atualizá-la estão em `scripts/cbo.py`.
 
 ## Lançar uma Nova Versão
 

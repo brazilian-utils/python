@@ -178,6 +178,43 @@ False
   - [get_legal_nature](#get_legal_nature)
   - [get_legal_natures_by_category](#get_legal_natures_by_category)
   - [generate_legal_nature](#generate_legal_nature)
+- [CBO](#cbo)
+  - [format_cbo](#format_cbo)
+  - [parse_cbo](#parse_cbo)
+  - [is_valid_cbo](#is_valid_cbo)
+  - [get_cbo](#get_cbo)
+- [CEST](#cest)
+  - [format_cest](#format_cest)
+  - [parse_cest](#parse_cest)
+  - [is_valid_cest](#is_valid_cest)
+  - [get_cest](#get_cest)
+- [CFOP](#cfop)
+  - [format_cfop](#format_cfop)
+  - [parse_cfop](#parse_cfop)
+  - [is_valid_cfop](#is_valid_cfop)
+  - [get_cfop](#get_cfop)
+- [CID-10](#cid-10)
+  - [format_cid10](#format_cid10)
+  - [parse_cid10](#parse_cid10)
+  - [is_valid_cid10](#is_valid_cid10)
+  - [get_cid10](#get_cid10)
+- [CNAE](#cnae)
+  - [format_cnae](#format_cnae)
+  - [parse_cnae](#parse_cnae)
+  - [is_valid_cnae](#is_valid_cnae)
+  - [get_cnae](#get_cnae)
+- [NBS](#nbs)
+  - [format_nbs](#format_nbs)
+  - [parse_nbs](#parse_nbs)
+  - [is_valid_nbs](#is_valid_nbs)
+  - [get_nbs](#get_nbs)
+- [NCM](#ncm)
+  - [format_ncm](#format_ncm)
+  - [parse_ncm](#parse_ncm)
+  - [is_valid_ncm](#is_valid_ncm)
+- [Service List](#service-list)
+  - [is_valid_service_item](#is_valid_service_item)
+  - [get_service_item](#get_service_item)
 - [Passport](#passport)
   - [is_valid_passport](#is_valid_passport)
   - [format_passport](#format_passport)
@@ -2779,6 +2816,644 @@ Example:
 >>> from brutils import generate_legal_nature
 >>> generate_legal_nature()
 "2062"
+```
+
+## CBO
+
+### format_cbo
+
+Formats a CBO code with the mask `NNNN-NN`.
+
+Args:
+
+- cbo (str or int): The CBO code.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cbo
+>>> format_cbo("212405")
+'2124-05'
+```
+
+### parse_cbo
+
+Removes the formatting characters of a CBO code and returns only the digits.
+
+Args:
+
+- cbo (str or int): The CBO code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cbo
+>>> parse_cbo("2124-05")
+'212405'
+```
+
+### is_valid_cbo
+
+Checks whether a CBO code exists in the official CBO 2002 table.
+
+Args:
+
+- cbo (str or int): The CBO code.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_cbo
+>>> is_valid_cbo("2124-05")
+True
+>>> is_valid_cbo("0000-00")
+False
+```
+
+### get_cbo
+
+Looks up a CBO code in the official CBO 2002 table.
+
+Args:
+
+- cbo (str or int): The CBO code.
+
+Returns:
+
+- Cbo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cbo
+>>> get_cbo("2124-05")
+{'code': '212405',
+ 'description': 'Analista de desenvolvimento de sistemas'}
+```
+
+## CEST
+
+### format_cest
+
+Formats a CEST as `NN.NNN.NN`.
+
+Args:
+
+- cest (str or int): The CEST.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cest
+>>> format_cest("0100100")
+'01.001.00'
+```
+
+### parse_cest
+
+Removes the formatting characters of a CEST and returns only the digits.
+
+Args:
+
+- cest (str or int): The CEST.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cest
+>>> parse_cest("01.001.00")
+'0100100'
+```
+
+### is_valid_cest
+
+Checks whether a CEST is in force.
+
+Args:
+
+- cest (str or int): The CEST.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_cest
+>>> is_valid_cest("01.001.00")
+True
+>>> is_valid_cest("99.999.99")
+False
+```
+
+### get_cest
+
+Looks up a CEST in Convênio ICMS 142/18.
+
+Args:
+
+- cest (str or int): The CEST.
+
+Returns:
+
+- Cest or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cest
+>>> get_cest("05.001.00")
+{'code': '0500100', 'description': 'Cimento', 'segment': 'Cimentos'}
+```
+
+## CFOP
+
+### format_cfop
+
+Formats a CFOP code with the mask `N.NNN`.
+
+Args:
+
+- cfop (str or int): The CFOP code.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cfop
+>>> format_cfop("5102")
+'5.102'
+```
+
+### parse_cfop
+
+Removes the formatting characters of a CFOP code and returns only the digits.
+
+Args:
+
+- cfop (str or int): The CFOP code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cfop
+>>> parse_cfop("5.102")
+'5102'
+```
+
+### is_valid_cfop
+
+Checks whether a CFOP code exists in the official table.
+
+Args:
+
+- cfop (str or int): The CFOP code.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_cfop
+>>> is_valid_cfop("5.102")
+True
+>>> is_valid_cfop("5.100")
+False
+```
+
+### get_cfop
+
+Looks up a CFOP code in the official table.
+
+Args:
+
+- cfop (str or int): The CFOP code.
+
+Returns:
+
+- Cfop or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cfop
+>>> get_cfop("5.102")
+{'code': '5102',
+ 'description': 'Venda de mercadoria adquirida ou recebida de '
+                'terceiros, ou qualquer venda de mercadoria '
+                'efetuada pelo MEI com exceção das saídas '
+                'classificadas nos códigos 5.501, 5.502, 5.504 e '
+                '5.505'}
+```
+
+## CID-10
+
+### format_cid10
+
+Formats a CID-10 code.
+
+Args:
+
+- cid10 (str): The CID-10 code.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cid10
+>>> format_cid10("A000")
+'A00.0'
+```
+
+### parse_cid10
+
+Removes the formatting of a CID-10 code.
+
+Args:
+
+- cid10 (str): The CID-10 code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cid10
+>>> parse_cid10("A00.0")
+'A000'
+```
+
+### is_valid_cid10
+
+Checks whether a CID-10 code exists in the official DATASUS tables.
+
+Args:
+
+- cid10 (str): The CID-10 code.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_cid10
+>>> is_valid_cid10("A00.0")
+True
+>>> is_valid_cid10("A00.5")
+False
+```
+
+### get_cid10
+
+Looks up a CID-10 code and returns its official description.
+
+Args:
+
+- cid10 (str): The CID-10 code.
+
+Returns:
+
+- Cid10 or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cid10
+>>> get_cid10("A00.0")
+{'code': 'A000',
+ 'description': 'Cólera devida a Vibrio cholerae 01, biótipo '
+                'cholerae'}
+```
+
+## CNAE
+
+### format_cnae
+
+Formats a CNAE subclass code.
+
+Args:
+
+- cnae (str or int): The CNAE subclass code.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cnae
+>>> format_cnae("6201501")
+'6201-5/01'
+```
+
+### parse_cnae
+
+Removes the formatting characters of a CNAE code and returns only the digits.
+
+Args:
+
+- cnae (str or int): The CNAE subclass code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cnae
+>>> parse_cnae("6201-5/01")
+'6201501'
+```
+
+### is_valid_cnae
+
+Checks whether a CNAE subclass code exists in the official CNAE-Subclasses 2.3
+table.
+
+Args:
+
+- cnae (str or int): The CNAE subclass code.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_cnae
+>>> is_valid_cnae("6201-5/01")
+True
+>>> is_valid_cnae("6201-5/99")
+False
+```
+
+### get_cnae
+
+Looks up a CNAE subclass code in the official CNAE-Subclasses 2.3 table.
+
+Args:
+
+- cnae (str or int): The CNAE subclass code.
+
+Returns:
+
+- Cnae or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cnae
+>>> get_cnae("6201-5/01")
+{'code': '6201501',
+ 'description': 'DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB '
+                'ENCOMENDA'}
+```
+
+## NBS
+
+### format_nbs
+
+Formats an NBS code.
+
+Args:
+
+- nbs (str or int): The NBS code.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_nbs
+>>> format_nbs("101011100")
+'1.0101.11.00'
+```
+
+### parse_nbs
+
+Removes the formatting characters of an NBS code and returns only the digits.
+
+Args:
+
+- nbs (str or int): The NBS code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_nbs
+>>> parse_nbs("1.0101.11.00")
+'101011100'
+```
+
+### is_valid_nbs
+
+Checks whether an NBS code exists in the official NBS 2.0 table.
+
+Args:
+
+- nbs (str or int): The NBS code.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_nbs
+>>> is_valid_nbs("1.0101.11.00")
+True
+>>> is_valid_nbs("9.9999.99.99")
+False
+```
+
+### get_nbs
+
+Looks up an NBS code in the official NBS 2.0 table.
+
+Args:
+
+- nbs (str or int): The NBS code.
+
+Returns:
+
+- Nbs or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_nbs
+>>> get_nbs("1.0101.12.00")
+{'code': '101011200',
+ 'description': 'Serviços de construção de edificações '
+                'residenciais com mais de dois pavimentos'}
+```
+
+## NCM
+
+### format_ncm
+
+Formats an NCM code.
+
+Args:
+
+- ncm (str or int): The NCM code.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_ncm
+>>> format_ncm("84713012")
+'8471.30.12'
+```
+
+### parse_ncm
+
+Removes the formatting characters of an NCM code and returns only the digits.
+
+Args:
+
+- ncm (str or int): The NCM code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_ncm
+>>> parse_ncm("8471.30.12")
+'84713012'
+```
+
+### is_valid_ncm
+
+Checks whether an NCM code exists in the official table.
+
+Args:
+
+- ncm (str or int): The NCM code.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_ncm
+>>> is_valid_ncm("8471.30.12")
+True
+>>> is_valid_ncm("9999.99.99")
+False
+```
+
+## Service List
+
+### is_valid_service_item
+
+Checks whether a value is a subitem in force of the LC 116/2003 service list.
+
+Args:
+
+- service_item (str or int): The service list item, such as "1.01".
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_service_item
+>>> is_valid_service_item("1.01")
+True
+>>> is_valid_service_item("1.99")
+False
+```
+
+### get_service_item
+
+Looks up a subitem of the LC 116/2003 service list.
+
+Args:
+
+- service_item (str or int): The service list item, such as "1.01".
+
+Returns:
+
+- ServiceItem or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_service_item
+>>> get_service_item("1.01")
+{'code': '1.01',
+ 'description': 'Análise e desenvolvimento de sistemas.'}
 ```
 
 ## RENAVAM

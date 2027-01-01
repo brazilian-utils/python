@@ -179,6 +179,43 @@ False
   - [get_legal_nature](#get_legal_nature)
   - [get_legal_natures_by_category](#get_legal_natures_by_category)
   - [generate_legal_nature](#generate_legal_nature)
+- [CBO](#cbo)
+  - [format_cbo](#format_cbo)
+  - [parse_cbo](#parse_cbo)
+  - [is_valid_cbo](#is_valid_cbo)
+  - [get_cbo](#get_cbo)
+- [CEST](#cest)
+  - [format_cest](#format_cest)
+  - [parse_cest](#parse_cest)
+  - [is_valid_cest](#is_valid_cest)
+  - [get_cest](#get_cest)
+- [CFOP](#cfop)
+  - [format_cfop](#format_cfop)
+  - [parse_cfop](#parse_cfop)
+  - [is_valid_cfop](#is_valid_cfop)
+  - [get_cfop](#get_cfop)
+- [CID-10](#cid-10)
+  - [format_cid10](#format_cid10)
+  - [parse_cid10](#parse_cid10)
+  - [is_valid_cid10](#is_valid_cid10)
+  - [get_cid10](#get_cid10)
+- [CNAE](#cnae)
+  - [format_cnae](#format_cnae)
+  - [parse_cnae](#parse_cnae)
+  - [is_valid_cnae](#is_valid_cnae)
+  - [get_cnae](#get_cnae)
+- [NBS](#nbs)
+  - [format_nbs](#format_nbs)
+  - [parse_nbs](#parse_nbs)
+  - [is_valid_nbs](#is_valid_nbs)
+  - [get_nbs](#get_nbs)
+- [NCM](#ncm)
+  - [format_ncm](#format_ncm)
+  - [parse_ncm](#parse_ncm)
+  - [is_valid_ncm](#is_valid_ncm)
+- [Lista de Serviços](#lista-de-serviços)
+  - [is_valid_service_item](#is_valid_service_item)
+  - [get_service_item](#get_service_item)
 - [Passaporte](#passaporte)
   - [is_valid_passport](#is_valid_passport)
   - [format_passport](#format_passport)
@@ -2785,6 +2822,649 @@ Exemplo:
 >>> from brutils import generate_legal_nature
 >>> generate_legal_nature()
 "2062"
+```
+
+## CBO
+
+### format_cbo
+
+Formata um código CBO com a máscara `NNNN-NN`.
+
+Argumentos:
+
+- cbo (str ou int): O código CBO.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cbo
+>>> format_cbo("212405")
+'2124-05'
+```
+
+### parse_cbo
+
+Remove os caracteres de formatação de um código CBO e retorna só os dígitos.
+
+Argumentos:
+
+- cbo (str ou int): O código CBO.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cbo
+>>> parse_cbo("2124-05")
+'212405'
+```
+
+### is_valid_cbo
+
+Verifica se um código CBO existe na tabela oficial CBO 2002.
+
+Argumentos:
+
+- cbo (str ou int): O código CBO.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cbo
+>>> is_valid_cbo("2124-05")
+True
+>>> is_valid_cbo("0000-00")
+False
+```
+
+### get_cbo
+
+Consulta um código CBO na tabela oficial CBO 2002.
+
+Argumentos:
+
+- cbo (str ou int): O código CBO.
+
+Retorna:
+
+- Cbo ou None: Os dados, ou None se o valor for inválido ou não for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_cbo
+>>> get_cbo("2124-05")
+{'code': '212405',
+ 'description': 'Analista de desenvolvimento de sistemas'}
+```
+
+## CEST
+
+### format_cest
+
+Formata um CEST como `NN.NNN.NN`.
+
+Argumentos:
+
+- cest (str ou int): O CEST.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cest
+>>> format_cest("0100100")
+'01.001.00'
+```
+
+### parse_cest
+
+Remove os caracteres de formatação de um CEST e retorna só os dígitos.
+
+Argumentos:
+
+- cest (str ou int): O CEST.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cest
+>>> parse_cest("01.001.00")
+'0100100'
+```
+
+### is_valid_cest
+
+Verifica se um CEST está vigente.
+
+Argumentos:
+
+- cest (str ou int): O CEST.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cest
+>>> is_valid_cest("01.001.00")
+True
+>>> is_valid_cest("99.999.99")
+False
+```
+
+### get_cest
+
+Consulta um CEST no Convênio ICMS 142/18.
+
+Argumentos:
+
+- cest (str ou int): O CEST.
+
+Retorna:
+
+- Cest ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_cest
+>>> get_cest("05.001.00")
+{'code': '0500100', 'description': 'Cimento', 'segment': 'Cimentos'}
+```
+
+## CFOP
+
+### format_cfop
+
+Formata um código CFOP com a máscara `N.NNN`.
+
+Argumentos:
+
+- cfop (str ou int): O código CFOP.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cfop
+>>> format_cfop("5102")
+'5.102'
+```
+
+### parse_cfop
+
+Remove os caracteres de formatação de um código CFOP e retorna só os dígitos.
+
+Argumentos:
+
+- cfop (str ou int): O código CFOP.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cfop
+>>> parse_cfop("5.102")
+'5102'
+```
+
+### is_valid_cfop
+
+Verifica se um código CFOP existe na tabela oficial.
+
+Argumentos:
+
+- cfop (str ou int): O código CFOP.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cfop
+>>> is_valid_cfop("5.102")
+True
+>>> is_valid_cfop("5.100")
+False
+```
+
+### get_cfop
+
+Consulta um código CFOP na tabela oficial.
+
+Argumentos:
+
+- cfop (str ou int): O código CFOP.
+
+Retorna:
+
+- Cfop ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_cfop
+>>> get_cfop("5.102")
+{'code': '5102',
+ 'description': 'Venda de mercadoria adquirida ou recebida de '
+                'terceiros, ou qualquer venda de mercadoria '
+                'efetuada pelo MEI com exceção das saídas '
+                'classificadas nos códigos 5.501, 5.502, 5.504 e '
+                '5.505'}
+```
+
+## CID-10
+
+### format_cid10
+
+Formata um código CID-10.
+
+Argumentos:
+
+- cid10 (str): O código CID-10.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cid10
+>>> format_cid10("A000")
+'A00.0'
+```
+
+### parse_cid10
+
+Remove a formatação de um código CID-10.
+
+Argumentos:
+
+- cid10 (str): O código CID-10.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cid10
+>>> parse_cid10("A00.0")
+'A000'
+```
+
+### is_valid_cid10
+
+Verifica se um código CID-10 existe nas tabelas oficiais do DATASUS.
+
+Argumentos:
+
+- cid10 (str): O código CID-10.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cid10
+>>> is_valid_cid10("A00.0")
+True
+>>> is_valid_cid10("A00.5")
+False
+```
+
+### get_cid10
+
+Consulta um código CID-10 e retorna a descrição oficial.
+
+Argumentos:
+
+- cid10 (str): O código CID-10.
+
+Retorna:
+
+- Cid10 ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_cid10
+>>> get_cid10("A00.0")
+{'code': 'A000',
+ 'description': 'Cólera devida a Vibrio cholerae 01, biótipo '
+                'cholerae'}
+```
+
+## CNAE
+
+### format_cnae
+
+Formata um código de subclasse CNAE.
+
+Argumentos:
+
+- cnae (str ou int): O código de subclasse CNAE.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cnae
+>>> format_cnae("6201501")
+'6201-5/01'
+```
+
+### parse_cnae
+
+Remove os caracteres de formatação de um código CNAE e retorna só os dígitos.
+
+Argumentos:
+
+- cnae (str ou int): O código de subclasse CNAE.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cnae
+>>> parse_cnae("6201-5/01")
+'6201501'
+```
+
+### is_valid_cnae
+
+Verifica se um código de subclasse CNAE existe na tabela oficial
+CNAE-Subclasses 2.3.
+
+Argumentos:
+
+- cnae (str ou int): O código de subclasse CNAE.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cnae
+>>> is_valid_cnae("6201-5/01")
+True
+>>> is_valid_cnae("6201-5/99")
+False
+```
+
+### get_cnae
+
+Consulta um código de subclasse CNAE na tabela oficial CNAE-Subclasses 2.3.
+
+Argumentos:
+
+- cnae (str ou int): O código de subclasse CNAE.
+
+Retorna:
+
+- Cnae ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_cnae
+>>> get_cnae("6201-5/01")
+{'code': '6201501',
+ 'description': 'DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB '
+                'ENCOMENDA'}
+```
+
+## NBS
+
+### format_nbs
+
+Formata um código NBS.
+
+Argumentos:
+
+- nbs (str ou int): O código NBS.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_nbs
+>>> format_nbs("101011100")
+'1.0101.11.00'
+```
+
+### parse_nbs
+
+Remove os caracteres de formatação de um código NBS e retorna só os dígitos.
+
+Argumentos:
+
+- nbs (str ou int): O código NBS.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_nbs
+>>> parse_nbs("1.0101.11.00")
+'101011100'
+```
+
+### is_valid_nbs
+
+Verifica se um código NBS existe na tabela oficial NBS 2.0.
+
+Argumentos:
+
+- nbs (str ou int): O código NBS.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_nbs
+>>> is_valid_nbs("1.0101.11.00")
+True
+>>> is_valid_nbs("9.9999.99.99")
+False
+```
+
+### get_nbs
+
+Consulta um código NBS na tabela oficial NBS 2.0.
+
+Argumentos:
+
+- nbs (str ou int): O código NBS.
+
+Retorna:
+
+- Nbs ou None: Os dados, ou None se o valor for inválido ou não for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_nbs
+>>> get_nbs("1.0101.12.00")
+{'code': '101011200',
+ 'description': 'Serviços de construção de edificações '
+                'residenciais com mais de dois pavimentos'}
+```
+
+## NCM
+
+### format_ncm
+
+Formata um código NCM.
+
+Argumentos:
+
+- ncm (str ou int): O código NCM.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_ncm
+>>> format_ncm("84713012")
+'8471.30.12'
+```
+
+### parse_ncm
+
+Remove os caracteres de formatação de um código NCM e retorna só os dígitos.
+
+Argumentos:
+
+- ncm (str ou int): O código NCM.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_ncm
+>>> parse_ncm("8471.30.12")
+'84713012'
+```
+
+### is_valid_ncm
+
+Verifica se um código NCM existe na tabela oficial.
+
+Argumentos:
+
+- ncm (str ou int): O código NCM.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_ncm
+>>> is_valid_ncm("8471.30.12")
+True
+>>> is_valid_ncm("9999.99.99")
+False
+```
+
+## Lista de Serviços
+
+### is_valid_service_item
+
+Verifica se um valor é um subitem vigente da lista de serviços da LC 116/2003.
+
+Argumentos:
+
+- service_item (str ou int): O subitem da lista de serviços, como "1.01".
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_service_item
+>>> is_valid_service_item("1.01")
+True
+>>> is_valid_service_item("1.99")
+False
+```
+
+### get_service_item
+
+Consulta um subitem da lista de serviços da LC 116/2003.
+
+Argumentos:
+
+- service_item (str ou int): O subitem da lista de serviços, como "1.01".
+
+Retorna:
+
+- ServiceItem ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_service_item
+>>> get_service_item("1.01")
+{'code': '1.01',
+ 'description': 'Análise e desenvolvimento de sistemas.'}
 ```
 
 ## RENAVAM

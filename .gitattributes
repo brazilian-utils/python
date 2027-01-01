@@ -1,0 +1,2 @@
+# Checked against its SHA-256, so its line endings cannot change
+scripts/data/cbo2002-ocupacao.csv -text
