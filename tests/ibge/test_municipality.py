@@ -4,6 +4,8 @@ from unittest import TestCase, main
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
+from brutils import get_municipalities, get_municipalities_by_area_code
+from brutils.data.enums import UF
 from brutils.ibge.municipality import (
     _get_values,
     _is_empty,
@@ -392,6 +394,27 @@ class TestIBGE(TestCase):
 
         self.assertEqual(result1, result2)
         self.assertEqual(result2, result3)
+
+
+class TestMunicipalities(TestCase):
+    def test_invalid(self):
+        for value in ("", "XX", "35", 35, ["SP"], None):
+            self.assertEqual(get_municipalities(value), [])
+
+        for value in ("", "0", "10", "abc", None):
+            self.assertEqual(get_municipalities_by_area_code(value), [])
+
+    def test_state_with_other_case(self):
+        self.assertEqual(get_municipalities(" df "), get_municipalities("DF"))
+
+    def test_get_municipalities(self):
+        municipalities = get_municipalities()
+
+        self.assertEqual(len(municipalities), 5571)
+        self.assertEqual(
+            sum(len(get_municipalities(uf)) for uf in UF.names), 5571
+        )
+        self.assertEqual(get_municipalities("XX"), [])
 
 
 if __name__ == "__main__":

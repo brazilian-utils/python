@@ -112,6 +112,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `is_valid_isbn` [#836](https://github.com/brazilian-utils/python/pull/836)
 - Utilitário `get_isbn_info` [#836](https://github.com/brazilian-utils/python/pull/836)
 - Utilitário `is_valid_vin` [#836](https://github.com/brazilian-utils/python/pull/836)
+- Utilitário `get_area_code_info` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_area_codes_by_state` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_area_code_by_municipality_code` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_municipalities` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_municipalities_by_area_code` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_states` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_states_by_region` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_state_by_ibge_code` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_state_by_cep` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_state_capital` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_timezone_by_state` [#837](https://github.com/brazilian-utils/python/pull/837)
+- Utilitário `get_regions` [#837](https://github.com/brazilian-utils/python/pull/837)
 
 ### Fixed
 

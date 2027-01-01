@@ -1,3 +1,10 @@
+# Area Code Imports
+from brutils.area_code import (
+    get_area_code_by_municipality_code,
+    get_area_code_info,
+    get_area_codes_by_state,
+)
+
 # Bank Imports
 from brutils.bank import get_bank_by_code, get_bank_by_ispb, get_banks
 
@@ -124,12 +131,21 @@ from brutils.iban import parse as parse_iban
 # IBGE Imports
 from brutils.ibge.municipality import (
     get_code_by_municipality_name,
+    get_municipalities,
+    get_municipalities_by_area_code,
     get_municipality_by_code,
 )
 from brutils.ibge.uf import (
     convert_code_to_uf,
     convert_name_to_uf,
     convert_uf_to_name,
+    get_regions,
+    get_state_by_cep,
+    get_state_by_ibge_code,
+    get_state_capital,
+    get_states,
+    get_states_by_region,
+    get_timezone_by_state,
 )
 
 # IE Imports
@@ -369,6 +385,19 @@ __all__ = [
     "convert_uf_to_name",
     "get_code_by_municipality_name",
     "get_municipality_by_code",
+    "get_municipalities",
+    "get_municipalities_by_area_code",
+    "get_states",
+    "get_states_by_region",
+    "get_state_by_ibge_code",
+    "get_state_by_cep",
+    "get_state_capital",
+    "get_timezone_by_state",
+    "get_regions",
+    # Area Code
+    "get_area_code_info",
+    "get_area_codes_by_state",
+    "get_area_code_by_municipality_code",
     # Date Utils
     "is_holiday",
     "convert_date_to_text",
