@@ -90,6 +90,14 @@ def _pad_code(value: str | int, length: int) -> str:
     return code.zfill(length) if re.fullmatch(r"[0-9]+", code) else code
 
 
+def _is_ascii_digits(value: object) -> bool:
+    """
+    Tell whether a value is a string made only of 0-9. str.isdigit() alone also
+    takes "²" and the digits of other alphabets.
+    """
+    return isinstance(value, str) and value.isascii() and value.isdigit()
+
+
 def _is_repeated(value: str) -> bool:
     """Tell whether every character of a value is the same."""
     return len(set(value)) == 1

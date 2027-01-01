@@ -79,6 +79,13 @@ class TestFormatPISOptions(TestCase):
         self.assertIsNone(format_pis("19"))
         self.assertEqual(format_pis("19", pad=True), "000.00000.01-9")
 
+    def test_refuses_digits_that_are_not_ascii(self):
+        for digit in ("²", "٠", "１"):
+            for value in (digit, f"{digit}0100", f"{digit}5984775363"):
+                self.assertIs(is_valid(value), False)
+                self.assertIsNone(format_pis(value))
+                self.assertIsNone(format_pis(value, pad=True))
+
     def test_obfuscate(self):
         self.assertEqual(
             format_pis("55984775363", obfuscate=True), "***.84775.36-*"

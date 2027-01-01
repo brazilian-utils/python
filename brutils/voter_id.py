@@ -1,7 +1,12 @@
 import re
 from random import randint
 
-from brutils._internals import SEPARATORS, _apply_mask, _only_digits
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _is_ascii_digits,
+    _only_digits,
+)
 from brutils.schemas.voter_id import VoterIdInfo
 
 VOTER_ID_LENGTH = 12
@@ -60,11 +65,7 @@ def is_valid(voter_id: str) -> bool:
     """
 
     # ensure voter_id only contains numerical characters and has a valid length
-    if (
-        not isinstance(voter_id, str)
-        or not voter_id.isdigit()
-        or not _is_length_valid(voter_id)
-    ):
+    if not _is_ascii_digits(voter_id) or not _is_length_valid(voter_id):
         return False
 
     # the voter id is composed of 3 parts, in this order:
@@ -301,7 +302,7 @@ def format_voter_id(
         >>> format_voter_id("163204010922")
         '1632 0401 09 22'
     """
-    if pad and isinstance(voter_id, str) and voter_id.isdigit():
+    if pad and _is_ascii_digits(voter_id):
         voter_id = voter_id.zfill(12)
 
     if not is_valid(voter_id):
