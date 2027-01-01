@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from brutils._internals import _load_data, _only_alphanumeric, _only_digits
 from brutils.schemas.bank import Bank
@@ -71,7 +72,7 @@ def get_bank_by_ispb(ispb: str | int) -> Bank | None:
 
 
 @lru_cache(maxsize=None)
-def _index(key: str) -> dict[str, Bank]:
+def _index(key: Literal["code", "ispb"]) -> dict[str, Bank]:
     """
     Index the banks by one of their fields. The first bank of the list wins.
 
@@ -84,7 +85,7 @@ def _index(key: str) -> dict[str, Bank]:
     return {bank[key]: bank for bank in reversed(get_banks())}
 
 
-def _find(key: str, value: str) -> Bank | None:
+def _find(key: Literal["code", "ispb"], value: str) -> Bank | None:
     """
     Find a bank by one of its fields.
 
