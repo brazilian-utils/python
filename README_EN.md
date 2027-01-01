@@ -89,6 +89,11 @@ False
   - [get_pix_payload_info](#get_pix_payload_info)
 - [Email](#email)
   - [is\_valid\_email](#is_valid_email)
+- [Number](#number)
+  - [convert_number_to_words](#convert_number_to_words)
+- [Text](#text)
+  - [capitalize](#capitalize)
+  - [remove_accents](#remove_accents)
 - [CNH](#cnh)
   - [is\_valid\_cnh](#is_valid_cnh)
   - [format_cnh](#format_cnh)
@@ -208,6 +213,7 @@ False
 - [Monetary](#monetary)
   - [format_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
+  - [parse_currency](#parse_currency)
 - [Boleto](#boleto)
   - [format_boleto](#format_boleto)
   - [parse_boleto](#parse_boleto)
@@ -1213,6 +1219,81 @@ False
 False
 ```
 
+
+## Number
+
+### convert_number_to_words
+
+Formats an integer as its Brazilian Portuguese cardinal number words ("por
+extenso").
+
+Args:
+
+- number (int or float or Decimal): The number. Decimal places are ignored.
+- gender (str, optional): "masculine" (default) or "feminine".
+
+Returns:
+
+- str: The number in words, "" if it is invalid or larger than 999 trillion.
+
+Example:
+
+```python
+>>> from brutils import convert_number_to_words
+>>> convert_number_to_words(1234)
+'mil duzentos e trinta e quatro'
+>>> convert_number_to_words(2, gender="feminine")
+'duas'
+```
+
+## Text
+
+### capitalize
+
+Capitalizes a string the way a Brazilian name, company name or address is
+written.
+
+Args:
+
+- text (str): The text.
+- lower_case_words (list[str], optional): The words kept in lower case, instead
+  of the default prepositions.
+- upper_case_words (list[str], optional): The words kept in upper case, instead
+  of the default acronyms.
+
+Returns:
+
+- str: The capitalized text, "" if the value is not a string.
+
+Example:
+
+```python
+>>> from brutils import capitalize
+>>> capitalize("MARIA DA SILVA E SOUZA LTDA")
+'Maria da Silva e Souza LTDA'
+>>> capitalize("santa bárbara d'oeste/sp")
+"Santa Bárbara d'Oeste/SP"
+```
+
+### remove_accents
+
+Removes diacritical marks (accents, tildes, cedillas) from a string.
+
+Args:
+
+- text (str): The text.
+
+Returns:
+
+- str: The text without accents, "" if the value is not a string.
+
+Example:
+
+```python
+>>> from brutils import remove_accents
+>>> remove_accents("São João del-Rei")
+'Sao Joao del-Rei'
+```
 
 ## CNH
 
@@ -3164,6 +3245,30 @@ Example:
 'Menos cinquenta reais e vinte e cinco centavos'
 >>> convert_real_to_text("invalid")
 None
+```
+
+### parse_currency
+
+Parses a string in Brazilian currency format into a number.
+
+Args:
+
+- value (str): The text, such as "R$ 1.234,56".
+- precision (int or float, optional): The number of decimal places of a text
+  without separators: "123456" is 1234.56. Defaults to 2.
+
+Returns:
+
+- float: The number, 0.0 if the text has no digits.
+
+Example:
+
+```python
+>>> from brutils import parse_currency
+>>> parse_currency("R$ 1.234,56")
+1234.56
+>>> parse_currency("-10,5")
+-10.5
 ```
 
 ## Boleto

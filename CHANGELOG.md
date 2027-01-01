@@ -138,6 +138,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `add_business_days` [#839](https://github.com/brazilian-utils/python/pull/839)
 - Utilitário `sub_business_days` [#839](https://github.com/brazilian-utils/python/pull/839)
 - Utilitário `difference_in_business_days` [#839](https://github.com/brazilian-utils/python/pull/839)
+- Utilitário `parse_currency` [#840](https://github.com/brazilian-utils/python/pull/840)
+- Utilitário `convert_number_to_words` [#840](https://github.com/brazilian-utils/python/pull/840)
+- Utilitário `capitalize` [#840](https://github.com/brazilian-utils/python/pull/840)
+- Utilitário `remove_accents` [#840](https://github.com/brazilian-utils/python/pull/840)
 
 ### Fixed
 
