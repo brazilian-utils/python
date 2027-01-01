@@ -1,11 +1,15 @@
-import json
 import os
 import re
 from datetime import datetime
-from random import randint
+from random import choice, randint
 from typing import Final
 
-from brutils._internals import SEPARATORS, _only_digits
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _only_digits,
+    _random_digits,
+)
 from brutils.schemas.legal_process import LegalProcessInfo
 
 ROOT_DIR: Final[str] = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +17,7 @@ DATA_DIR: Final[str] = f"{ROOT_DIR}/data"
 VALID_IDS_FILE: Final[str] = f"{DATA_DIR}/legal_process_ids.json"
 
 LEGAL_PROCESS_LENGTH = 20
+MAX_YEAR = 9999
 LEGAL_PROCESS_REGEX = re.compile(
     SEPARATORS.join(f"[0-9]{{{size}}}" for size in (7, 2, 4, 1, 2, 4))
 )
@@ -58,13 +63,18 @@ def remove_symbols(legal_process: str) -> str:
     return legal_process.replace(".", "").replace("-", "")
 
 
-def format_legal_process(legal_process_id: str) -> str | None:
+def format_legal_process(
+    legal_process_id: str | int, pad: bool = False
+) -> str | None:
     """
     Format a legal process ID into a standard format.
 
     Args:
-        legal_process_id (str): A 20-digits string representing the legal
-                                process ID.
+        legal_process_id (str or int): A 20-digits string representing the
+                                       legal process ID.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+                              Symbols and integers are accepted then. Defaults
+                              to False.
 
     Returns:
         str: The formatted legal process ID or None if the input is invalid.
@@ -76,7 +86,14 @@ def format_legal_process(legal_process_id: str) -> str | None:
         '9876543-21.0987.6.54.3210'
         >>> format_legal_process("123")
         None
+        >>> format_legal_process("2080-25.2012.5.15.0049", pad=True)
+        '0002080-25.2012.5.15.0049'
     """
+
+    if pad:
+        return _apply_mask(
+            _only_digits(legal_process_id), "0000000-00.0000.0.00.0000", pad
+        )
 
     if legal_process_id.isdigit() and len(legal_process_id) == 20:
         capture_fields = r"(\d{7})(\d{2})(\d{4})(\d)(\d{2})(\d{4})"
@@ -132,30 +149,17 @@ def is_valid(legal_process_id: str) -> bool:
         False
     """
 
-    clean_legal_process_id = remove_symbols(legal_process_id)
-    DD = clean_legal_process_id[7:9]
-    J = clean_legal_process_id[13:14]
-    TR = clean_legal_process_id[14:16]
-    OOOO = clean_legal_process_id[16:]
+    if not isinstance(legal_process_id, str):
+        return False
 
-    with open(VALID_IDS_FILE) as file:
-        legal_process_ids = json.load(file)
-        process = legal_process_ids.get(f"orgao_{J}")
-        if not process:
-            return False
-        valid_process = int(TR) in process.get("id_tribunal") and int(
-            OOOO
-        ) in process.get("id_foro")
+    digits = remove_symbols(legal_process_id)
 
-    return (
-        _checksum(int(clean_legal_process_id[0:7] + clean_legal_process_id[9:]))
-        == DD
-    ) and valid_process
+    return re.fullmatch("[0-9]{20}", digits) is not None and _is_consistent(
+        digits
+    )
 
 
-def generate(
-    year: int = datetime.now().year, orgao: int = randint(1, 9)
-) -> str | None:
+def generate(year: int | None = None, orgao: int | None = None) -> str | None:
     """
     Generate a random legal process ID number.
 
@@ -179,21 +183,27 @@ def generate(
         None
     """
 
-    if year < datetime.now().year or orgao not in range(1, 10):
+    current_year = datetime.now().year
+
+    if year is None:
+        year = current_year
+
+    if orgao is None:
+        orgao = randint(1, 9)
+
+    if (
+        not isinstance(year, int)
+        or not current_year <= year <= MAX_YEAR
+        or not isinstance(orgao, int)
+        or str(orgao) not in SEGMENTS
+    ):
         return None
 
-    # Getting possible legal process ids from 'legal_process_ids.json' asset
-    with open(VALID_IDS_FILE) as file:
-        legal_process_ids = json.load(file)
-        _ = legal_process_ids[f"orgao_{orgao}"]
-        TR = str(
-            _["id_tribunal"][randint(0, (len(_["id_tribunal"]) - 1))]
-        ).zfill(2)
-        OOOO = str(_["id_foro"][randint(0, (len(_["id_foro"])) - 1)]).zfill(4)
-        NNNNNNN = str(randint(0, 9999999)).zfill(7)
-        DD = _checksum(f"{NNNNNNN}{year}{orgao}{TR}{OOOO}")
+    sequential_number = _random_digits(7)
+    _, tribunals = SEGMENTS[str(orgao)]
+    rest = f"{year}{orgao}{choice(tribunals):02d}{_random_digits(4)}"
 
-        return f"{NNNNNNN}{DD}{year}{orgao}{TR}{OOOO}"
+    return sequential_number + _checksum(int(sequential_number + rest)) + rest
 
 
 def get_legal_process_info(legal_process_id: str) -> LegalProcessInfo | None:
@@ -223,13 +233,11 @@ def get_legal_process_info(legal_process_id: str) -> LegalProcessInfo | None:
         return None
 
     digits = _only_digits(legal_process_id)
-    segment, tribunals = SEGMENTS.get(digits[13], ("", []))
 
-    if (
-        int(digits[14:16]) not in tribunals
-        or _checksum(int(digits[:7] + digits[9:])) != digits[7:9]
-    ):
+    if not _is_consistent(digits):
         return None
+
+    segment, _ = SEGMENTS[digits[13]]
 
     return {
         "sequential_number": digits[:7],
@@ -240,6 +248,25 @@ def get_legal_process_info(legal_process_id: str) -> LegalProcessInfo | None:
         "tribunal_code": digits[14:16],
         "origin_unit": digits[16:],
     }
+
+
+def _is_consistent(digits: str) -> bool:
+    """
+    Check the tribunal and the check digits of a legal process ID.
+
+    Args:
+        digits (str): The 20 digits of the legal process ID.
+
+    Returns:
+        bool: True if the tribunal exists in the segment and the check digits
+            are right, False otherwise.
+    """
+    _, tribunals = SEGMENTS.get(digits[13], ("", []))
+
+    return (
+        int(digits[14:16]) in tribunals
+        and _checksum(int(digits[:7] + digits[9:])) == digits[7:9]
+    )
 
 
 def _checksum(basenum: int) -> str:

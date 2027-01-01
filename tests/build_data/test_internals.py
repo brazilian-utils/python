@@ -1,4 +1,5 @@
 import json
+import ssl
 from datetime import date
 from io import BytesIO
 from pathlib import Path
@@ -18,6 +19,7 @@ from scripts._internals import (
     strip_tags,
     write_data,
 )
+from scripts.ibs_cbs import PORTAL_CA
 
 URL = "https://example.com/table.csv"
 
@@ -53,6 +55,22 @@ class TestFetch(TestCase):
                 fetch(URL)
 
             self.assertEqual(urlopen.call_count, calls)
+
+    def test_extra_ca(self, urlopen, sleep):
+        def context(**options):
+            fetch(URL, **options)
+
+            return urlopen.call_args.kwargs["context"]
+
+        default = context()
+        extra = context(extra_ca=PORTAL_CA)
+
+        # The certificate is only added: the connection is still verified
+        for item in (default, extra):
+            self.assertIs(item.verify_mode, ssl.CERT_REQUIRED)
+            self.assertIs(item.check_hostname, True)
+
+        self.assertIn("Root YR", str(extra.get_ca_certs()))
 
 
 class TestTexts(TestCase):

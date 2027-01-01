@@ -55,5 +55,21 @@
     {"args": ["ab00020802520125150049"], "returns": null},
     {"args": ["0002080_25.2012.5.15.0049"], "returns": null},
     {"args": [" "], "returns": null}
+  ],
+  "generate_legal_process": [
+    {"args": [], "satisfies": "is_valid_legal_process", "repeat": 5},
+    {"args": [], "kwargs": {"year": 10000}, "returns": null},
+    {"args": [], "kwargs": {"year": 99999}, "returns": null},
+    {"args": [], "kwargs": {"orgao": 0}, "returns": null},
+    {"args": [], "kwargs": {"orgao": 10}, "returns": null},
+    {"args": [], "kwargs": {"orgao": 1.5}, "returns": null},
+    {"args": [], "kwargs": {"orgao": -1}, "returns": null},
+    {"args": [], "kwargs": {"year": 2099}, "matches": "^\\d{20}$"},
+    {"args": [], "kwargs": {"year": 2099, "orgao": 5}, "matches": "^\\d{13}5\\d{6}$", "repeat": 5}
+  ],
+  "format_legal_process": [
+    {"args": ["20802520125150049"], "kwargs": {"pad": true}, "returns": "0002080-25.2012.5.15.0049"},
+    {"args": [""], "kwargs": {"pad": true}, "returns": ""},
+    {"args": ["abc"], "kwargs": {"pad": true}, "returns": ""}
   ]
 }

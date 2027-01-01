@@ -70,7 +70,9 @@
     {"args": [-100100], "returns": false},
     {"args": [10010.5], "returns": false},
     {"args": ["       "], "returns": false},
-    {"args": ["05..001.00"], "returns": true}
+    {"args": ["05..001.00"], "returns": true},
+    {"args": ["2104601"], "returns": true},
+    {"args": ["2105101"], "returns": true}
   ],
   "get_cest": [
     {"args": ["05.001.00"], "returns": {"code": "0500100", "description": "Cimento", "segment": "Cimentos"}},
@@ -99,6 +101,10 @@
     {"args": ["050.01.00"], "returns": null},
     {"args": [-500100], "returns": null},
     {"args": [50010.5], "returns": null},
-    {"args": [9007199254740992], "returns": null}
+    {"args": [9007199254740992], "returns": null},
+    {"args": ["2104601"], "returns": {"code": "2104601", "description": "Fogões de cozinha, exceto os portáteis", "segment": "Produtos eletrônicos, eletroeletrônicos e eletrodomésticos"}},
+    {"args": ["2104701"], "returns": {"code": "2104701", "description": "Fogões portáteis de cozinha", "segment": "Produtos eletrônicos, eletroeletrônicos e eletrodomésticos"}},
+    {"args": ["2105101"], "returns": {"code": "2105101", "description": "Partes dos fogões de cozinha da posição 85.16, descritos nos CEST 21.046.01 e 21.047.01", "segment": "Produtos eletrônicos, eletroeletrônicos e eletrodomésticos"}},
+    {"args": ["2104600"], "returns": {"code": "2104600", "description": "Outros fornos; fogareiros (incluindo as chapas de cocção), grelhas e assadeiras, exceto os portáteis e os classificados no CEST 21.046.01", "segment": "Produtos eletrônicos, eletroeletrônicos e eletrodomésticos"}}
   ]
 }

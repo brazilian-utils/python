@@ -1,1 +1,1 @@
-from .address import Address
+from .address import Address, AddressInfo, CepAddressInfo

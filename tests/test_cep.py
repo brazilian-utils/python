@@ -1,6 +1,7 @@
 from unittest import TestCase, main
 from unittest.mock import MagicMock, patch
 
+from brutils import get_state_by_cep
 from brutils.cep import (
     CEPNotFound,
     InvalidCEP,
@@ -11,6 +12,7 @@ from brutils.cep import (
     is_valid,
     remove_symbols,
 )
+from brutils.ibge.uf import CEP_RANGES
 
 
 class TestCEP(TestCase):
@@ -42,6 +44,24 @@ class TestCEP(TestCase):
         for _ in range(10_000):
             self.assertIs(is_valid(generate()), True)
 
+    def test_generate_belongs_to_a_state(self):
+        for _ in range(1000):
+            cep = generate()
+
+            with self.subTest(cep=cep):
+                self.assertIsNotNone(get_state_by_cep(cep))
+
+    def test_generate_limits(self):
+        total = sum(int(last) - int(first) + 1 for first, last, _ in CEP_RANGES)
+
+        for position, expected in (
+            (0, CEP_RANGES[0][0]),
+            (total - 1, CEP_RANGES[-1][1]),
+        ):
+            with patch("brutils.cep.randrange", return_value=position) as mock:
+                self.assertEqual(generate(), expected)
+                mock.assert_called_once_with(total)
+
 
 @patch("brutils.cep.is_valid")
 class TestIsValidToFormat(TestCase):
@@ -58,6 +78,14 @@ class TestIsValidToFormat(TestCase):
 
         # When cep isn't valid, returns None
         self.assertIsNone(format_cep("013102009"))
+
+
+class TestFormatCEPOptions(TestCase):
+    def test_pad(self):
+        self.assertIsNone(format_cep("1310200"))
+        self.assertEqual(format_cep("1310200", pad=True), "01310-200")
+        self.assertEqual(format_cep(1310200, pad=True), "01310-200")
+        self.assertEqual(format_cep("", pad=True), "")
 
 
 @patch("brutils.cep.urlopen")

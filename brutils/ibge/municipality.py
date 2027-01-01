@@ -1,6 +1,7 @@
 import gzip
 import io
 import json
+import re
 import unicodedata
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -9,6 +10,8 @@ from brutils._internals import NOT_GIVEN, _load_data, _only_digits
 from brutils.data.enums import UF_CODE
 from brutils.schemas.municipality import Municipality
 
+# What is typed in place of the apostrophe of "d'Oeste"
+APOSTROPHES_REGEX = re.compile("[’‘´`]")
 IBGE_MUNICIPALITY_BY_CODE_URL = (
     "https://servicodados.ibge.gov.br/api/v1/localidades/municipios/{code}"
 )
@@ -258,7 +261,9 @@ def _transform_text(municipality_name: str) -> str:
         'conceicao do coite'
     """
     normalized_string = (
-        unicodedata.normalize("NFKD", municipality_name)
+        unicodedata.normalize(
+            "NFKD", APOSTROPHES_REGEX.sub("'", municipality_name)
+        )
         .encode("ascii", "ignore")
         .decode("ascii")
     )

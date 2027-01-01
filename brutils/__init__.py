@@ -36,6 +36,8 @@ from brutils.cei import parse as parse_cei
 from brutils.cep import (
     format_cep,
     get_address_from_cep,
+    get_address_info_by_cep,
+    get_cep_info_by_address,
     get_cep_information_from_address,
 )
 from brutils.cep import generate as generate_cep
@@ -119,13 +121,18 @@ from brutils.cst_ibs_cbs import is_valid as is_valid_cst_ibs_cbs
 
 # Currency
 from brutils.currency import (
+    convert_currency_to_words,
     convert_real_to_text,
     format_currency,
     parse_currency,
 )
 
 # Date Utils Import
-from brutils.date_utils import convert_date_to_text, is_holiday
+from brutils.date_utils import (
+    convert_date_to_text,
+    convert_date_to_words,
+    is_holiday,
+)
 
 # Email Import
 from brutils.email import is_valid as is_valid_email
@@ -163,6 +170,8 @@ from brutils.ibge.uf import (
     get_state_by_cep,
     get_state_by_ibge_code,
     get_state_capital,
+    get_state_code_by_name,
+    get_state_name_by_code,
     get_states,
     get_states_by_region,
     get_timezone_by_state,
@@ -180,6 +189,7 @@ from brutils.isbn import parse as parse_isbn
 from brutils.legal_nature import (
     format_legal_nature,
     get_legal_nature,
+    get_legal_natures,
     get_legal_natures_by_category,
 )
 from brutils.legal_nature import generate as generate_legal_nature
@@ -302,6 +312,8 @@ __all__ = [
     "format_cep",
     "get_address_from_cep",
     "get_cep_information_from_address",
+    "get_address_info_by_cep",
+    "get_cep_info_by_address",
     "generate_cep",
     "is_valid_cep",
     "remove_symbols_cep",
@@ -451,6 +463,8 @@ __all__ = [
     "get_states",
     "get_states_by_region",
     "get_state_by_ibge_code",
+    "get_state_code_by_name",
+    "get_state_name_by_code",
     "get_state_by_cep",
     "get_state_capital",
     "get_timezone_by_state",
@@ -462,6 +476,7 @@ __all__ = [
     # Date Utils
     "is_holiday",
     "convert_date_to_text",
+    "convert_date_to_words",
     # Holiday
     "get_holidays",
     "is_business_day",
@@ -471,6 +486,7 @@ __all__ = [
     # Currency
     "format_currency",
     "convert_real_to_text",
+    "convert_currency_to_words",
     "parse_currency",
     # Boleto
     "format_boleto",
@@ -495,6 +511,7 @@ __all__ = [
     "is_valid_legal_nature",
     "get_natureza_legal_nature",
     "list_all_legal_nature",
+    "get_legal_natures",
     "format_legal_nature",
     "parse_legal_nature",
     "get_legal_nature",

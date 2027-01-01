@@ -191,6 +191,7 @@ class TestIBGE(TestCase):
                 ],
                 f"{IBGE_BASE_URL}/estados/SP/municipios": [
                     {"nome": "São Paulo", "id": 3550308},
+                    {"nome": "Santa Bárbara d'Oeste", "id": 3545803},
                 ],
                 f"{IBGE_BASE_URL}/estados/RJ/municipios": [
                     {"nome": "Rio de Janeiro", "id": 3304557},
@@ -242,6 +243,15 @@ class TestIBGE(TestCase):
         self.assertEqual(
             get_code_by_municipality_name("aurora", "ce"), "2301703"
         )
+
+        for apostrophe in "'’‘´`":
+            self.assertEqual(
+                get_code_by_municipality_name(
+                    f"Santa Bárbara d{apostrophe}Oeste", "SP"
+                ),
+                "3545803",
+            )
+
         self.assertEqual(
             get_code_by_municipality_name("aurora", "sc"), "4201901"
         )

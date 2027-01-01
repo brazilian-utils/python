@@ -57,7 +57,8 @@
     {"args": ["712345678901236"], "returns": true},
     {"args": [-139457218230006], "returns": false},
     {"args": [13945721823.0006], "returns": false},
-    {"args": [-123456789010000], "returns": false}
+    {"args": [-123456789010000], "returns": false},
+    {"args": ["101436706510883"], "returns": false}
   ],
   "parse_cns": [
     {"args": ["123 4567 8901 0000"], "returns": "123456789010000"},

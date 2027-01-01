@@ -18,5 +18,8 @@
     {"args": [100.1], "returns": ""},
     {"args": [-1], "returns": ""},
     {"args": [12345678901], "returns": "12345678901"}
+  ],
+  "generate_pis": [
+    {"args": [], "satisfies": "is_valid_pis", "repeat": 5}
   ]
 }

@@ -131,6 +131,10 @@ def convert_code_to_uf(code: str) -> str | None:
         'RJ'
         >>> convert_code_to_uf('99')
         >>>
+
+    .. note::
+       This function is deprecated and only provided for backward
+       compatibility. Use `get_state_by_ibge_code` in new code.
     """
     if code not in UF_CODE.values:
         return None
@@ -156,18 +160,37 @@ def convert_uf_to_name(uf: str) -> str | None:
         'São Paulo'
         >>> convert_uf_to_name('rj')
         'Rio de Janeiro'
+
+    .. note::
+       This function is deprecated and only provided for backward
+       compatibility. Use `get_state_name_by_code` in new code.
     """
-    if not uf or not isinstance(uf, str) or len(uf.strip()) != 2:
+    return get_state_name_by_code(uf)
+
+
+def get_state_name_by_code(code: str) -> str | None:
+    """
+    Gets the name of a Brazilian state from its code. Case and surrounding
+    whitespace are ignored.
+
+    Args:
+        code (str): The code of the state.
+
+    Returns:
+        str or None: The name, None if the code is not found.
+
+    Example:
+        >>> get_state_name_by_code("SP")
+        'São Paulo'
+        >>> get_state_name_by_code("rj")
+        'Rio de Janeiro'
+    """
+    if not isinstance(code, str):
         return None
 
-    federal_unit = uf.strip().upper()
+    uf = code.strip().upper()
 
-    if federal_unit not in UF.names:
-        return None
-
-    result = UF[federal_unit].value
-
-    return result
+    return UF[uf].value if uf in UF.names else None
 
 
 def _normalize_text(text: str) -> str:
@@ -178,7 +201,7 @@ def _normalize_text(text: str) -> str:
         text (str): The text to normalize.
 
     Returns:
-        str: The normalized text in uppercase.
+        str: The normalized text in lowercase.
     """
     nfd = unicodedata.normalize("NFD", text)
     without_accents = "".join(
@@ -186,7 +209,8 @@ def _normalize_text(text: str) -> str:
     )
 
     normalized_spaces = " ".join(without_accents.split())
-    return normalized_spaces.upper()
+    # In uppercase, "ß" would become "SS"
+    return normalized_spaces.lower()
 
 
 def convert_name_to_uf(state_name: str) -> str | None:
@@ -214,17 +238,40 @@ def convert_name_to_uf(state_name: str) -> str | None:
         'RJ'
         >>> convert_name_to_uf('Estado Inválido')
         >>>
+
+    .. note::
+       This function is deprecated and only provided for backward
+       compatibility. Use `get_state_code_by_name` in new code.
     """
-    if not state_name or not isinstance(state_name, str):
+    return get_state_code_by_name(state_name)
+
+
+def get_state_code_by_name(name: str) -> str | None:
+    """
+    Gets the code of a Brazilian state from its name. Accents, case and extra
+    whitespace are ignored.
+
+    Args:
+        name (str): The name of the state.
+
+    Returns:
+        str or None: The code, None if the name is not found.
+
+    Example:
+        >>> get_state_code_by_name("São Paulo")
+        'SP'
+        >>> get_state_code_by_name("rio  grande do sul")
+        'RS'
+    """
+    if not isinstance(name, str):
         return None
 
-    normalized_input = _normalize_text(state_name.strip())
+    normalized_name = _normalize_text(name)
 
-    for uf in UF:
-        if _normalize_text(uf.value) == normalized_input:
-            return uf.name
-
-    return None
+    return next(
+        (uf.name for uf in UF if _normalize_text(uf.value) == normalized_name),
+        None,
+    )
 
 
 def get_states() -> list[State]:

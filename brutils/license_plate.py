@@ -5,6 +5,11 @@ from typing import Literal
 
 from brutils._internals import _only_alphanumeric
 
+# The letters from A to J only come from the conversion of an old plate
+# (Resolução CONTRAN 969/2022, Anexo II), so a new one does not have them.
+NEW_MERCOSUL_LETTERS = "KLMNOPQRSTUVWXYZ"
+MERCOSUL_LETTER_INDEX = 4
+
 # FORMATTING
 ############
 
@@ -93,7 +98,8 @@ def parse(license_plate: str) -> str:
 
 
 def is_valid(
-    license_plate: str, type: Literal["old_format", "mercosul"] | None = None
+    license_plate: str,
+    type: Literal["old_format", "mercosul", "LLLNNNN", "LLLNLNN"] | None = None,
 ) -> bool:
     """
     Returns if a Brazilian license plate number is valid.
@@ -101,15 +107,16 @@ def is_valid(
 
     Args:
         license_plate (str): The license plate number to be validated.
-        type (Literal["old_format", "mercosul"] | None): "old_format" or "mercosul".
+        type (str, optional): "old_format" (or "LLLNNNN") or "mercosul" (or
+                    "LLLNLNN").
                     If not specified, checks for one or another.
     Returns:
         bool: True if the plate number is valid. False otherwise.
     """
 
-    if type == "old_format":
+    if type in ("old_format", "LLLNNNN"):
         return _is_valid_old_format(license_plate)
-    if type == "mercosul":
+    if type in ("mercosul", "LLLNLNN"):
         return _is_valid_mercosul(license_plate)
 
     return _is_valid_old_format(license_plate) or _is_valid_mercosul(
@@ -153,7 +160,7 @@ def get_format(license_plate: str) -> str | None:
              'None' if the format is invalid.
 
     Example:
-        >>> get_format("abc123")
+        >>> get_format("abc1234")
         "LLLNNNN"
         >>> get_format("abc1d23")
         "LLLNLNN"
@@ -202,9 +209,13 @@ def generate(format: str = "LLLNLNN") -> str | None:
     if format not in ("LLLNLNN", "LLLNNNN"):
         return None
 
-    for char in format:
+    for index, char in enumerate(format):
         if char == "L":
-            generated += choice(ascii_uppercase)
+            generated += choice(
+                NEW_MERCOSUL_LETTERS
+                if index == MERCOSUL_LETTER_INDEX
+                else ascii_uppercase
+            )
         else:
             generated += str(randint(0, 9))
 

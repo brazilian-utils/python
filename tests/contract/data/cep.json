@@ -20,5 +20,15 @@
     {"args": [9007199254740992], "returns": ""},
     {"args": [null], "returns": ""},
     {"args": [20040020], "returns": "20040020"}
+  ],
+  "generate_cep": [
+    {"args": [], "satisfies": "is_valid_cep", "repeat": 5}
+  ],
+  "format_cep": [
+    {"args": [""], "kwargs": {"pad": true}, "returns": ""},
+    {"args": ["abc"], "kwargs": {"pad": true}, "returns": ""},
+    {"args": ["9250000"], "kwargs": {"pad": true}, "returns": "09250-000"},
+    {"args": [1310100], "kwargs": {"pad": true}, "returns": "01310-100"},
+    {"args": [-20040020], "kwargs": {"pad": true}, "returns": ""}
   ]
 }
