@@ -100,7 +100,7 @@ Switched to a new branch '386'
 Crie um [virtualenv][virtualenv] para o brutils e o ative através do comando:
 
 ```shell
-$ eval $(poetry env activate)
+$ eval "$(poetry env activate)"
 ```
 
 Para testar se o ambiente virtual está ativo corretamente, execute o comando e verifique se a resposta é algo parecido com a seguinte:
@@ -113,7 +113,7 @@ Implementation: CPython
 ...
 ```
 
-**Observação: Você precisa executar `eval $(poetry env activate)` toda vez que abrir uma nova janela ou aba do terminal.**
+**Observação: Você precisa executar `eval "$(poetry env activate)"` toda vez que abrir uma nova janela ou aba do terminal.**
 
 Instale as dependências:
 
@@ -606,10 +606,10 @@ Vamos ver alguns exemplos. Suponhamos que você tenha uma nova mudança `Fixed` 
 ```md
 ## [Unreleased]
 ### Added
-- Utilitário `get_address_from_cep` [#358](https://github.com/brazilian-utils/brutils-python/pull/358)
+- Utilitário `get_address_from_cep` [#358](https://github.com/brazilian-utils/python/pull/358)
 
 ### Changed
-- Utilitário `fmt_voter_id` renomeado  para `format_voter_id` [#221](https://github.com/brazilian-utils/brutils-python/issues/221)
+- Utilitário `fmt_voter_id` renomeado  para `format_voter_id` [#221](https://github.com/brazilian-utils/python/issues/221)
 ```
 
 Você precisará adicionar uma nova seção `Fixed` e incluir a nova entrada lá:
@@ -617,10 +617,10 @@ Você precisará adicionar uma nova seção `Fixed` e incluir a nova entrada lá
 ```md
 ## [Unreleased]
 ### Added
-- Utilitário `get_address_from_cep` [#358](https://github.com/brazilian-utils/brutils-python/pull/358)
+- Utilitário `get_address_from_cep` [#358](https://github.com/brazilian-utils/python/pull/358)
 
 ### Changed
-- Utilitário `fmt_voter_id` renomeado  para `format_voter_id` [#221](https://github.com/brazilian-utils/brutils-python/issues/221)
+- Utilitário `fmt_voter_id` renomeado  para `format_voter_id` [#221](https://github.com/brazilian-utils/python/issues/221)
 
 ### Fixed
 - Minha mensagem de changelog aqui. [#<número_da_issue>](<link_da_issue>)
@@ -633,11 +633,11 @@ Agora, digamos que você tem mais uma entrada para adicionar e o tipo dela é `A
 ```md
 ## [Unreleased]
 ### Added
-- Utilitário `get_address_from_cep` [#358](https://github.com/brazilian-utils/brutils-python/pull/358)
+- Utilitário `get_address_from_cep` [#358](https://github.com/brazilian-utils/python/pull/358)
 - Minha outra mensagem de changelog aqui. [#<número_da_issue>](<link_da_issue>)
 
 ### Changed
-- Utilitário `fmt_voter_id` renomeado  para `format_voter_id` [#221](https://github.com/brazilian-utils/brutils-python/issues/221)
+- Utilitário `fmt_voter_id` renomeado  para `format_voter_id` [#221](https://github.com/brazilian-utils/python/issues/221)
 
 ### Fixed
 - Minha mensagem de changelog aqui. [#<número_da_issue>](<link_da_issue>)
@@ -703,11 +703,11 @@ Aqui você encontrará como lançar uma nova versão em produção do brutils:
 
 #### Crie a Issue
 
-Para a criação da issue, pode ser utilizado o template de feature, sendo o nome da issue `Release v<versão>`. [Exemplo](https://github.com/brazilian-utils/brutils-python/issues/322)
+Para a criação da issue, pode ser utilizado o template de feature, sendo o nome da issue `Release v<versão>`. [Exemplo](https://github.com/brazilian-utils/python/issues/322)
 
 #### Crie uma Branch
 
-O nome da branch criada para o release é relacionado ao número da Issue, como mostra [este exemplo](https://github.com/brazilian-utils/brutils-python/pull/326)
+O nome da branch criada para o release é relacionado ao número da Issue, como mostra [este exemplo](https://github.com/brazilian-utils/python/pull/326)
 
 #### Faça o Commit
 
@@ -722,12 +722,12 @@ Exemplo: `chore: release 2.3.0`
 Incremente o número da versão, seguindo o [Versionamento Semântico][semantic-versioning],
 no arquivo `pyproject.toml`:
 
-- [https://github.com/brazilian-utils/brutils-python/blob/main/pyproject.toml#L3]([https://github.com/brazilian-utils/brutils-python/blob/main/pyproject.toml#L3])
+- https://github.com/brazilian-utils/python/blob/main/pyproject.toml#L3
 
 #### Atualizar o CHANGELOG.md
 
 Adicione um título para a nova versão com o novo número e a data atual, como
-[neste exemplo](https://github.com/brazilian-utils/brutils-python/blob/main/CHANGELOG.md?plain=1#L9).
+[neste exemplo](https://github.com/brazilian-utils/python/blob/main/CHANGELOG.md?plain=1#L9).
 
 E adicione os links da versão, como [neste exemplo](https://github.com/antoniamaia/brutils-python/blob/eac770e8b213532d2bb5948d117f6f4684f65be2/CHANGELOG.md?plain=1#L76)
 
@@ -735,7 +735,7 @@ E adicione os links da versão, como [neste exemplo](https://github.com/antoniam
 
 Crie um PR com o nome `chore: release <versão>` contendo as duas alterações acima. Na descrição da Pull Request, adicione o trecho do changelog alterado.
 
-Exemplo de Release PR: https://github.com/brazilian-utils/brutils-python/pull/596
+Exemplo de Release PR: https://github.com/brazilian-utils/python/pull/596
 
 #### Faça o Merge do PR
 
@@ -751,7 +751,7 @@ O lançamento da nova versão em produção é feita automaticamente quando uma
 - Preencha o campo `release description` com o conteúdo copiado do arquivo CHANGELOG.md da seção de
 versão correspondente.
 
-Exemplos reais estão disponíveis em: [https://github.com/brazilian-utils/brutils-python/releases][brutils-releases]
+Exemplos reais estão disponíveis em: [https://github.com/brazilian-utils/python/releases][brutils-releases]
 
 Quando o Deploy via GitHub for concluído, a nova versão também será lançada automaticamente no
 [PyPI][brutils-on-pypi]. Baixe a nova versão do brutils do PyPI e teste se tudo está

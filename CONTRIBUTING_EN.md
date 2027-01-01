@@ -95,7 +95,7 @@ Switched to a new branch '386'
 Create a [virtualenv][virtualenv] for brutils and activate it:
 
 ```shell
-$ eval $(poetry env activate)
+$ eval "$(poetry env activate)"
 ```
 
 To test if the virtual environment is correctly activated, run:
@@ -108,7 +108,7 @@ Implementation: CPython
 ...
 ```
 
-**Note: You need to run `eval $(poetry env activate)` every time you open a new terminal window/tab.**
+**Note: You need to run `eval "$(poetry env activate)"` every time you open a new terminal window/tab.**
 
 Install the dependencies:
 
