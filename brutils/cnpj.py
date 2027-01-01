@@ -6,6 +6,7 @@ from string import ascii_uppercase, digits
 from brutils._internals import (
     SEPARATORS,
     _apply_mask,
+    _is_ascii_digits,
     _only_alphanumeric,
     _only_digits,
 )
@@ -132,7 +133,7 @@ def format_cnpj(
         >>> format_cnpj("98765432100100")
         None
     """
-    if pad and isinstance(cnpj, str) and cnpj.isdigit():
+    if pad and _is_ascii_digits(cnpj):
         cnpj = cnpj.zfill(14)
 
     if not is_valid(cnpj):

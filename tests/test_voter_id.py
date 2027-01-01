@@ -136,6 +136,13 @@ class TestFormatVoterIdOptions(TestCase):
             format_voter_id("12340639", pad=True), "0000 1234 06 39"
         )
 
+    def test_refuses_digits_that_are_not_ascii(self):
+        for digit in ("²", "٠", "１"):
+            for value in (digit, f"{digit}0100", f"{digit}90847092828"):
+                self.assertIs(is_valid(value), False)
+                self.assertIsNone(format_voter_id(value))
+                self.assertIsNone(format_voter_id(value, pad=True))
+
     def test_obfuscate(self):
         self.assertEqual(
             format_voter_id("690847092828", obfuscate=True), "***8 4709 28 **"

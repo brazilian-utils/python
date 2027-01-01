@@ -185,6 +185,13 @@ class TestFormatCNPJOptions(TestCase):
         self.assertIsNone(format_cnpj("191"))
         self.assertEqual(format_cnpj("191", pad=True), "00.000.000/0001-91")
 
+    def test_refuses_digits_that_are_not_ascii(self):
+        for digit in ("²", "٠", "１"):
+            for value in (digit, f"{digit}0100", f"{digit}3560714000142"):
+                self.assertIs(is_valid(value), False)
+                self.assertIsNone(format_cnpj(value))
+                self.assertIsNone(format_cnpj(value, pad=True))
+
     def test_obfuscate(self):
         self.assertEqual(
             format_cnpj("03560714000142", obfuscate=True), "**.560.714/0001-**"
