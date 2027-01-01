@@ -123,6 +123,15 @@ from brutils.email import is_valid as is_valid_email
 from brutils.gtin import get_gtin_info
 from brutils.gtin import is_valid as is_valid_gtin
 
+# Holiday Imports
+from brutils.holiday import (
+    add_business_days,
+    difference_in_business_days,
+    get_holidays,
+    is_business_day,
+    sub_business_days,
+)
+
 # IBAN Imports
 from brutils.iban import format_iban, get_iban_info
 from brutils.iban import is_valid as is_valid_iban
@@ -425,6 +434,12 @@ __all__ = [
     # Date Utils
     "is_holiday",
     "convert_date_to_text",
+    # Holiday
+    "get_holidays",
+    "is_business_day",
+    "add_business_days",
+    "sub_business_days",
+    "difference_in_business_days",
     # Currency
     "format_currency",
     "convert_real_to_text",

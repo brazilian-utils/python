@@ -200,6 +200,11 @@ False
   - [get_area_code_by_municipality_code](#get_area_code_by_municipality_code)
 - [Holidays](#holidays)
   - [is_holiday](#is_holiday)
+  - [get_holidays](#get_holidays)
+  - [is_business_day](#is_business_day)
+  - [add_business_days](#add_business_days)
+  - [sub_business_days](#sub_business_days)
+  - [difference_in_business_days](#difference_in_business_days)
 - [Monetary](#monetary)
   - [format_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
@@ -2939,6 +2944,162 @@ False
 False
 >>> is_holiday(datetime(2024, 12, 25), uf="RJ")
 True
+```
+
+### get_holidays
+
+Gets all Brazilian holidays for a year.
+
+Each holiday is listed only in the years its law was in force. Municipal
+holidays are not included.
+
+Args:
+
+- year (int, optional): The year, from 1900 to 2099.
+- uf (str, optional): The two-letter code of the state whose holidays are
+  included. Only the national ones count when it is not given, and None is
+  invalid.
+
+Returns:
+
+- list[Holiday]: The name, date and type ("national", "state", "optional" or
+  "religious") of each holiday, in order.
+
+Example:
+
+```python
+>>> from brutils import get_holidays
+>>> get_holidays(2024)[0]
+{'name': 'Ano novo',
+ 'date': datetime.date(2024, 1, 1),
+ 'type': 'national'}
+>>> [h["name"] for h in get_holidays(2024, "SP") if h["type"] == "state"]
+['Revolução Constitucionalista']
+```
+
+### is_business_day
+
+Checks whether a date is a Brazilian business day (dia útil).
+
+Args:
+
+- target_date (date): The date.
+- uf (str, optional): The two-letter code of the state whose holidays are
+  included. Only the national ones count when it is not given, and None is
+  invalid.
+- include_optional (bool, optional): Whether optional holidays, such as
+  Carnaval and Corpus Christi, are days off. Defaults to True.
+- include_saturday (bool, optional): Whether Saturday is a business day.
+  Defaults to False.
+
+Returns:
+
+- bool: True for a business day, False otherwise or if the date or the state is
+  invalid.
+
+Example:
+
+```python
+>>> from datetime import date
+>>> from brutils import is_business_day
+>>> is_business_day(date(2024, 7, 8))
+True
+>>> is_business_day(date(2024, 7, 9), uf="SP")
+False
+```
+
+### add_business_days
+
+Adds a number of Brazilian business days (dias úteis) to a date.
+
+Args:
+
+- target_date (date): The date.
+- amount (int or float): The number of business days. Negative numbers go the
+  other way.
+- uf (str, optional): The two-letter code of the state whose holidays are
+  included. Only the national ones count when it is not given, and None is
+  invalid.
+- include_optional (bool, optional): Whether optional holidays, such as
+  Carnaval and Corpus Christi, are days off. Defaults to True.
+- include_saturday (bool, optional): Whether Saturday is a business day.
+  Defaults to False.
+
+Returns:
+
+- date or None: The date found, or None if a parameter is invalid.
+
+Example:
+
+```python
+>>> from datetime import date
+>>> from brutils import add_business_days
+>>> add_business_days(date(2024, 12, 24), 1)
+datetime.date(2024, 12, 26)
+```
+
+### sub_business_days
+
+Subtracts a number of Brazilian business days (dias úteis) from a date.
+
+Args:
+
+- target_date (date): The date.
+- amount (int or float): The number of business days. Negative numbers go the
+  other way.
+- uf (str, optional): The two-letter code of the state whose holidays are
+  included. Only the national ones count when it is not given, and None is
+  invalid.
+- include_optional (bool, optional): Whether optional holidays, such as
+  Carnaval and Corpus Christi, are days off. Defaults to True.
+- include_saturday (bool, optional): Whether Saturday is a business day.
+  Defaults to False.
+
+Returns:
+
+- date or None: The date found, or None if a parameter is invalid.
+
+Example:
+
+```python
+>>> from datetime import date
+>>> from brutils import sub_business_days
+>>> sub_business_days(date(2024, 12, 26), 1)
+datetime.date(2024, 12, 24)
+```
+
+### difference_in_business_days
+
+Counts the number of Brazilian business days (dias úteis) between two dates.
+
+Args:
+
+- later_date (date): The later date.
+- earlier_date (date): The earlier date.
+- uf (str, optional): The two-letter code of the state whose holidays are
+  included. Only the national ones count when it is not given, and None is
+  invalid.
+- include_optional (bool, optional): Whether optional holidays, such as
+  Carnaval and Corpus Christi, are days off. Defaults to True.
+- include_saturday (bool, optional): Whether Saturday is a business day.
+  Defaults to False.
+
+Returns:
+
+- int or None: The number of business days, negative if the dates are swapped,
+  or None if a parameter is invalid. The earlier date counts, the later one
+  does not.
+
+Example:
+
+```python
+>>> from datetime import date
+>>> from brutils import difference_in_business_days
+>>> difference_in_business_days(
+...     date(2024, 12, 31),
+...     date(2024, 12, 23),
+... )
+5
 ```
 
 ## Monetary

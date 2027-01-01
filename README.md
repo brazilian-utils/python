@@ -201,6 +201,11 @@ False
   - [get_area_code_by_municipality_code](#get_area_code_by_municipality_code)
 - [Feriados](#feriados)
   - [is_holiday](#is_holiday)
+  - [get_holidays](#get_holidays)
+  - [is_business_day](#is_business_day)
+  - [add_business_days](#add_business_days)
+  - [sub_business_days](#sub_business_days)
+  - [difference_in_business_days](#difference_in_business_days)
 - [Monetário](#monetário)
   - [format\_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
@@ -2944,6 +2949,156 @@ False
 False
 >>> is_holiday(datetime(2024, 12, 25), uf="RJ")
 True
+```
+
+### get_holidays
+
+Obtém todos os feriados brasileiros de um ano.
+
+Cada feriado aparece só nos anos em que a lei esteve em vigor. Feriados
+municipais não são incluídos.
+
+Argumentos:
+
+- year (int, opcional): O ano, de 1900 a 2099.
+- uf (str, opcional): A sigla do estado cujos feriados são incluídos. Sem ela
+  só contam os nacionais, e None é inválido.
+
+Retorna:
+
+- list[Holiday]: O nome, a data e o tipo ("national", "state", "optional" ou
+  "religious") de cada feriado, em ordem.
+
+Exemplo:
+
+```python
+>>> from brutils import get_holidays
+>>> get_holidays(2024)[0]
+{'name': 'Ano novo',
+ 'date': datetime.date(2024, 1, 1),
+ 'type': 'national'}
+>>> [h["name"] for h in get_holidays(2024, "SP") if h["type"] == "state"]
+['Revolução Constitucionalista']
+```
+
+### is_business_day
+
+Verifica se uma data é dia útil.
+
+Argumentos:
+
+- target_date (date): A data.
+- uf (str, opcional): A sigla do estado cujos feriados são incluídos. Sem ela
+  só contam os nacionais, e None é inválido.
+- include_optional (bool, opcional): Se os pontos facultativos, como Carnaval e
+  Corpus Christi, contam como folga. O padrão é True.
+- include_saturday (bool, opcional): Se sábado conta como dia útil. O padrão é
+  False.
+
+Retorna:
+
+- bool: True para um dia útil, False caso contrário ou se a data ou o estado
+  for inválido.
+
+Exemplo:
+
+```python
+>>> from datetime import date
+>>> from brutils import is_business_day
+>>> is_business_day(date(2024, 7, 8))
+True
+>>> is_business_day(date(2024, 7, 9), uf="SP")
+False
+```
+
+### add_business_days
+
+Soma um número de dias úteis a uma data.
+
+Argumentos:
+
+- target_date (date): A data.
+- amount (int ou float): O número de dias úteis. Números negativos andam no
+  outro sentido.
+- uf (str, opcional): A sigla do estado cujos feriados são incluídos. Sem ela
+  só contam os nacionais, e None é inválido.
+- include_optional (bool, opcional): Se os pontos facultativos, como Carnaval e
+  Corpus Christi, contam como folga. O padrão é True.
+- include_saturday (bool, opcional): Se sábado conta como dia útil. O padrão é
+  False.
+
+Retorna:
+
+- date ou None: A data encontrada, ou None se algum parâmetro for inválido.
+
+Exemplo:
+
+```python
+>>> from datetime import date
+>>> from brutils import add_business_days
+>>> add_business_days(date(2024, 12, 24), 1)
+datetime.date(2024, 12, 26)
+```
+
+### sub_business_days
+
+Subtrai um número de dias úteis de uma data.
+
+Argumentos:
+
+- target_date (date): A data.
+- amount (int ou float): O número de dias úteis. Números negativos andam no
+  outro sentido.
+- uf (str, opcional): A sigla do estado cujos feriados são incluídos. Sem ela
+  só contam os nacionais, e None é inválido.
+- include_optional (bool, opcional): Se os pontos facultativos, como Carnaval e
+  Corpus Christi, contam como folga. O padrão é True.
+- include_saturday (bool, opcional): Se sábado conta como dia útil. O padrão é
+  False.
+
+Retorna:
+
+- date ou None: A data encontrada, ou None se algum parâmetro for inválido.
+
+Exemplo:
+
+```python
+>>> from datetime import date
+>>> from brutils import sub_business_days
+>>> sub_business_days(date(2024, 12, 26), 1)
+datetime.date(2024, 12, 24)
+```
+
+### difference_in_business_days
+
+Conta o número de dias úteis entre duas datas.
+
+Argumentos:
+
+- later_date (date): A data final.
+- earlier_date (date): A data inicial.
+- uf (str, opcional): A sigla do estado cujos feriados são incluídos. Sem ela
+  só contam os nacionais, e None é inválido.
+- include_optional (bool, opcional): Se os pontos facultativos, como Carnaval e
+  Corpus Christi, contam como folga. O padrão é True.
+- include_saturday (bool, opcional): Se sábado conta como dia útil. O padrão é
+  False.
+
+Retorna:
+
+- int ou None: O número de dias úteis, negativo se as datas estiverem trocadas,
+  ou None se algum parâmetro for inválido. A data inicial conta, a final não.
+
+Exemplo:
+
+```python
+>>> from datetime import date
+>>> from brutils import difference_in_business_days
+>>> difference_in_business_days(
+...     date(2024, 12, 31),
+...     date(2024, 12, 23),
+... )
+5
 ```
 
 ## Monetário
