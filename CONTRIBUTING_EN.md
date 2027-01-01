@@ -65,7 +65,7 @@ Make sure you have [Git installed][install-git].
 Go into the brutils folder:
 
 ```bash
-$ cd brutils-python
+$ cd python
 >
 ```
 
@@ -95,22 +95,20 @@ Switched to a new branch '386'
 Create a [virtualenv][virtualenv] for brutils and activate it:
 
 ```shell
-$ make shell
-Spawning shell within ...-py3.x
-emulate bash -c '. .../bin/activate'
+$ eval "$(poetry env activate)"
 ```
 
 To test if the virtual environment is correctly activated, run:
 
 ```sh
-$ poetry env inf
+$ poetry env info
 Virtualenv
 Python:         3.x.y
 Implementation: CPython
 ...
 ```
 
-**Note: You need to run `make shell` every time you open a new terminal window/tab.**
+**Note: You need to run `eval "$(poetry env activate)"` every time you open a new terminal window/tab.**
 
 Install the dependencies:
 
@@ -266,12 +264,12 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 ### 10. Update READMEs
 
-Update the `brutils-python/README.md` and `brutils-python/README_EN.md` files with your changes.
+Update the `python/README.md` and `python/README_EN.md` files with your changes.
 
 These files are essential for the library’s documentation, helping users understand how to use the provided features. Therefore, it’s important to always keep them up to date.
 
-	•	The brutils-python/README_EN.md file contains the documentation in English, and you can use the content already described in the docstring directly.
-	•	The brutils-python/README.md file contains the documentation in Portuguese. For this one, simply translate the function’s docstring.
+	•	The python/README_EN.md file contains the documentation in English, and you can use the content already described in the docstring directly.
+	•	The python/README.md file contains the documentation in Portuguese. For this one, simply translate the function’s docstring.
 
 If you need help translating into Portuguese, tools like Google Translate or ChatGPT can assist. Don’t worry about potential translation mistakes, as we will suggest adjustments when necessary.
 
@@ -380,9 +378,9 @@ Total 4 (delta 3), reused 0 (delta 0), pack-reused 0
 remote: Resolving deltas: 100% (3/3), completed with 3 local objects.
 remote:
 remote: Create a pull request for '386' on GitHub by visiting:
-remote:      https://github.com/brazilian-utils/brutils-python/pull/new/386
+remote:      https://github.com/brazilian-utils/python/pull/new/386
 remote:
-To github.com:brazilian-utils/brutils-python.git
+To github.com:brazilian-utils/python.git
  * [new branch]      386 -> 386
 ```
 
@@ -509,10 +507,10 @@ Let’s see some examples. Suppose you have a new `Fixed` change to add, and the
 ```md
 ## [Unreleased]
 ### Added
-- Utility `get_address_from_cep` [#358](https://github.com/brazilian-utils/brutils-python/pull/358)
+- Utility `get_address_from_cep` [#358](https://github.com/brazilian-utils/python/pull/358)
 
 ### Changed
-- Utility `fmt_voter_id` renamed to `format_voter_id` [#221](https://github.com/brazilian-utils/brutils-python/issues/221)
+- Utility `fmt_voter_id` renamed to `format_voter_id` [#221](https://github.com/brazilian-utils/python/issues/221)
 ```
 
 You would need to add a new `Fixed` section and include your new entry there:
@@ -520,10 +518,10 @@ You would need to add a new `Fixed` section and include your new entry there:
 ```md
 ## [Unreleased]
 ### Added
-- Utility `get_address_from_cep` [#358](https://github.com/brazilian-utils/brutils-python/pull/358)
+- Utility `get_address_from_cep` [#358](https://github.com/brazilian-utils/python/pull/358)
 
 ### Changed
-- Utility `fmt_voter_id` renamed to `format_voter_id` [#221](https://github.com/brazilian-utils/brutils-python/issues/221)
+- Utility `fmt_voter_id` renamed to `format_voter_id` [#221](https://github.com/brazilian-utils/python/issues/221)
 
 ### Fixed
 - My changelog message here. [#<issue_number>](<issue_link>)
@@ -536,11 +534,11 @@ Now, let’s say you have another entry to add, and its type is `Added`. Since w
 ```md
 ## [Unreleased]
 ### Added
-- Utility `get_address_from_cep` [#358](https://github.com/brazilian-utils/brutils-python/pull/358)
+- Utility `get_address_from_cep` [#358](https://github.com/brazilian-utils/python/pull/358)
 - My other changelog message here. [#<issue_number>](<issue_link>)
 
 ### Changed
-- Utility `fmt_voter_id` renamed to `format_voter_id` [#221](https://github.com/brazilian-utils/brutils-python/issues/221)
+- Utility `fmt_voter_id` renamed to `format_voter_id` [#221](https://github.com/brazilian-utils/python/issues/221)
 
 ### Fixed
 - My changelog message here. [#<issue_number>](<issue_link>)
@@ -606,11 +604,11 @@ Here you will find how to deploy a new production version of brutils:
 
 #### Create the Issue
 
-To create the issue, you can use the feature template, naming the issue Release v<version>. [Example](https://github.com/brazilian-utils/brutils-python/issues/322)
+To create the issue, you can use the feature template, naming the issue Release v<version>. [Example](https://github.com/brazilian-utils/python/issues/322)
 
 #### Create a Branch
 
-The name of the branch created for the release is related to the Issue number, as shown in [this example](https://github.com/brazilian-utils/brutils-python/pull/326)
+The name of the branch created for the release is related to the Issue number, as shown in [this example](https://github.com/brazilian-utils/python/pull/326)
 
 
 ### 2. Create a Release PR
@@ -618,11 +616,11 @@ The name of the branch created for the release is related to the Issue number, a
 #### Update the Library Version
 
 Increment the version number, following the [Semantic Versioning][semantic-versioning],
-in the `pyproject.toml` file: https://github.com/brazilian-utils/brutils-python/blob/main/pyproject.toml#L3
+in the `pyproject.toml` file: https://github.com/brazilian-utils/python/blob/main/pyproject.toml#L3
 
 #### Update the CHANGELOG.md
 
-Add a title for the new version with the new number and the current date, as seen in [this example](https://github.com/brazilian-utils/brutils-python/blob/main/CHANGELOG.md?plain=1#L9).
+Add a title for the new version with the new number and the current date, as seen in [this example](https://github.com/brazilian-utils/python/blob/main/CHANGELOG.md?plain=1#L9).
 
 And add the version links, like [this example](https://github.com/antoniamaia/brutils-python/blob/eac770e8b213532d2bb5948d117f6f4684f65be2/CHANGELOG.md?plain=1#L76)
 
@@ -631,7 +629,7 @@ And add the version links, like [this example](https://github.com/antoniamaia/br
 Create a PR named `Release v<version>` containing the two changes mentioned above. In the description of the Pull Request, add the modified section of the changelog.
 
 
-[Example of Release PR](https://github.com/brazilian-utils/brutils-python/pull/128)
+[Example of Release PR](https://github.com/brazilian-utils/python/pull/128)
 
 #### Merge the PR
 
@@ -646,16 +644,16 @@ The new version release in production is done automatically when a [new release 
 - Fill in the `release description` should be the content copied from the CHANGELOG.md file from the
 corresponding version section.
 
-Real examples are available at: https://github.com/brazilian-utils/brutils-python/releases
+Real examples are available at: https://github.com/brazilian-utils/python/releases
 
 When the GitHub deployment is completed, the new version will also be automatically released on 
 [PyPI][brutils-on-pypi]. Download the new brutils version from PyPI and test to ensure everything is working as expected.
 
 
-[brutils-issues]: https://github.com/brazilian-utils/brutils-python/issues
+[brutils-issues]: https://github.com/brazilian-utils/python/issues
 [brutils-on-pypi]: https://pypi.org/project/brutils/
-[brutils-releases]: https://github.com/brazilian-utils/brutils-python/releases
-[changelog]: https://github.com/brazilian-utils/brutils-python/blob/main/CHANGELOG.md
+[brutils-releases]: https://github.com/brazilian-utils/python/releases
+[changelog]: https://github.com/brazilian-utils/python/blob/main/CHANGELOG.md
 [creating-releases]: https://docs.github.com/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release
 [docstring-definition]: https://www.python.org/dev/peps/pep-0257/#what-is-a-docstring
 [github-cloning]: https://docs.github.com/repositories/creating-and-managing-repositories/cloning-a-repository
@@ -666,6 +664,6 @@ When the GitHub deployment is completed, the new version will also be automatica
 [keep-a-changelog]: https://keepachangelog.com/en/1.0.0/
 [poetry]: https://python-poetry.org/docs/#installation
 [python]: https://www.python.org/downloads/
-[release-pr-example]: https://github.com/brazilian-utils/brutils-python/pull/326
+[release-pr-example]: https://github.com/brazilian-utils/python/pull/326
 [semantic-versioning]: https://semver.org
 [virtualenv]: https://virtualenv.pypa.io/en/latest/
