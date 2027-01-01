@@ -193,6 +193,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `generate_cep` só gera CEPs das faixas dos estados [#843](https://github.com/brazilian-utils/python/pull/843)
 - `format_currency` não mostra mais o sinal de valores negativos que arredondam para zero [#843](https://github.com/brazilian-utils/python/pull/843)
 - `get_code_by_municipality_name` encontra nomes escritos com `’`, `‘`, `´` ou `` ` `` no lugar do apóstrofo [#843](https://github.com/brazilian-utils/python/pull/843)
+- `generate_cpf` podia gerar um CPF com todos os dígitos iguais, que `is_valid_cpf` recusa [#830](https://github.com/brazilian-utils/python/pull/830)
+- `is_valid_cpf`, `is_valid_pis` e `is_valid_voter_id` geravam `ValueError` ou aceitavam dígitos que não são de 0 a 9, como `²` e `٠` [#830](https://github.com/brazilian-utils/python/pull/830)
 
 ### Removed
 
