@@ -154,6 +154,11 @@ False
   - [is_valid_legal_nature](#is_valid_legal_nature)
   - [get_legal_nature_description](#get_legal_nature_description)
   - [list_all_legal_nature](#list_all_legal_nature)
+  - [format_legal_nature](#format_legal_nature)
+  - [parse_legal_nature](#parse_legal_nature)
+  - [get_legal_nature](#get_legal_nature)
+  - [get_legal_natures_by_category](#get_legal_natures_by_category)
+  - [generate_legal_nature](#generate_legal_nature)
 - [Passport](#passport)
   - [is_valid_passport](#is_valid_passport)
   - [format_passport](#format_passport)
@@ -2285,6 +2290,140 @@ True
 >>> data["2062"]
 'Sociedade Empresária Limitada'
 ```
+
+### format_legal_nature
+
+Formats a Brazilian legal nature code.
+
+Args:
+
+- code (str or int): The code.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_legal_nature
+>>> format_legal_nature("2062")
+'206-2'
+```
+
+### parse_legal_nature
+
+Removes the formatting characters of a legal nature code and returns only the
+digits.
+
+Args:
+
+- code (str or int): The code.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_legal_nature
+>>> parse_legal_nature("206-2")
+'2062'
+```
+
+### get_legal_nature
+
+Looks up a Brazilian legal nature code.
+
+A code no longer in force has "legacy" True and, in "current_code", the one
+that replaced it.
+
+Args:
+
+- code (str or int): The code.
+
+Returns:
+
+- LegalNature or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_legal_nature
+>>> get_legal_nature("206-2")
+{'code': '2062',
+ 'description': 'Sociedade Empresária Limitada',
+ 'category': {'code': '2', 'description': 'Entidades Empresariais'},
+ 'legacy': False}
+>>> get_legal_nature("2076")
+{'code': '2076',
+ 'description': 'Sociedade Empresária em Nome Coletivo',
+ 'category': {'code': '2', 'description': 'Entidades Empresariais'},
+ 'legacy': True,
+ 'current_code': '2070'}
+```
+
+### get_legal_natures_by_category
+
+Gets every Brazilian legal nature of a CONCLA category.
+
+Args:
+
+- category (str or int): The category, from 1 to 5.
+- include_legacy (bool, optional): Whether to include the codes no longer in
+  force. Defaults to False.
+
+Returns:
+
+- list[LegalNature]: The list, empty if nothing is found.
+
+Example:
+
+```python
+>>> from brutils import get_legal_natures_by_category
+>>> get_legal_natures_by_category(5)
+[{'code': '5010',
+  'description': 'Organização Internacional',
+  'category': {'code': '5',
+               'description': 'Organizações Internacionais e '
+                              'Outras Instituições '
+                              'Extraterritoriais'},
+  'legacy': False},
+ {'code': '5029',
+  'description': 'Representação Diplomática Estrangeira',
+  'category': {'code': '5',
+               'description': 'Organizações Internacionais e '
+                              'Outras Instituições '
+                              'Extraterritoriais'},
+  'legacy': False},
+ {'code': '5037',
+  'description': 'Outras Instituições Extraterritoriais',
+  'category': {'code': '5',
+               'description': 'Organizações Internacionais e '
+                              'Outras Instituições '
+                              'Extraterritoriais'},
+  'legacy': False}]
+```
+
+### generate_legal_nature
+
+Generates a random valid Brazilian legal nature code.
+
+Returns:
+
+- str: A valid random value.
+
+Example:
+
+```python
+>>> from brutils import generate_legal_nature
+>>> generate_legal_nature()
+"2062"
+```
+
 ## RENAVAM
 
 ### is_valid_renavam

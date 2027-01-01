@@ -21,6 +21,9 @@ check:
 	@poetry run ruff format --check .
 	@poetry run ruff check .
 
+build-data:
+	@poetry run python -m scripts.build_data $(DATASETS)
+
 test:
 ifeq ($(OS),Windows_NT)
 	@set PYTHONDONTWRITEBYTECODE=1 && poetry run python -m unittest discover tests/ -v

@@ -18,7 +18,41 @@ Receita Federal do Brasil (RFB).
     Source: https://www.gov.br/empresas-e-negocios/pt-br/drei/links-e-downloads/arquivos/TABELADENATUREZAJURDICA.pdf
 """
 
+import re
+from random import choice
 from typing import Dict, Optional
+
+from brutils._internals import (
+    SEPARATORS,
+    _apply_mask,
+    _is_code,
+    _load_data,
+    _only_digits,
+)
+from brutils.schemas.legal_nature import LegalNature
+
+LEGAL_NATURE_LENGTH = 4
+LEGAL_NATURE_REGEX = re.compile(rf"[0-9]{{3}}{SEPARATORS}[0-9]")
+
+CATEGORIES = {
+    "1": "Administração Pública",
+    "2": "Entidades Empresariais",
+    "3": "Entidades sem Fins Lucrativos",
+    "4": "Pessoas Físicas",
+    "5": "Organizações Internacionais e Outras Instituições Extraterritoriais",
+}
+
+# Codes a past revision of the table retired, with the code that replaced them
+RETIRED_CODES = {
+    "2076": "2070",
+    "2100": None,
+    "2208": "2275",
+    "3042": "3069",
+    "3050": None,
+    "3093": "3999",
+    "3123": None,
+    "5002": "5010",
+}
 
 # FORMATTING
 ############
@@ -32,6 +66,43 @@ def _normalize(code: str) -> Optional[str]:
     digits = "".join(ch for ch in code.strip() if ch.isdigit())
 
     return digits if len(digits) == 4 else None
+
+
+def format_legal_nature(code: str | int, pad: bool = False) -> str:
+    """
+    Formats a Brazilian legal nature code.
+
+    Args:
+        code (str or int): The code.
+        pad (bool, optional): Whether to add the zeros missing on the left.
+            Defaults to False.
+
+    Returns:
+        str: The formatted value, "" if there is nothing to format.
+
+    Example:
+        >>> format_legal_nature("2062")
+        '206-2'
+    """
+    return _apply_mask(_only_digits(code), "000-0", pad)
+
+
+def parse(code: str | int) -> str:
+    """
+    Removes the formatting characters of a legal nature code and returns only
+    the digits.
+
+    Args:
+        code (str or int): The code.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("206-2")
+        '2062'
+    """
+    return _only_digits(code)[:LEGAL_NATURE_LENGTH]
 
 
 LEGAL_NATURE: Dict[str, str] = {
@@ -102,6 +173,11 @@ LEGAL_NATURE: Dict[str, str] = {
     "5002": "Organização Internacional e Outras Instituições Extraterritoriais",
 }
 
+# The codes above keep the descriptions they always had here. The ones that are
+# only in the current table (CONCLA, 2021) are added to them.
+for _code, _description in _load_data("legal_nature").items():
+    LEGAL_NATURE.setdefault(_code, _description)
+
 # OPERATIONS
 ############
 
@@ -163,3 +239,130 @@ def list_all() -> Dict[str, str]:
         dict[str, str]: Mapping from "NNNN" codes to descriptions.
     """
     return dict(LEGAL_NATURE)
+
+
+def get_legal_nature(code: str | int) -> LegalNature | None:
+    """
+    Looks up a Brazilian legal nature code.
+
+    A code no longer in force has "legacy" True and, in "current_code", the one
+    that replaced it.
+
+    Args:
+        code (str or int): The code.
+
+    Returns:
+        LegalNature or None: The data, or None if the value is invalid or not
+            found.
+
+    Example:
+        >>> get_legal_nature("206-2")
+        {'code': '2062',
+         'description': 'Sociedade Empresária Limitada',
+         'category': {'code': '2', 'description': 'Entidades Empresariais'},
+         'legacy': False}
+        >>> get_legal_nature("2076")
+        {'code': '2076',
+         'description': 'Sociedade Empresária em Nome Coletivo',
+         'category': {'code': '2', 'description': 'Entidades Empresariais'},
+         'legacy': True,
+         'current_code': '2070'}
+    """
+    if not _is_code(code) or not LEGAL_NATURE_REGEX.fullmatch(
+        str(code).strip()
+    ):
+        return None
+
+    digits = _only_digits(code)
+
+    if digits not in _load_data("legal_nature"):
+        return None
+
+    legal_nature: LegalNature = {
+        "code": digits,
+        "description": _load_data("legal_nature")[digits],
+        "category": {
+            "code": digits[0],
+            "description": CATEGORIES[digits[0]],
+        },
+        "legacy": digits in RETIRED_CODES,
+    }
+
+    if digits in RETIRED_CODES:
+        legal_nature["current_code"] = RETIRED_CODES[digits]
+
+    return legal_nature
+
+
+def get_legal_natures_by_category(
+    category: str | int, include_legacy: bool = False
+) -> list[LegalNature]:
+    """
+    Gets every Brazilian legal nature of a CONCLA category.
+
+    Args:
+        category (str or int): The category, from 1 to 5.
+        include_legacy (bool, optional): Whether to include the codes no longer
+            in force. Defaults to False.
+
+    Returns:
+        list[LegalNature]: The list, empty if nothing is found.
+
+    Example:
+        >>> get_legal_natures_by_category(5)
+        [{'code': '5010',
+          'description': 'Organização Internacional',
+          'category': {'code': '5',
+                       'description': 'Organizações Internacionais e '
+                                      'Outras Instituições '
+                                      'Extraterritoriais'},
+          'legacy': False},
+         {'code': '5029',
+          'description': 'Representação Diplomática Estrangeira',
+          'category': {'code': '5',
+                       'description': 'Organizações Internacionais e '
+                                      'Outras Instituições '
+                                      'Extraterritoriais'},
+          'legacy': False},
+         {'code': '5037',
+          'description': 'Outras Instituições Extraterritoriais',
+          'category': {'code': '5',
+                       'description': 'Organizações Internacionais e '
+                                      'Outras Instituições '
+                                      'Extraterritoriais'},
+          'legacy': False}]
+    """
+    if not _is_code(category) or str(category) not in CATEGORIES:
+        return []
+
+    legal_natures = [
+        get_legal_nature(code)
+        for code in _load_data("legal_nature")
+        if code[0] == str(category)
+    ]
+
+    return [
+        legal_nature
+        for legal_nature in legal_natures
+        if legal_nature and (include_legacy or not legal_nature["legacy"])
+    ]
+
+
+def generate() -> str:
+    """
+    Generates a random valid Brazilian legal nature code.
+
+    Returns:
+        str: A valid random value.
+
+    Example:
+        >>> generate()
+        "2062"
+    """
+    return choice(
+        [
+            code
+            for code in _load_data("legal_nature")
+            if code not in RETIRED_CODES
+        ]
+    )

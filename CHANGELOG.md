@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Utilitário `parse_suframa` [#831](https://github.com/brazilian-utils/python/pull/831)
 - Utilitário `is_valid_suframa` [#831](https://github.com/brazilian-utils/python/pull/831)
 - Utilitário `generate_suframa` [#831](https://github.com/brazilian-utils/python/pull/831)
+- Utilitário `format_legal_nature` [#832](https://github.com/brazilian-utils/python/pull/832)
+- Utilitário `parse_legal_nature` [#832](https://github.com/brazilian-utils/python/pull/832)
+- Utilitário `get_legal_nature` [#832](https://github.com/brazilian-utils/python/pull/832)
+- Utilitário `get_legal_natures_by_category` [#832](https://github.com/brazilian-utils/python/pull/832)
+- Utilitário `generate_legal_nature` [#832](https://github.com/brazilian-utils/python/pull/832)
 
 ### Fixed
 

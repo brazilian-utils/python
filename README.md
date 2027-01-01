@@ -155,6 +155,11 @@ False
   - [is_valid_legal_nature](#is_valid_legal_nature)
   - [get_legal_nature_description](#get_legal_nature_description)
   - [list_all_legal_nature](#list_all_legal_nature)
+  - [format_legal_nature](#format_legal_nature)
+  - [parse_legal_nature](#parse_legal_nature)
+  - [get_legal_nature](#get_legal_nature)
+  - [get_legal_natures_by_category](#get_legal_natures_by_category)
+  - [generate_legal_nature](#generate_legal_nature)
 - [Passaporte](#passaporte)
   - [is_valid_passport](#is_valid_passport)
   - [format_passport](#format_passport)
@@ -2283,6 +2288,140 @@ Retorna uma cópia do dicionário completo `{codigo: descricao}`.
 True
 >>> data["2062"]                 
 'Sociedade Empresária Limitada'
+```
+
+### format_legal_nature
+
+Formata um código de natureza jurídica.
+
+Argumentos:
+
+- code (str ou int): O código.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_legal_nature
+>>> format_legal_nature("2062")
+'206-2'
+```
+
+### parse_legal_nature
+
+Remove os caracteres de formatação de um código de natureza jurídica e retorna
+só os dígitos.
+
+Argumentos:
+
+- code (str ou int): O código.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_legal_nature
+>>> parse_legal_nature("206-2")
+'2062'
+```
+
+### get_legal_nature
+
+Consulta um código de natureza jurídica.
+
+Um código que não está mais em vigor tem "legacy" True e, em "current_code", o
+que o substituiu.
+
+Argumentos:
+
+- code (str ou int): O código.
+
+Retorna:
+
+- LegalNature ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_legal_nature
+>>> get_legal_nature("206-2")
+{'code': '2062',
+ 'description': 'Sociedade Empresária Limitada',
+ 'category': {'code': '2', 'description': 'Entidades Empresariais'},
+ 'legacy': False}
+>>> get_legal_nature("2076")
+{'code': '2076',
+ 'description': 'Sociedade Empresária em Nome Coletivo',
+ 'category': {'code': '2', 'description': 'Entidades Empresariais'},
+ 'legacy': True,
+ 'current_code': '2070'}
+```
+
+### get_legal_natures_by_category
+
+Obtém todas as naturezas jurídicas de uma categoria CONCLA.
+
+Argumentos:
+
+- category (str ou int): A categoria, de 1 a 5.
+- include_legacy (bool, opcional): Se deve incluir os códigos que não estão
+  mais em vigor. O padrão é False.
+
+Retorna:
+
+- list[LegalNature]: A lista, vazia se nada for encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_legal_natures_by_category
+>>> get_legal_natures_by_category(5)
+[{'code': '5010',
+  'description': 'Organização Internacional',
+  'category': {'code': '5',
+               'description': 'Organizações Internacionais e '
+                              'Outras Instituições '
+                              'Extraterritoriais'},
+  'legacy': False},
+ {'code': '5029',
+  'description': 'Representação Diplomática Estrangeira',
+  'category': {'code': '5',
+               'description': 'Organizações Internacionais e '
+                              'Outras Instituições '
+                              'Extraterritoriais'},
+  'legacy': False},
+ {'code': '5037',
+  'description': 'Outras Instituições Extraterritoriais',
+  'category': {'code': '5',
+               'description': 'Organizações Internacionais e '
+                              'Outras Instituições '
+                              'Extraterritoriais'},
+  'legacy': False}]
+```
+
+### generate_legal_nature
+
+Gera um código de natureza jurídica aleatório e válido.
+
+Retorna:
+
+- str: Um valor aleatório e válido.
+
+Exemplo:
+
+```python
+>>> from brutils import generate_legal_nature
+>>> generate_legal_nature()
+"2062"
 ```
 
 ## RENAVAM
