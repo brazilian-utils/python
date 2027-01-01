@@ -717,6 +717,7 @@ Cada script baixa a fonte, confere o formato e a quantidade de registros e só e
 | `ncm` | `ncm.json` | [Siscomex](https://portalunico.siscomex.gov.br/classif/) |
 | `service_item` | `service_item.json` | [NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual) |
 | `ibs_cbs` | `class_trib.json`, `cst_ibs_cbs.json` | [Portal da NF-e](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus=) |
+| `isbn` | `isbn_ranges.json` | [International ISBN Agency](https://www.isbn-international.org/range_file_generation) |
 
 A tabela da CBO só pode ser baixada depois de um reCAPTCHA, então fica em `scripts/data`. As instruções para atualizá-la estão em `scripts/cbo.py`.
 

@@ -117,6 +117,16 @@ False
   - [convert\_license\_plate\_to\_mercosul](#convert_license_plate_to_mercosul)
   - [get\_format\_license\_plate](#get_format_license_plate)
   - [parse_license_plate](#parse_license_plate)
+- [GTIN](#gtin)
+  - [is_valid_gtin](#is_valid_gtin)
+  - [get_gtin_info](#get_gtin_info)
+- [ISBN](#isbn)
+  - [format_isbn](#format_isbn)
+  - [parse_isbn](#parse_isbn)
+  - [is_valid_isbn](#is_valid_isbn)
+  - [get_isbn_info](#get_isbn_info)
+- [VIN](#vin)
+  - [is_valid_vin](#is_valid_vin)
 - [PIS](#pis)
   - [is\_valid\_pis](#is_valid_pis)
   - [format\_pis](#format_pis)
@@ -1673,6 +1683,177 @@ Example:
 >>> from brutils import parse_license_plate
 >>> parse_license_plate("abc-1234")
 'ABC1234'
+```
+
+## GTIN
+
+### is_valid_gtin
+
+Checks whether a GTIN is valid.
+
+Args:
+
+- gtin (str): The GTIN (barcode number).
+- lengths (list[int], optional): The lengths to accept: 8, 12, 13 and 14.
+  Accepts all by default.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_gtin
+>>> is_valid_gtin("7890000000017")
+True
+>>> is_valid_gtin("7890000000017", lengths=[8])
+False
+```
+
+### get_gtin_info
+
+Reads the fields of a GTIN.
+
+Args:
+
+- gtin (str): The GTIN (barcode number).
+
+Returns:
+
+- GtinInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_gtin_info
+>>> get_gtin_info("17890000000014")
+{'type': 'GTIN-14',
+ 'length': 14,
+ 'prefix': '789',
+ 'is_brazilian': True,
+ 'is_restricted_circulation': False,
+ 'check_digit': 4}
+```
+
+## ISBN
+
+### format_isbn
+
+Formats an ISBN-13 with hyphens between its elements.
+
+Args:
+
+- isbn (str): The ISBN-13.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_isbn
+>>> format_isbn("9788533302273")
+'978-85-333-0227-3'
+```
+
+### parse_isbn
+
+Removes the label and the formatting characters of an ISBN and returns only the
+digits.
+
+Args:
+
+- isbn (str): The ISBN-13.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_isbn
+>>> parse_isbn("ISBN 978-85-333-0227-3")
+'9788533302273'
+```
+
+### is_valid_isbn
+
+Checks whether an ISBN-13 is valid.
+
+Args:
+
+- isbn (str): The ISBN-13.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_isbn
+>>> is_valid_isbn("978-85-333-0227-3")
+True
+>>> is_valid_isbn("978-85-333-0227-4")
+False
+```
+
+### get_isbn_info
+
+Splits an ISBN-13 into its elements.
+
+Args:
+
+- isbn (str): The ISBN-13.
+
+Returns:
+
+- IsbnInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_isbn_info
+>>> get_isbn_info("9788533302273")
+{'isbn': '9788533302273',
+ 'prefix': '978',
+ 'registration_group': '85',
+ 'registrant': '333',
+ 'publication': '0227',
+ 'check_digit': 3,
+ 'agency': 'Brazil',
+ 'is_brazilian': True}
+```
+
+## VIN
+
+### is_valid_vin
+
+Checks whether a VIN (Vehicle Identification Number / chassi) is valid.
+
+Args:
+
+- vin (str): The VIN (chassis number).
+- check_digit (bool, optional): Whether to check the ninth character. Not every
+  market uses it, and Brazil does not require it. Defaults to False.
+
+Returns:
+
+- bool: True if it is valid, False otherwise.
+
+Example:
+
+```python
+>>> from brutils import is_valid_vin
+>>> is_valid_vin("1HGCM82633A004352")
+True
+>>> is_valid_vin("1HGCM82633A004353", check_digit=True)
+False
+>>> is_valid_vin("1HGCM82643A004352", check_digit=True)
+False
 ```
 
 ## PIS
