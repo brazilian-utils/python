@@ -7,33 +7,29 @@ from brutils._internals import _only_alphanumeric
 
 def is_valid(passport: str) -> bool:
     """
-    Checks if a Brazilian passport number is valid.
-
-    To be considered valid, the input must be a string containing exactly two alphabetical characters followed by exactly six numerical digits.
-
-    This function does not verify is the input is a real passport number, as there are no checksums for the Brazilian passport.
+    Checks whether a Brazilian passport number is valid: 2 letters and 6
+    digits. Case and symbols are ignored. It does not check if the passport
+    exists.
 
     Args:
-        passport (str): The string containing the passport number to be checked.
+        passport (str): The passport number.
 
     Returns:
-        bool: True if the passport number is valid (2 letters followed by 6 digits). False otherwise.
+        bool: True if it is valid, False otherwise.
 
     Example:
-        >>> is_valid("Ab123456")
+        >>> is_valid("AB123456")
+        True
+        >>> is_valid("ab-123.456")
         True
         >>> is_valid("12345678")
         False
-        >>> is_valid("DC-221345")
-        False
     """
-
-    if not isinstance(passport, str):
-        return False
-
-    pattern = re.compile("^[A-Z]{2}[0-9]{6}$")
-    match = re.match(pattern, passport)
-    return match is not None
+    return (
+        isinstance(passport, str)
+        and re.fullmatch("[A-Z]{2}[0-9]{6}", _only_alphanumeric(passport))
+        is not None
+    )
 
 
 def remove_symbols(passport: str) -> str:
@@ -79,30 +75,24 @@ def parse(passport: str) -> str:
     return _only_alphanumeric(passport)[:8] if isinstance(passport, str) else ""
 
 
-def format_passport(passport: str) -> str | None:
+def format_passport(passport: str) -> str:
     """
-    Formats a Brazilian passport number for display.
-
-    This function takes a string representing a valid passport number and returns it formatted (uppercase, without symbols).
+    Formats a Brazilian passport number: upper case, without symbols and with
+    at most 8 characters.
 
     Args:
-        passport (str | None): A Brazilian passport number (lower or uppercase, possibly including symbols)
+        passport (str): The passport number.
 
     Returns:
-        str: The formatted passport number (uppercase, without symbols) or None if the input is invalid
+        str: The formatted value, "" if there is nothing to format.
 
     Example:
-        >>> format_passport("Ab123456")
-        AB123456
-        >>> format_passport("Ab-123456")
-        AB123456
-        >>> format_passport("111111")
-        None
+        >>> format_passport("ab-123.456")
+        'AB123456'
+        >>> format_passport("ab12")
+        'AB12'
     """
-
-    passport = remove_symbols(passport.upper())
-
-    return passport if is_valid(passport) else None
+    return parse(passport)
 
 
 def generate() -> str:

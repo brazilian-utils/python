@@ -1,8 +1,6 @@
-import os
 import re
 from datetime import datetime
 from random import choice, randint
-from typing import Final
 
 from brutils._internals import (
     SEPARATORS,
@@ -11,10 +9,6 @@ from brutils._internals import (
     _random_digits,
 )
 from brutils.schemas.legal_process import LegalProcessInfo
-
-ROOT_DIR: Final[str] = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR: Final[str] = f"{ROOT_DIR}/data"
-VALID_IDS_FILE: Final[str] = f"{DATA_DIR}/legal_process_ids.json"
 
 LEGAL_PROCESS_LENGTH = 20
 MAX_YEAR = 9999
@@ -63,45 +57,28 @@ def remove_symbols(legal_process: str) -> str:
     return legal_process.replace(".", "").replace("-", "")
 
 
-def format_legal_process(
-    legal_process_id: str | int, pad: bool = False
-) -> str | None:
+def format_legal_process(legal_process_id: str | int, pad: bool = False) -> str:
     """
-    Format a legal process ID into a standard format.
+    Formats a legal process number. An incomplete value is formatted as far as
+    it goes, and the check digits are not verified.
 
     Args:
-        legal_process_id (str or int): A 20-digits string representing the
-                                       legal process ID.
+        legal_process_id (str or int): The value to format.
         pad (bool, optional): Whether to add the zeros missing on the left.
-                              Symbols and integers are accepted then. Defaults
-                              to False.
+            Defaults to False.
 
     Returns:
-        str: The formatted legal process ID or None if the input is invalid.
+        str: The formatted value, "" if there is nothing to format.
 
     Example:
-        >>> format_legal_process("12345678901234567890")
-        '1234567-89.0123.4.56.7890'
-        >>> format_legal_process("98765432109876543210")
-        '9876543-21.0987.6.54.3210'
-        >>> format_legal_process("123")
-        None
-        >>> format_legal_process("2080-25.2012.5.15.0049", pad=True)
+        >>> format_legal_process("00020802520125150049")
         '0002080-25.2012.5.15.0049'
+        >>> format_legal_process("000208025")
+        '0002080-25'
     """
-
-    if pad:
-        return _apply_mask(
-            _only_digits(legal_process_id), "0000000-00.0000.0.00.0000", pad
-        )
-
-    if legal_process_id.isdigit() and len(legal_process_id) == 20:
-        capture_fields = r"(\d{7})(\d{2})(\d{4})(\d)(\d{2})(\d{4})"
-        include_chars = r"\1-\2.\3.\4.\5.\6"
-
-        return re.sub(capture_fields, include_chars, legal_process_id)
-
-    return None
+    return _apply_mask(
+        _only_digits(legal_process_id), "0000000-00.0000.0.00.0000", pad
+    )
 
 
 def parse(legal_process_id: str | int) -> str:
@@ -128,34 +105,28 @@ def parse(legal_process_id: str | int) -> str:
 
 def is_valid(legal_process_id: str) -> bool:
     """
-    Check if a legal process ID is valid.
-
-    This function does not verify if the legal process ID is a real legal
-    process ID; it only validates the format of the string.
+    Checks whether a legal process number is valid. The check digits, the
+    segment and the court are verified. Spaces, dots, hyphens and slashes
+    between the groups are accepted. It does not check if the document exists.
 
     Args:
-        legal_process_id (str): A digit-only string representing the legal
-                                process ID.
+        legal_process_id (str): The value to check.
 
     Returns:
-        bool: True if the legal process ID is valid, False otherwise.
+        bool: True if it is valid, False otherwise.
 
     Example:
-        >>> is_valid("68476506120233030000")
+        >>> is_valid("0002080-25.2012.5.15.0049")
         True
-        >>> is_valid("51808233720233030000")
+        >>> is_valid("00020802520125150049")
         True
-        >>> is_valid("123")
+        >>> is_valid("00020802620125150049")
         False
     """
-
-    if not isinstance(legal_process_id, str):
-        return False
-
-    digits = remove_symbols(legal_process_id)
-
-    return re.fullmatch("[0-9]{20}", digits) is not None and _is_consistent(
-        digits
+    return (
+        isinstance(legal_process_id, str)
+        and LEGAL_PROCESS_REGEX.fullmatch(legal_process_id.strip()) is not None
+        and _is_consistent(_only_digits(legal_process_id))
     )
 
 

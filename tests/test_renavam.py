@@ -19,6 +19,22 @@ class TestRENAVAM(TestCase):
         self.assertFalse(is_valid_renavam("00000000000"))
         self.assertFalse(is_valid_renavam("11111111111"))
 
+    def test_symbols(self):
+        self.assertTrue(is_valid_renavam("0063988496-2"))
+        self.assertTrue(is_valid_renavam("0063988/496 2"))
+        self.assertFalse(is_valid_renavam("0063988496_2"))
+
+    def test_9_digits(self):
+        self.assertTrue(is_valid_renavam("639884962"))
+        self.assertTrue(is_valid_renavam(639884962))
+        self.assertFalse(is_valid_renavam("0639884962"))
+        self.assertFalse(is_valid_renavam("000000000"))
+
+    def test_invalid_types(self):
+        for value in (None, True, 639884962.0, -639884962, ["639884962"]):
+            with self.subTest(value=value):
+                self.assertFalse(is_valid_renavam(value))
+
 
 class TestGenerateRENAVAM(TestCase):
     def test_generate_renavam(self):

@@ -1,5 +1,4 @@
 from unittest import TestCase, main
-from unittest.mock import patch
 
 from brutils.passport import format_passport, generate, is_valid, remove_symbols
 
@@ -18,6 +17,10 @@ class TestCPF(TestCase):
         # When cpf is valid
         self.assertIs(is_valid("AA111111"), True)
         self.assertIs(is_valid("CL125167"), True)
+
+        # Case and symbols are ignored
+        self.assertIs(is_valid("cl-125.167"), True)
+        self.assertIs(is_valid("CL1251678"), False)
 
     def test_generate(self):
         for _ in range(10_000):
@@ -40,22 +43,14 @@ class TestCPF(TestCase):
         self.assertEqual(remove_symbols(".A B.1.2-3.45 -. 6."), "AB123456")
 
 
-@patch("brutils.passport.is_valid")
-class TestIsValidToFormat(TestCase):
-    def test_when_passport_is_valid_returns_true_to_format(self, mock_is_valid):
-        mock_is_valid.return_value = True
-
-        # When passport is_valid, returns formatted passport
+class TestFormatPassport(TestCase):
+    def test_format_passport(self):
         self.assertEqual(format_passport("yz 987654"), "YZ987654")
-
-        # Checks if function is_valid_passport is called
-        mock_is_valid.assert_called_once_with("YZ987654")
-
-    def test_when_cpf_is_not_valid_returns_none(self, mock_is_valid):
-        mock_is_valid.return_value = False
-
-        # When passport isn't valid, returns None
-        self.assertIsNone(format_passport("acd12736"))
+        self.assertEqual(format_passport("AB-123.4567"), "AB123456")
+        self.assertEqual(format_passport("acd12736"), "ACD12736")
+        self.assertEqual(format_passport("ab12"), "AB12")
+        self.assertEqual(format_passport(""), "")
+        self.assertEqual(format_passport(None), "")
 
 
 if __name__ == "__main__":

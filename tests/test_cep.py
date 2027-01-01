@@ -39,6 +39,16 @@ class TestCEP(TestCase):
         # When CEP is valid
         self.assertIs(is_valid("99999999"), True)
         self.assertIs(is_valid("88390000"), True)
+        self.assertIs(is_valid("88390-000"), True)
+        self.assertIs(is_valid(" 88.390/000 "), True)
+        self.assertIs(is_valid(88390000), True)
+
+        # A number has no zeros on the left
+        self.assertIs(is_valid(1310200), False)
+
+        for value in (None, True, 88390000.0, -88390000, "88390_000"):
+            with self.subTest(value=value):
+                self.assertIs(is_valid(value), False)
 
     def test_generate(self):
         for _ in range(10_000):
@@ -63,29 +73,25 @@ class TestCEP(TestCase):
                 mock.assert_called_once_with(total)
 
 
-@patch("brutils.cep.is_valid")
-class TestIsValidToFormat(TestCase):
-    def test_when_cep_is_valid_returns_True_to_format(self, mock_is_valid):
-        mock_is_valid.return_value = True
-
+class TestFormatCEP(TestCase):
+    def test_format_cep(self):
         self.assertEqual(format_cep("01310200"), "01310-200")
+        self.assertEqual(format_cep("01310-200"), "01310-200")
+        self.assertEqual(format_cep("013102009"), "01310-200")
+        self.assertEqual(format_cep(20040020), "20040-020")
 
-        # Checks if function is_valid_cnpj is called
-        mock_is_valid.assert_called_once_with("01310200")
+    def test_incomplete(self):
+        self.assertEqual(format_cep("01310"), "01310")
+        self.assertEqual(format_cep("013102"), "01310-2")
 
-    def test_when_cep_is_not_valid_returns_none(self, mock_is_valid):
-        mock_is_valid.return_value = False
-
-        # When cep isn't valid, returns None
-        self.assertIsNone(format_cep("013102009"))
-
-
-class TestFormatCEPOptions(TestCase):
     def test_pad(self):
-        self.assertIsNone(format_cep("1310200"))
-        self.assertEqual(format_cep("1310200", pad=True), "01310-200")
+        self.assertEqual(format_cep(1310200), "13102-00")
         self.assertEqual(format_cep(1310200, pad=True), "01310-200")
-        self.assertEqual(format_cep("", pad=True), "")
+
+    def test_nothing_to_format(self):
+        for value in ("", "abc", None, -1):
+            with self.subTest(value=value):
+                self.assertEqual(format_cep(value, pad=True), "")
 
 
 @patch("brutils.cep.urlopen")

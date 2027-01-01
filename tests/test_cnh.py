@@ -12,6 +12,12 @@ class TestCNH(TestCase):
         self.assertFalse(is_valid_cnh("6619558737912"))
         self.assertTrue(is_valid_cnh("097703047-34"))
         self.assertTrue(is_valid_cnh("09770304734"))
+        self.assertTrue(is_valid_cnh(" 097 703.047/34 "))
+        self.assertFalse(is_valid_cnh("A09770304734"))
+        self.assertFalse(is_valid_cnh("09770304735"))
+        self.assertFalse(is_valid_cnh(""))
+        self.assertIs(is_valid_cnh(9770304734), False)
+        self.assertIs(is_valid_cnh(None), False)
 
 
 class TestGenerateCNH(TestCase):

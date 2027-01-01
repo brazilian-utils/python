@@ -1,4 +1,7 @@
+import re
+
 from brutils._internals import (
+    SEPARATORS,
     _apply_mask,
     _is_repeated,
     _only_digits,
@@ -55,42 +58,33 @@ def parse(cnh: str | int) -> str:
 
 def is_valid_cnh(cnh: str) -> bool:
     """
-    Validates the registration number for the Brazilian CNH (Carteira Nacional de Habilitação) that was created in 2022.
-    Previous versions of the CNH are not supported in this version.
-    This function checks if the given CNH is valid based on the format and allowed characters,
-    verifying the verification digits.
+    Checks whether a CNH is valid. Spaces, dots, hyphens and slashes are
+    ignored. It does not check if the document exists.
 
     Args:
-        cnh (str): CNH string (symbols will be ignored).
+        cnh (str): The CNH.
 
     Returns:
-        bool: True if CNH has a valid format.
+        bool: True if it is valid, False otherwise.
 
-    Examples:
-        >>> is_valid_cnh("12345678901")
-        False
-        >>> is_valid_cnh("A2C45678901")
-        False
+    Example:
         >>> is_valid_cnh("09770304734")
         True
         >>> is_valid_cnh("097703047-34")
         True
+        >>> is_valid_cnh("A09770304734")
+        False
     """
-    cnh = "".join(
-        filter(str.isdigit, cnh)
-    )  # clean the input and check for numbers only
-
-    if not cnh:
+    if not isinstance(cnh, str):
         return False
 
-    if len(cnh) != 11:
-        return False
+    digits = re.sub(SEPARATORS, "", cnh)
 
-    # Reject sequences as "00000000000", "11111111111", etc.
-    if cnh == cnh[0] * 11:
-        return False
-
-    return cnh[9:] == _calculate_check_digits(cnh[:9])
+    return (
+        re.fullmatch("[0-9]{11}", digits) is not None
+        and not _is_repeated(digits)
+        and digits[9:] == _calculate_check_digits(digits[:9])
+    )
 
 
 def generate() -> str:
