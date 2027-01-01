@@ -1,0 +1,30 @@
+{
+  "is_valid_csosn": [
+    {"args": ["101"], "returns": true},
+    {"args": ["102"], "returns": true},
+    {"args": ["999"], "returns": false},
+    {"args": ["10"], "returns": false},
+    {"args": ["1-01"], "returns": false},
+    {"args": ["abc"], "returns": false},
+    {"args": [""], "returns": false},
+    {"args": [101], "returns": true},
+    {"args": [" 101 "], "returns": true},
+    {"args": ["1010"], "returns": false},
+    {"args": ["abc101"], "returns": false},
+    {"args": ["1--01"], "returns": false},
+    {"args": ["1 01"], "returns": false},
+    {"args": ["10.1"], "returns": false},
+    {"args": ["1-0-1"], "returns": false},
+    {"args": [-101], "returns": false},
+    {"args": [10.1], "returns": false},
+    {"args": ["103"], "returns": true},
+    {"args": ["201"], "returns": true},
+    {"args": ["202"], "returns": true},
+    {"args": ["203"], "returns": true},
+    {"args": ["300"], "returns": true},
+    {"args": ["400"], "returns": true},
+    {"args": ["500"], "returns": true},
+    {"args": ["900"], "returns": true},
+    {"args": [900], "returns": true}
+  ]
+}

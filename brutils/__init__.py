@@ -56,6 +56,10 @@ from brutils.cid10 import format_cid10, get_cid10
 from brutils.cid10 import is_valid as is_valid_cid10
 from brutils.cid10 import parse as parse_cid10
 
+# Class Trib Imports
+from brutils.class_trib import get_class_trib
+from brutils.class_trib import is_valid as is_valid_class_trib
+
 # CNAE Imports
 from brutils.cnae import format_cnae, get_cnae
 from brutils.cnae import is_valid as is_valid_cnae
@@ -88,6 +92,16 @@ from brutils.cpf import remove_symbols as remove_symbols_cpf
 
 # Credit Card Imports
 from brutils.credit_card import is_valid as is_valid_credit_card
+
+# CSOSN Imports
+from brutils.csosn import is_valid as is_valid_csosn
+
+# CST Imports
+from brutils.cst import is_valid as is_valid_cst
+
+# CST IBS/CBS Imports
+from brutils.cst_ibs_cbs import get_cst_ibs_cbs
+from brutils.cst_ibs_cbs import is_valid as is_valid_cst_ibs_cbs
 
 # Currency
 from brutils.currency import convert_real_to_text, format_currency
@@ -156,6 +170,16 @@ from brutils.nbs import parse as parse_nbs
 from brutils.ncm import format_ncm
 from brutils.ncm import is_valid as is_valid_ncm
 from brutils.ncm import parse as parse_ncm
+
+# NF-e Key Imports
+from brutils.nfe_key import format_nfe_key, get_nfe_key_info
+from brutils.nfe_key import is_valid as is_valid_nfe_key
+from brutils.nfe_key import parse as parse_nfe_key
+
+# NFS-e Key Imports
+from brutils.nfse_key import get_nfse_key_info
+from brutils.nfse_key import is_valid as is_valid_nfse_key
+from brutils.nfse_key import parse as parse_nfse_key
 
 # Passport Imports
 from brutils.passport import format_passport
@@ -292,6 +316,25 @@ __all__ = [
     # RENAVAM
     "is_valid_renavam",
     "generate_renavam",
+    # Class Trib
+    "is_valid_class_trib",
+    "get_class_trib",
+    # CSOSN
+    "is_valid_csosn",
+    # CST
+    "is_valid_cst",
+    # CST IBS/CBS
+    "is_valid_cst_ibs_cbs",
+    "get_cst_ibs_cbs",
+    # NF-e Key
+    "format_nfe_key",
+    "parse_nfe_key",
+    "is_valid_nfe_key",
+    "get_nfe_key_info",
+    # NFS-e Key
+    "parse_nfse_key",
+    "is_valid_nfse_key",
+    "get_nfse_key_info",
     # Voter ID
     "format_voter_id",
     "generate_voter_id",
