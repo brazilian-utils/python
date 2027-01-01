@@ -90,6 +90,13 @@ from brutils.cnpj import is_valid as is_valid_cnpj
 from brutils.cnpj import parse as parse_cnpj
 from brutils.cnpj import remove_symbols as remove_symbols_cnpj
 
+# CNS Imports
+from brutils.cns import format_cns
+from brutils.cns import generate as generate_cns
+from brutils.cns import is_valid as is_valid_cns
+from brutils.cns import parse as parse_cns
+from brutils.cns import remove_symbols as remove_symbols_cns
+
 # CPF Imports
 from brutils.cpf import format_cpf, get_cpf_info
 from brutils.cpf import generate as generate_cpf
@@ -335,6 +342,12 @@ __all__ = [
     "format_cno",
     "parse_cno",
     "is_valid_cno",
+    # CNS
+    "is_valid_cns",
+    "format_cns",
+    "parse_cns",
+    "remove_symbols_cns",
+    "generate_cns",
     # IE
     "is_valid_ie",
     # Registro Profissional
