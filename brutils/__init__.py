@@ -1,3 +1,13 @@
+# CAEPF Imports
+from brutils.caepf import format_caepf
+from brutils.caepf import is_valid as is_valid_caepf
+from brutils.caepf import parse as parse_caepf
+
+# CEI Imports
+from brutils.cei import format_cei
+from brutils.cei import is_valid as is_valid_cei
+from brutils.cei import parse as parse_cei
+
 # CEP Imports
 from brutils.cep import (
     format_cep,
@@ -9,11 +19,21 @@ from brutils.cep import is_valid as is_valid_cep
 from brutils.cep import parse as parse_cep
 from brutils.cep import remove_symbols as remove_symbols_cep
 
+# Certidao Imports
+from brutils.certidao import format_certidao, get_certidao_info
+from brutils.certidao import is_valid as is_valid_certidao
+from brutils.certidao import parse as parse_certidao
+
 # CNH Imports
 from brutils.cnh import format_cnh
 from brutils.cnh import generate as generate_cnh
 from brutils.cnh import is_valid_cnh as is_valid_cnh
 from brutils.cnh import parse as parse_cnh
+
+# CNO Imports
+from brutils.cno import format_cno
+from brutils.cno import is_valid as is_valid_cno
+from brutils.cno import parse as parse_cno
 
 # CNPJ Imports
 from brutils.cnpj import format_cnpj, get_cnpj_info
@@ -48,6 +68,9 @@ from brutils.ibge.uf import (
     convert_name_to_uf,
     convert_uf_to_name,
 )
+
+# IE Imports
+from brutils.ie import is_valid as is_valid_ie
 
 # Legal Nature imports
 from brutils.legal_nature import get_description as get_natureza_legal_nature
@@ -95,9 +118,20 @@ from brutils.pis import is_valid as is_valid_pis
 from brutils.pis import parse as parse_pis
 from brutils.pis import remove_symbols as remove_symbols_pis
 
+# Registro Profissional Imports
+from brutils.registro_profissional import (
+    is_valid as is_valid_registro_profissional,
+)
+
 # RENAVAM Imports
 from brutils.renavam import generate as generate_renavam
 from brutils.renavam import is_valid_renavam
+
+# SUFRAMA Imports
+from brutils.suframa import format_suframa
+from brutils.suframa import generate as generate_suframa
+from brutils.suframa import is_valid as is_valid_suframa
+from brutils.suframa import parse as parse_suframa
 
 # Voter ID Imports
 from brutils.voter_id import format_voter_id, get_voter_id_info
@@ -134,6 +168,32 @@ __all__ = [
     "format_cnh",
     "parse_cnh",
     "generate_cnh",
+    # CAEPF
+    "format_caepf",
+    "parse_caepf",
+    "is_valid_caepf",
+    # CEI
+    "format_cei",
+    "parse_cei",
+    "is_valid_cei",
+    # Certidao
+    "format_certidao",
+    "parse_certidao",
+    "is_valid_certidao",
+    "get_certidao_info",
+    # CNO
+    "format_cno",
+    "parse_cno",
+    "is_valid_cno",
+    # IE
+    "is_valid_ie",
+    # Registro Profissional
+    "is_valid_registro_profissional",
+    # SUFRAMA
+    "format_suframa",
+    "parse_suframa",
+    "is_valid_suframa",
+    "generate_suframa",
     # Email
     "is_valid_email",
     # Legal Process

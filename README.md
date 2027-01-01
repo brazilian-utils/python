@@ -84,6 +84,32 @@ False
   - [format_cnh](#format_cnh)
   - [parse_cnh](#parse_cnh)
   - [generate_cnh](#generate_cnh)
+- [CAEPF](#caepf)
+  - [format_caepf](#format_caepf)
+  - [parse_caepf](#parse_caepf)
+  - [is_valid_caepf](#is_valid_caepf)
+- [CEI](#cei)
+  - [format_cei](#format_cei)
+  - [parse_cei](#parse_cei)
+  - [is_valid_cei](#is_valid_cei)
+- [Certidão de Registro Civil](#certidão-de-registro-civil)
+  - [format_certidao](#format_certidao)
+  - [parse_certidao](#parse_certidao)
+  - [is_valid_certidao](#is_valid_certidao)
+  - [get_certidao_info](#get_certidao_info)
+- [CNO](#cno)
+  - [format_cno](#format_cno)
+  - [parse_cno](#parse_cno)
+  - [is_valid_cno](#is_valid_cno)
+- [Inscrição Estadual](#inscrição-estadual)
+  - [is_valid_ie](#is_valid_ie)
+- [Registro Profissional](#registro-profissional)
+  - [is_valid_registro_profissional](#is_valid_registro_profissional)
+- [SUFRAMA](#suframa)
+  - [format_suframa](#format_suframa)
+  - [parse_suframa](#parse_suframa)
+  - [is_valid_suframa](#is_valid_suframa)
+  - [generate_suframa](#generate_suframa)
 - [Placa de Carro](#placa-de-carro)
   - [is\_valid\_license\_plate](#is_valid_license_plate)
   - [format\_license\_plate](#format_license_plate)
@@ -930,6 +956,449 @@ Exemplo:
 >>> from brutils import generate_cnh
 >>> generate_cnh()
 "97625655678"
+```
+
+## CAEPF
+
+### format_caepf
+
+Formata um número CAEPF com a máscara oficial.
+
+Argumentos:
+
+- caepf (str ou int): O CAEPF.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_caepf
+>>> format_caepf("29311861000184")
+'293.118.610/001-84'
+```
+
+### parse_caepf
+
+Remove os caracteres de formatação de um CAEPF e retorna só os dígitos.
+
+Argumentos:
+
+- caepf (str ou int): O CAEPF.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_caepf
+>>> parse_caepf("293.118.610/001-84")
+'29311861000184'
+```
+
+### is_valid_caepf
+
+Verifica se um número CAEPF é válido.
+
+Argumentos:
+
+- caepf (str ou int): O CAEPF.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_caepf
+>>> is_valid_caepf("293.118.610/001-84")
+True
+>>> is_valid_caepf("293.118.610/001-85")
+False
+```
+
+## CEI
+
+### format_cei
+
+Formata um número CEI com a máscara usual "00.000.00000/00".
+
+Argumentos:
+
+- cei (str ou int): O CEI.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cei
+>>> format_cei("115830024985")
+'11.583.00249/85'
+```
+
+### parse_cei
+
+Remove os caracteres de formatação de um CEI e retorna só os dígitos.
+
+Argumentos:
+
+- cei (str ou int): O CEI.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cei
+>>> parse_cei("11.583.00249/85")
+'115830024985'
+```
+
+### is_valid_cei
+
+Verifica se um número CEI é válido.
+
+Argumentos:
+
+- cei (str ou int): O CEI.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cei
+>>> is_valid_cei("11.583.00249/85")
+True
+>>> is_valid_cei("11.583.00249/86")
+False
+```
+
+## Certidão de Registro Civil
+
+### format_certidao
+
+Formata a matrícula de uma certidão de registro civil na máscara impressa da
+norma.
+
+Argumentos:
+
+- certidao (str ou int): A matrícula da certidão.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_certidao
+>>> format_certidao("10453901552013100012021000012321")
+'104539 01 55 2013 1 00012 021 0000123 21'
+```
+
+### parse_certidao
+
+Remove os caracteres de formatação da matrícula de uma certidão de registro
+civil e retorna só os dígitos.
+
+Argumentos:
+
+- certidao (str ou int): A matrícula da certidão.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_certidao
+>>> parse_certidao("104539 01 55 2013 1 00012 021 0000123 21")
+'10453901552013100012021000012321'
+```
+
+### is_valid_certidao
+
+Valida a matrícula de uma certidão de registro civil (nascimento, casamento,
+óbito e os demais atos mantidos por uma serventia de registro civil das pessoas
+naturais).
+
+Argumentos:
+
+- certidao (str): A matrícula da certidão.
+- accept (list[str], opcional): Os tipos de certidão aceitos: "birth",
+  "marriage", "religious-marriage", "death", "stillbirth", "banns", "other",
+  "emancipation" e "interdiction". Aceita todos por padrão.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_certidao
+>>> is_valid_certidao("10453901552013100012021000012321")
+True
+>>> is_valid_certidao(
+...     "10453901552013100012021000012321",
+...     accept=["death"],
+... )
+False
+```
+
+### get_certidao_info
+
+Decompõe a matrícula de uma certidão de registro civil em seus campos.
+
+Argumentos:
+
+- certidao (str): A matrícula da certidão.
+
+Retorna:
+
+- CertidaoInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_certidao_info
+>>> get_certidao_info("10453901552013100012021000012321")
+{'registry_cns': '104539',
+ 'acervo': '01',
+ 'service': '55',
+ 'year': 2013,
+ 'type': 'birth',
+ 'type_code': 1,
+ 'book': '00012',
+ 'page': '021',
+ 'term': '0000123',
+ 'check_digits': '21'}
+```
+
+## CNO
+
+### format_cno
+
+Formata um número CNO com a máscara oficial.
+
+Argumentos:
+
+- cno (str ou int): O CNO.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_cno
+>>> format_cno("110840168062")
+'11.084.01680/62'
+```
+
+### parse_cno
+
+Remove os caracteres de formatação de um CNO e retorna só os dígitos.
+
+Argumentos:
+
+- cno (str ou int): O CNO.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_cno
+>>> parse_cno("11.084.01680/62")
+'110840168062'
+```
+
+### is_valid_cno
+
+Valida um número CNO, o registro de uma obra de construção civil na Receita
+Federal.
+
+Argumentos:
+
+- cno (str ou int): O CNO.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_cno
+>>> is_valid_cno("11.084.01680/62")
+True
+>>> is_valid_cno("11.084.01680/63")
+False
+```
+
+## Inscrição Estadual
+
+### is_valid_ie
+
+Verifica se uma inscrição estadual (IE) é válida.
+
+Argumentos:
+
+- ie (str, opcional): A inscrição estadual.
+- uf (str, opcional): A sigla do estado.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_ie
+>>> is_valid_ie("01.349.541/474-57", "AC")
+True
+>>> is_valid_ie("01.349.541/474-57", "SP")
+False
+```
+
+## Registro Profissional
+
+### is_valid_registro_profissional
+
+Verifica a estrutura de um número de registro em conselho profissional
+(registro/inscrição profissional).
+
+Só o formato é conferido: esses conselhos não publicam um dígito verificador.
+
+Argumentos:
+
+- registration (str, opcional): O número do registro.
+- council (str, opcional): O conselho: "OAB", "CRM", "CRO", "CRP" ou "CRC".
+- uf (str, opcional): O estado de que o registro deve ser. Qualquer um por
+  padrão.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_registro_profissional
+>>> is_valid_registro_profissional("123456/SP", "OAB")
+True
+>>> is_valid_registro_profissional("123456/SP", "OAB", uf="RJ")
+False
+```
+
+## SUFRAMA
+
+### format_suframa
+
+Formata uma Inscrição SUFRAMA como `SS.NNNN.LLD`.
+
+Argumentos:
+
+- suframa (str ou int): A Inscrição SUFRAMA.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_suframa
+>>> format_suframa("123456789")
+'12.3456.789'
+```
+
+### parse_suframa
+
+Remove os caracteres de formatação de uma Inscrição SUFRAMA e retorna só os
+dígitos.
+
+Argumentos:
+
+- suframa (str ou int): A Inscrição SUFRAMA.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_suframa
+>>> parse_suframa("12.3456.789")
+'123456789'
+```
+
+### is_valid_suframa
+
+Verifica se uma Inscrição SUFRAMA é válida.
+
+Argumentos:
+
+- suframa (str): A Inscrição SUFRAMA.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_suframa
+>>> is_valid_suframa("12.3456.789")
+True
+>>> is_valid_suframa("12.3456.780")
+False
+```
+
+### generate_suframa
+
+Gera uma Inscrição SUFRAMA aleatória com dígito verificador válido.
+
+Retorna:
+
+- str: Um valor aleatório e válido.
+
+Exemplo:
+
+```python
+>>> from brutils import generate_suframa
+>>> generate_suframa()
+"123456789"
 ```
 
 ## Placa de Carro
