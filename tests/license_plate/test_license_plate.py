@@ -1,6 +1,7 @@
 from unittest import TestCase, main
 from unittest.mock import patch
 
+from brutils import parse_license_plate
 from brutils.license_plate import (
     _is_valid_mercosul,
     _is_valid_old_format,
@@ -102,6 +103,12 @@ class TestLicensePlate(TestCase):
 
         # When invalid format is provided, returns None
         self.assertIsNone(generate("LNLNLNL"))
+
+
+class TestParseLicensePlate(TestCase):
+    def test_parse_license_plate(self):
+        self.assertEqual(parse_license_plate(" abc-1d23 "), "ABC1D23")
+        self.assertEqual(parse_license_plate(1234), "")
 
 
 if __name__ == "__main__":

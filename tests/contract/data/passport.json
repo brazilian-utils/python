@@ -1,0 +1,12 @@
+{
+  "parse_passport": [
+    {"args": ["Ab123456"], "returns": "AB123456"},
+    {"args": [" AB 123 456 "], "returns": "AB123456"},
+    {"args": ["-AB1-23-4-56-"], "returns": "AB123456"},
+    {"args": ["AB123456789"], "returns": "AB123456"},
+    {"args": [""], "returns": ""},
+    {"args": [".AB.1.23.456."], "returns": "AB123456"},
+    {"args": [".A B.1.2-3.45 -. 6."], "returns": "AB123456"},
+    {"args": ["AB-123.456"], "returns": "AB123456"}
+  ]
+}

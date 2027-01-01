@@ -1,0 +1,46 @@
+{
+  "format_cnh": [
+    {"args": ["00000000119"], "returns": "000000001-19"},
+    {"args": ["000.000.001-19"], "returns": "000000001-19"},
+    {"args": ["0000000011"], "returns": "000000001-1"},
+    {"args": [""], "returns": ""},
+    {"args": ["0"], "returns": "0"},
+    {"args": ["00"], "returns": "00"},
+    {"args": ["000"], "returns": "000"},
+    {"args": ["0000"], "returns": "0000"},
+    {"args": ["00000"], "returns": "00000"},
+    {"args": ["000000"], "returns": "000000"},
+    {"args": ["0000000"], "returns": "0000000"},
+    {"args": ["00000000"], "returns": "00000000"},
+    {"args": ["000000001"], "returns": "000000001"},
+    {"args": ["02650306461"], "kwargs": {"obfuscate": true}, "returns": "***503064-**"},
+    {"args": ["98765432119"], "kwargs": {"obfuscate": true}, "returns": "***654321-**"},
+    {"args": [98765432119], "kwargs": {"obfuscate": true}, "returns": "***654321-**"},
+    {"args": ["9876"], "kwargs": {"obfuscate": true}, "returns": "***6"},
+    {"args": ["9876"], "kwargs": {"pad": true, "obfuscate": true}, "returns": "***000098-**"},
+    {"args": ["98765432119"], "kwargs": {"obfuscate": false}, "returns": "987654321-19"},
+    {"args": ["8900"], "kwargs": {"pad": true}, "returns": "000000089-00"},
+    {"args": [-1], "returns": ""},
+    {"args": [1.5], "returns": ""},
+    {"args": [9007199254740992], "returns": ""},
+    {"args": [9007199254740992], "kwargs": {"pad": true}, "returns": ""},
+    {"args": [""], "kwargs": {"pad": true}, "returns": ""},
+    {"args": ["abc"], "kwargs": {"pad": true}, "returns": ""},
+    {"args": ["02650306461"], "returns": "026503064-61"},
+    {"args": ["2650306461"], "kwargs": {"pad": true}, "returns": "026503064-61"}
+  ],
+  "parse_cnh": [
+    {"args": ["000000001-19"], "returns": "00000000119"},
+    {"args": ["00000000119"], "returns": "00000000119"},
+    {"args": ["000.abc000001-19"], "returns": "00000000119"},
+    {"args": [""], "returns": ""},
+    {"args": ["00000000119123"], "returns": "00000000119"},
+    {"args": [-1], "returns": ""},
+    {"args": [1.5], "returns": ""},
+    {"args": [9007199254740992], "returns": ""},
+    {"args": [119], "returns": "119"}
+  ],
+  "generate_cnh": [
+    {"args": [], "satisfies": "is_valid_cnh", "repeat": 5}
+  ]
+}

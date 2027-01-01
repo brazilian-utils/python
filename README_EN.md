@@ -51,11 +51,15 @@ False
   - [format\_cpf](#format_cpf)
   - [remove\_symbols\_cpf](#remove_symbols_cpf)
   - [generate\_cpf](#generate_cpf)
+  - [parse_cpf](#parse_cpf)
+  - [get_cpf_info](#get_cpf_info)
 - [CNPJ](#cnpj)
   - [is\_valid\_cnpj](#is_valid_cnpj)
   - [format\_cnpj](#format_cnpj)
   - [remove\_symbols\_cnpj](#remove_symbols_cnpj)
   - [generate\_cnpj](#generate_cnpj)
+  - [parse_cnpj](#parse_cnpj)
+  - [get_cnpj_info](#get_cnpj_info)
 - [CEP](#cep)
   - [is\_valid\_cep](#is_valid_cep)
   - [format\_cep](#format_cep)
@@ -63,6 +67,7 @@ False
   - [generate\_cep](#generate_cep)
   - [get\_address\_from\_cep](#get_address_from_cep)
   - [get\_cep\_information\_from\_address](#get_cep_information_from_address)
+  - [parse_cep](#parse_cep)
 - [Date](#date)
   - [convert\_date\_to_text](#convert_date_to_text)
 - [Phone](#phone)
@@ -75,6 +80,9 @@ False
   - [is\_valid\_email](#is_valid_email)
 - [CNH](#cnh)
   - [is\_valid\_cnh](#is_valid_cnh)
+  - [format_cnh](#format_cnh)
+  - [parse_cnh](#parse_cnh)
+  - [generate_cnh](#generate_cnh)
 - [License Plate](#license-plate)
   - [is\_valid\_license\_plate](#is_valid_license_plate)
   - [format\_license\_plate](#format_license_plate)
@@ -82,22 +90,29 @@ False
   - [generate\_license\_plate](#generate_license_plate)
   - [convert\_license\_plate\_to\_mercosul](#convert_license_plate_to_mercosul)
   - [get\_format\_license\_plate](#get_format_license_plate)
+  - [parse_license_plate](#parse_license_plate)
 - [PIS](#pis)
   - [is\_valid\_pis](#is_valid_pis)
   - [format\_pis](#format_pis)
   - [remove\_symbols\_pis](#remove_symbols_pis)
   - [generate\_pis](#generate_pis)
+  - [parse_pis](#parse_pis)
 - [RENAVAM](#renavam)
   - [is_valid_renavam](#is_valid_renavam)
+  - [generate_renavam](#generate_renavam)
 - [Legal Process](#legal-process)
   - [is\_valid\_legal\_process](#is_valid_legal_process)
   - [format\_legal\_process](#format_legal_process)
   - [remove\_symbols\_legal\_process](#remove_symbols_legal_process)
   - [generate\_legal\_process](#generate_legal_process)
+  - [parse_legal_process](#parse_legal_process)
+  - [get_legal_process_info](#get_legal_process_info)
 - [Voter ID](#voter-id)
   - [is_valid_voter_id](#is_valid_voter_id)
   - [format_voter_id](#format_voter_id)
   - [generate_voter_id](#generate_voter_id)
+  - [parse_voter_id](#parse_voter_id)
+  - [get_voter_id_info](#get_voter_id_info)
 - [IBGE](#ibge)
   - [convert_code_to_uf](#convert_code_to_uf)
   - [convert_uf_to_name](#convert_uf_to_name)
@@ -118,6 +133,7 @@ False
   - [format_passport](#format_passport)
   - [remove_symbols_passport](#remove_symbols_passport)
   - [generate_passport](#generate_passport)
+  - [parse_passport](#parse_passport)
 
 ## CPF
 
@@ -156,6 +172,10 @@ standard formatting visual aid symbols for display.
 Args:
 
 - cpf (str): A numbers-only CPF string.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+- obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+  False.
 
 Returns:
 
@@ -198,6 +218,11 @@ Example:
 
 Generate a random valid CPF (Brazilian Individual Taxpayer Number) digit string.
 
+Args:
+
+- uf (str, optional): The two-letter code of the state of the CPF. Any state by
+  default.
+
 Returns:
 
 - str: A random valid CPF string.
@@ -210,6 +235,49 @@ Example:
 '17433964657'
 >>> generate_cpf()
 "10895948109"
+```
+
+### parse_cpf
+
+Removes the formatting characters of a CPF and returns only the digits.
+
+Args:
+
+- cpf (str or int): The CPF.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cpf
+>>> parse_cpf("821.785.374-64")
+'82178537464'
+```
+
+### get_cpf_info
+
+Reads the fields of a CPF, including its fiscal region.
+
+Args:
+
+- cpf (str): The CPF.
+
+Returns:
+
+- CpfInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cpf_info
+>>> get_cpf_info("821.785.374-64")
+{'base': '82178537',
+ 'fiscal_region': '4',
+ 'states': ['AL', 'PB', 'PE', 'RN'],
+ 'check_digits': '64'}
 ```
 
 ## CNPJ
@@ -252,6 +320,10 @@ formats it with standard visual aid symbols for display purposes.
 Args:
 
 - cnpj (str): The CNPJ string to be formatted for display.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+- obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+  False.
 
 Returns:
 
@@ -323,6 +395,56 @@ Example:
 >>> generate_cnpj(branch="CD34", alphanumeric=True)
 # Invalid CNPJ for validation examples:
 "NX9K79E2CD3400"
+```
+
+### parse_cnpj
+
+Removes the CNPJ formatting characters and returns the digits, or the letters
+and digits in upper case (version 2).
+
+Args:
+
+- cnpj (str or int): The CNPJ.
+- version (int, optional): 1 (default) for the numeric CNPJ, 2 to accept the
+  alphanumeric one too.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cnpj
+>>> parse_cnpj("03.560.714/0001-42")
+'03560714000142'
+>>> parse_cnpj("12.abc.345/01de-35", version=2)
+'12ABC34501DE35'
+```
+
+### get_cnpj_info
+
+Reads the root, branch and check digits of a CNPJ.
+
+Args:
+
+- cnpj (str): The CNPJ.
+- version (int, optional): 1 (default) for the numeric CNPJ, 2 to accept the
+  alphanumeric one too.
+
+Returns:
+
+- CnpjInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_cnpj_info
+>>> get_cnpj_info("03.560.714/0001-42")
+{'root': '03560714',
+ 'branch': '0001',
+ 'check_digits': '42',
+ 'is_initial_headquarters': True}
 ```
 
 ## CEP
@@ -487,6 +609,26 @@ Example:
         "siafi": "1234"
     }
 ]
+```
+
+### parse_cep
+
+Removes the formatting characters of a CEP and returns only the digits.
+
+Args:
+
+- cep (str or int): The CEP.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cep
+>>> parse_cep("01310-200")
+'01310200'
 ```
 
 ## Date
@@ -719,6 +861,67 @@ True
 True
 ```
 
+### format_cnh
+
+Formats a Brazilian CNH number.
+
+Args:
+
+- cnh (str or int): The CNH.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+- obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+  False.
+
+Returns:
+
+- str: The formatted value, "" if there is nothing to format.
+
+Example:
+
+```python
+>>> from brutils import format_cnh
+>>> format_cnh("97625655678")
+'976256556-78'
+>>> format_cnh("97625655678", obfuscate=True)
+'***256556-**'
+```
+
+### parse_cnh
+
+Removes the formatting characters of a CNH and returns only the digits.
+
+Args:
+
+- cnh (str or int): The CNH.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_cnh
+>>> parse_cnh("976256556-78")
+'97625655678'
+```
+
+### generate_cnh
+
+Generates a valid random CNH.
+
+Returns:
+
+- str: A valid random value.
+
+Example:
+
+```python
+>>> from brutils import generate_cnh
+>>> generate_cnh()
+"97625655678"
+```
 
 ## License Plate
 
@@ -903,6 +1106,27 @@ from brutils import get_format_license_plate
 None
 ```
 
+### parse_license_plate
+
+Removes the formatting characters of a license plate and returns only the
+letters and digits, in upper case.
+
+Args:
+
+- license_plate (str): The license plate.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_license_plate
+>>> parse_license_plate("abc-1234")
+'ABC1234'
+```
+
 ## PIS
 
 ### is_valid_pis
@@ -938,6 +1162,10 @@ Formats a valid PIS (Programa de Integração Social) string with symbols and ad
 Args:
 
 - pis (str): A valid string of PIS containing only numbers.
+- pad (bool, optional): Whether to add the zeros missing on the left. Defaults
+  to False.
+- obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+  False.
 
 Returns:
 
@@ -993,6 +1221,26 @@ from brutils import generate_pis
 '61352489741'
 >>> generate_pis()
 '73453349671'
+```
+
+### parse_pis
+
+Removes the formatting characters of a PIS number and returns only the digits.
+
+Args:
+
+- pis (str or int): The PIS.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_pis
+>>> parse_pis("123.45678.90-9")
+'12345678909'
 ```
 
 ## Legal Process
@@ -1111,6 +1359,54 @@ Example:
 "09392462020274013701"
 ```
 
+### parse_legal_process
+
+Removes the formatting characters of a court case number and returns only the
+digits.
+
+Args:
+
+- legal_process_id (str or int): The legal process number.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_legal_process
+>>> parse_legal_process("0002080-25.2012.5.15.0049")
+'00020802520125150049'
+```
+
+### get_legal_process_info
+
+Reads the fields of a processo jurídico number (NNNNNNN-DD.AAAA.J.TR.OOOO).
+
+Args:
+
+- legal_process_id (str): The legal process number.
+
+Returns:
+
+- LegalProcessInfo or None: The data, or None if the value is invalid or not
+  found.
+
+Example:
+
+```python
+>>> from brutils import get_legal_process_info
+>>> get_legal_process_info("0002080-25.2012.5.15.0049")
+{'sequential_number': '0002080',
+ 'check_digits': '25',
+ 'year': 2012,
+ 'segment': 'labor',
+ 'segment_code': '5',
+ 'tribunal_code': '15',
+ 'origin_unit': '0049'}
+```
+
 ## Voter ID
 
 ### is_valid_voter_id
@@ -1150,6 +1446,10 @@ and adds the standard formatting spaces for display.
 
 Arguments:
   * voter_id (str): A voter ID string containing only numbers.
+  * pad (bool, optional): Whether to add the zeros missing on the left.
+    Defaults to False.
+  * obfuscate (bool, optional): Whether to hide digits with "*". Defaults to
+    False.
 
 Returns:
   * str: The formatted voter ID with spaces if valid.
@@ -1186,6 +1486,50 @@ Example:
 >>> generate_voter_id(federative_union ="MG")
 '950125640248'
 ```
+
+### parse_voter_id
+
+Removes the formatting characters of a voter ID and returns only the digits.
+
+Args:
+
+- voter_id (str or int): The voter ID.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_voter_id
+>>> parse_voter_id("6908 4709 28 28")
+'690847092828'
+```
+
+### get_voter_id_info
+
+Reads the fields of a voter ID (título de eleitor).
+
+Args:
+
+- voter_id (str): The voter ID.
+
+Returns:
+
+- VoterIdInfo or None: The data, or None if the value is invalid or not found.
+
+Example:
+
+```python
+>>> from brutils import get_voter_id_info
+>>> get_voter_id_info("1023 8501 06 71")
+{'sequential_number': '10238501',
+ 'federative_union': '06',
+ 'state_code': 'PR',
+ 'check_digits': '71'}
+```
+
 ## IBGE
 
 ### convert_code_to_uf
@@ -1500,6 +1844,22 @@ True
 False
 ```
 
+### generate_renavam
+
+Generates a valid random RENAVAM number.
+
+Returns:
+
+- str: A valid random value.
+
+Example:
+
+```python
+>>> from brutils import generate_renavam
+>>> generate_renavam()
+"72028649661"
+```
+
 ## Passport
 
 ### is_valid_passport
@@ -1586,6 +1946,27 @@ Example:
 "RY393097"
 >>> generate()
 "ZS840088"
+```
+
+### parse_passport
+
+Removes non-alphanumeric characters from a passport number, converts it to
+uppercase and caps it at 8 characters.
+
+Args:
+
+- passport (str): The passport number.
+
+Returns:
+
+- str: The value without formatting, "" if there is nothing left.
+
+Example:
+
+```python
+>>> from brutils import parse_passport
+>>> parse_passport("ab-123.456")
+'AB123456'
 ```
 
 # Feature Request and Bug Report

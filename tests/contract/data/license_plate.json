@@ -1,0 +1,15 @@
+{
+  "parse_license_plate": [
+    {"args": ["abc-1234"], "returns": "ABC1234"},
+    {"args": ["abc1d23"], "returns": "ABC1D23"},
+    {"args": [""], "returns": ""},
+    {"args": ["abc123456"], "returns": "ABC1234"},
+    {"args": ["WDG1S21"], "returns": "WDG1S21"},
+    {"args": ["WDG1S22"], "returns": "WDG1S22"},
+    {"args": ["GJG8U81"], "returns": "GJG8U81"},
+    {"args": ["GJG8U82"], "returns": "GJG8U82"},
+    {"args": ["KDS4W15"], "returns": "KDS4W15"},
+    {"args": ["KDS4W16"], "returns": "KDS4W16"},
+    {"args": ["abc1d23xyz"], "returns": "ABC1D23"}
+  ]
+}

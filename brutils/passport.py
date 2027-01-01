@@ -2,6 +2,8 @@ import random
 import re
 import string
 
+from brutils._internals import _only_alphanumeric
+
 
 def is_valid(passport: str) -> bool:
     """
@@ -57,6 +59,24 @@ def remove_symbols(passport: str) -> str:
     """
 
     return "".join(filter(lambda c: c not in ".- ", passport))
+
+
+def parse(passport: str) -> str:
+    """
+    Removes non-alphanumeric characters from a passport number, converts it to
+    uppercase and caps it at 8 characters.
+
+    Args:
+        passport (str): The passport number.
+
+    Returns:
+        str: The value without formatting, "" if there is nothing left.
+
+    Example:
+        >>> parse("ab-123.456")
+        'AB123456'
+    """
+    return _only_alphanumeric(passport)[:8] if isinstance(passport, str) else ""
 
 
 def format_passport(passport: str) -> str | None:

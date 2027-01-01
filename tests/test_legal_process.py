@@ -1,6 +1,7 @@
 from datetime import datetime
 from unittest import TestCase, main
 
+from brutils import get_legal_process_info
 from brutils.legal_process import (
     _checksum,
     format_legal_process,
@@ -93,6 +94,12 @@ class TestLegalProcess(TestCase):
         self.assertIs(is_valid("455323469202340257123123123"), False)
         self.assertIs(is_valid("455323423QQWEQWSsasd&*(()"), False)
         self.assertIsInstance(is_valid("455323423QQWEQWSsasd&*(()"), bool)
+
+
+class TestGetLegalProcessInfo(TestCase):
+    def test_invalid(self):
+        for value in ("", "123", "abc", None, 123):
+            self.assertIsNone(get_legal_process_info(value))
 
 
 if __name__ == "__main__":

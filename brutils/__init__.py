@@ -6,21 +6,27 @@ from brutils.cep import (
 )
 from brutils.cep import generate as generate_cep
 from brutils.cep import is_valid as is_valid_cep
+from brutils.cep import parse as parse_cep
 from brutils.cep import remove_symbols as remove_symbols_cep
 
 # CNH Imports
+from brutils.cnh import format_cnh
+from brutils.cnh import generate as generate_cnh
 from brutils.cnh import is_valid_cnh as is_valid_cnh
+from brutils.cnh import parse as parse_cnh
 
 # CNPJ Imports
-from brutils.cnpj import format_cnpj
+from brutils.cnpj import format_cnpj, get_cnpj_info
 from brutils.cnpj import generate as generate_cnpj
 from brutils.cnpj import is_valid as is_valid_cnpj
+from brutils.cnpj import parse as parse_cnpj
 from brutils.cnpj import remove_symbols as remove_symbols_cnpj
 
 # CPF Imports
-from brutils.cpf import format_cpf
+from brutils.cpf import format_cpf, get_cpf_info
 from brutils.cpf import generate as generate_cpf
 from brutils.cpf import is_valid as is_valid_cpf
+from brutils.cpf import parse as parse_cpf
 from brutils.cpf import remove_symbols as remove_symbols_cpf
 
 # Currency
@@ -49,9 +55,10 @@ from brutils.legal_nature import is_valid as is_valid_legal_nature
 from brutils.legal_nature import list_all as list_all_legal_nature
 
 # Legal Process Imports
-from brutils.legal_process import format_legal_process
+from brutils.legal_process import format_legal_process, get_legal_process_info
 from brutils.legal_process import generate as generate_legal_process
 from brutils.legal_process import is_valid as is_valid_legal_process
+from brutils.legal_process import parse as parse_legal_process
 from brutils.legal_process import remove_symbols as remove_symbols_legal_process
 
 # License Plate Imports
@@ -62,12 +69,14 @@ from brutils.license_plate import format_license_plate
 from brutils.license_plate import generate as generate_license_plate
 from brutils.license_plate import get_format as get_format_license_plate
 from brutils.license_plate import is_valid as is_valid_license_plate
+from brutils.license_plate import parse as parse_license_plate
 from brutils.license_plate import remove_symbols as remove_symbols_license_plate
 
 # Passport Imports
 from brutils.passport import format_passport
 from brutils.passport import generate as generate_passport
 from brutils.passport import is_valid as is_valid_passport
+from brutils.passport import parse as parse_passport
 from brutils.passport import remove_symbols as remove_symbols_passport
 
 # Phone Imports
@@ -83,15 +92,18 @@ from brutils.phone import is_valid as is_valid_phone
 from brutils.pis import format_pis
 from brutils.pis import generate as generate_pis
 from brutils.pis import is_valid as is_valid_pis
+from brutils.pis import parse as parse_pis
 from brutils.pis import remove_symbols as remove_symbols_pis
 
 # RENAVAM Imports
+from brutils.renavam import generate as generate_renavam
 from brutils.renavam import is_valid_renavam
 
 # Voter ID Imports
-from brutils.voter_id import format_voter_id
+from brutils.voter_id import format_voter_id, get_voter_id_info
 from brutils.voter_id import generate as generate_voter_id
 from brutils.voter_id import is_valid as is_valid_voter_id
+from brutils.voter_id import parse as parse_voter_id
 
 # Defining __all__ to expose the public methods
 __all__ = [
@@ -102,18 +114,26 @@ __all__ = [
     "generate_cep",
     "is_valid_cep",
     "remove_symbols_cep",
+    "parse_cep",
     # CNPJ
     "format_cnpj",
     "generate_cnpj",
     "is_valid_cnpj",
     "remove_symbols_cnpj",
+    "parse_cnpj",
+    "get_cnpj_info",
     # CPF
     "format_cpf",
     "generate_cpf",
     "is_valid_cpf",
     "remove_symbols_cpf",
+    "parse_cpf",
+    "get_cpf_info",
     # CNH
     "is_valid_cnh",
+    "format_cnh",
+    "parse_cnh",
+    "generate_cnh",
     # Email
     "is_valid_email",
     # Legal Process
@@ -121,6 +141,8 @@ __all__ = [
     "generate_legal_process",
     "is_valid_legal_process",
     "remove_symbols_legal_process",
+    "parse_legal_process",
+    "get_legal_process_info",
     # License Plate
     "convert_license_plate_to_mercosul",
     "format_license_plate",
@@ -128,6 +150,7 @@ __all__ = [
     "get_format_license_plate",
     "is_valid_license_plate",
     "remove_symbols_license_plate",
+    "parse_license_plate",
     # Phone
     "format_phone",
     "remove_international_dialing_code",
@@ -139,12 +162,16 @@ __all__ = [
     "generate_pis",
     "is_valid_pis",
     "remove_symbols_pis",
+    "parse_pis",
     # RENAVAM
     "is_valid_renavam",
+    "generate_renavam",
     # Voter ID
     "format_voter_id",
     "generate_voter_id",
     "is_valid_voter_id",
+    "parse_voter_id",
+    "get_voter_id_info",
     # IBGE
     "convert_code_to_uf",
     "convert_name_to_uf",
@@ -166,4 +193,5 @@ __all__ = [
     "remove_symbols_passport",
     "format_passport",
     "generate_passport",
+    "parse_passport",
 ]
