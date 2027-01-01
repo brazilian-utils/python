@@ -116,6 +116,13 @@ class TestFormatCPFOptions(TestCase):
         self.assertIsNone(format_cpf("191"))
         self.assertEqual(format_cpf("191", pad=True), "000.000.001-91")
 
+    def test_refuses_digits_that_are_not_ascii(self):
+        for digit in ("²", "٠", "１"):
+            for value in (digit, f"{digit}0100", f"{digit}2178537464"):
+                self.assertIs(is_valid(value), False)
+                self.assertIsNone(format_cpf(value))
+                self.assertIsNone(format_cpf(value, pad=True))
+
     def test_obfuscate(self):
         self.assertEqual(
             format_cpf("82178537464", obfuscate=True), "***.785.374-**"
@@ -130,6 +137,20 @@ class TestGenerateCPFOfAState(TestCase):
             self.assertIn(uf, get_cpf_info(cpf)["states"])
 
         self.assertIs(is_valid_cpf(generate_cpf("XX")), True)
+
+    def test_never_repeats_a_single_digit(self):
+        cases = (
+            (None, 111111111, 123456789, "123456789"),
+            ("DF", 11111111, 12345678, "123456781"),
+            ("SP", 88888888, 12345678, "123456788"),
+        )
+
+        for uf, repeated, drawn, base in cases:
+            with patch("brutils.cpf.randint", side_effect=[repeated, drawn]):
+                cpf = generate_cpf(uf)
+
+            self.assertEqual(cpf[:9], base)
+            self.assertIs(is_valid_cpf(cpf), True)
 
 
 class TestGetCPFInfo(TestCase):

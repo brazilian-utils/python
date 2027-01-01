@@ -1,6 +1,6 @@
 from random import randint
 
-from brutils._internals import _apply_mask, _only_digits
+from brutils._internals import _apply_mask, _is_ascii_digits, _only_digits
 
 WEIGHTS = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 
@@ -55,7 +55,7 @@ def format_pis(
         >>> format_pis("98765432100")
         '987.65432.10-0'
     """
-    if pad and isinstance(pis, str) and pis.isdigit():
+    if pad and _is_ascii_digits(pis):
         pis = pis.zfill(11)
 
     if not is_valid(pis):
@@ -106,9 +106,8 @@ def is_valid(pis: str) -> bool:
     """
 
     return (
-        isinstance(pis, str)
+        _is_ascii_digits(pis)
         and len(pis) == 11
-        and pis.isdigit()
         and pis[-1] == str(_checksum(pis[:-1]))
     )
 

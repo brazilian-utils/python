@@ -4,6 +4,7 @@ from unittest import TestCase, main
 from brutils._internals import (
     NOT_GIVEN,
     _apply_mask,
+    _is_ascii_digits,
     _is_code,
     _is_finite,
     _is_repeated,
@@ -63,6 +64,12 @@ class TestInternals(TestCase):
         self.assertEqual(_pad_code(1, 3), "001")
         self.assertEqual(_pad_code(" 01 ", 3), "001")
         self.assertEqual(_pad_code("1.0", 4), "1.0")
+
+    def test_is_ascii_digits(self):
+        self.assertIs(_is_ascii_digits("0123456789"), True)
+
+        for value in ("", "12a", "1 2", "²", "٠", "１", None, 12):
+            self.assertIs(_is_ascii_digits(value), False)
 
     def test_is_repeated(self):
         self.assertIs(_is_repeated("111"), True)
