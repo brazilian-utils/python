@@ -151,6 +151,25 @@ False
 - [Monetário](#monetário)
   - [format\_currency](#format_currency)
   - [convert\_real\_to\_text](#convert_real_to_text)
+- [Boleto](#boleto)
+  - [format_boleto](#format_boleto)
+  - [parse_boleto](#parse_boleto)
+  - [is_valid_boleto](#is_valid_boleto)
+  - [get_boleto_info](#get_boleto_info)
+  - [generate_boleto](#generate_boleto)
+- [Banco](#banco)
+  - [get_banks](#get_banks)
+  - [get_bank_by_code](#get_bank_by_code)
+  - [get_bank_by_ispb](#get_bank_by_ispb)
+- [Conta Bancária](#conta-bancária)
+  - [is_valid_bank_account](#is_valid_bank_account)
+- [Cartão de Crédito](#cartão-de-crédito)
+  - [is_valid_credit_card](#is_valid_credit_card)
+- [IBAN](#iban)
+  - [format_iban](#format_iban)
+  - [parse_iban](#parse_iban)
+  - [is_valid_iban](#is_valid_iban)
+  - [get_iban_info](#get_iban_info)
 - [Natureza Jurídica](#natureza-jurídica)
   - [is_valid_legal_nature](#is_valid_legal_nature)
   - [get_legal_nature_description](#get_legal_nature_description)
@@ -2221,6 +2240,350 @@ Exemplo:
 'Menos cinquenta reais e vinte e cinco centavos'
 >>> convert_real_to_text("invalid")
 None
+```
+
+## Boleto
+
+### format_boleto
+
+Formata um valor como boleto.
+
+Argumentos:
+
+- boleto (str ou int): O boleto, em linha digitável ou código de barras.
+- pad (bool, opcional): Se deve completar com zeros à esquerda. O padrão é
+  False.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_boleto
+>>> format_boleto("00190000090114971860168524522114675860000102656")
+'00190.00009 01149.718601 68524.522114 6 75860000102656'
+```
+
+### parse_boleto
+
+Remove os caracteres de formatação de um boleto e retorna só os dígitos.
+
+Argumentos:
+
+- boleto (str ou int): O boleto, em linha digitável ou código de barras.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_boleto
+>>> parse_boleto(
+...     "00190.00009 01149.718601 68524.522114 6 75860000102656",
+... )
+'00190000090114971860168524522114675860000102656'
+```
+
+### is_valid_boleto
+
+Verifica se um número de boleto é válido.
+
+Aceita boletos bancários e de arrecadação (tributos e contas de consumo), em
+linha digitável ou código de barras.
+
+Argumentos:
+
+- boleto (str): O boleto, em linha digitável ou código de barras.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_boleto
+>>> is_valid_boleto("00190000090114971860168524522114675860000102656")
+True
+>>> is_valid_boleto("00190000090114971860168524522114675860000102657")
+False
+```
+
+### get_boleto_info
+
+Extrai informações de um boleto.
+
+"amount" está em centavos. Boletos de arrecadação também têm "type", "segment",
+"value" (em reais) e "has_effective_value".
+
+Argumentos:
+
+- boleto (str): O boleto, em linha digitável ou código de barras.
+- reference_date (date, opcional): A data usada para ler o fator de vencimento,
+  que recomeça a cada 9000 dias. O padrão é hoje.
+
+Retorna:
+
+- BoletoInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_boleto_info
+>>> get_boleto_info("00190000090114971860168524522114675860000102656")
+{'amount': 102656,
+ 'expiration_date': datetime.date(2018, 7, 15),
+ 'bank_code': '001'}
+>>> get_boleto_info(
+...     "846100000005246100291102005460339004695895061080",
+... )
+{'amount': 2461,
+ 'expiration_date': None,
+ 'bank_code': '',
+ 'type': 'arrecadacao',
+ 'segment': 4,
+ 'value': 24.61,
+ 'has_effective_value': True}
+```
+
+### generate_boleto
+
+Gera um número de boleto aleatório e válido.
+
+Argumentos:
+
+- type (str, opcional): "bancario" (padrão) ou "arrecadacao" (tributos e contas
+  de consumo).
+
+Retorna:
+
+- str: Um valor aleatório e válido.
+
+Exemplo:
+
+```python
+>>> from brutils import generate_boleto
+>>> generate_boleto()
+"00190000090114971860168524522114675860000102656"
+```
+
+## Banco
+
+### get_banks
+
+Retorna todos os bancos brasileiros com código de compensação (COMPE) da lista
+de participantes do STR (Sistema de Transferência de Reservas) publicada pelo
+Banco Central do Brasil.
+
+A lista é uma cópia dentro do pacote: não há acesso à rede.
+
+Retorna:
+
+- list[Bank]: O código (COMPE), o ISPB e o nome de cada banco.
+
+Exemplo:
+
+```python
+>>> from brutils import get_banks
+>>> get_banks()[0]
+{'code': '001', 'ispb': '00000000', 'name': 'Banco do Brasil S.A.'}
+```
+
+### get_bank_by_code
+
+Consulta um banco brasileiro pelo código de compensação (COMPE).
+
+Argumentos:
+
+- code (str ou int): O código COMPE.
+
+Retorna:
+
+- Bank ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_bank_by_code
+>>> get_bank_by_code("001")
+{'code': '001', 'ispb': '00000000', 'name': 'Banco do Brasil S.A.'}
+```
+
+### get_bank_by_ispb
+
+Consulta um banco brasileiro pelo ISPB (Identificador do Sistema de Pagamentos
+Brasileiro), que pode ser alfanumérico.
+
+Argumentos:
+
+- ispb (str ou int): O código ISPB, com 8 caracteres.
+
+Retorna:
+
+- Bank ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_bank_by_ispb
+>>> get_bank_by_ispb("60701190")
+{'code': '341', 'ispb': '60701190', 'name': 'ITAÚ UNIBANCO S.A.'}
+```
+
+## Conta Bancária
+
+### is_valid_bank_account
+
+Valida uma conta bancária brasileira.
+
+Banco do Brasil, Santander, Banrisul, Caixa, Bradesco, Nubank, Itaú, HSBC e
+Citibank têm algoritmo próprio. Os bancos que não publicam o seu têm só o
+formato conferido, e os demais usam os módulos 10 e 11 usuais.
+
+Argumentos:
+
+- bank_code (str, opcional): O código COMPE do banco, com 3 dígitos.
+- agency (str, opcional): A agência, sem o dígito verificador.
+- account (str, opcional): A conta, sem o dígito verificador.
+- digit (str, opcional): O dígito verificador da conta.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_bank_account
+>>> is_valid_bank_account("001", "1584", "00210169", "6")
+True
+>>> is_valid_bank_account("001", "1584", "00210169", "7")
+False
+```
+
+## Cartão de Crédito
+
+### is_valid_credit_card
+
+Valida um número de cartão de pagamento (crédito ou débito) com o algoritmo de
+Luhn.
+
+Argumentos:
+
+- credit_card (str ou int): O número do cartão.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_credit_card
+>>> is_valid_credit_card("4111 1111 1111 1111")
+True
+>>> is_valid_credit_card("4111 1111 1111 1112")
+False
+```
+
+## IBAN
+
+### format_iban
+
+Formata um IBAN no agrupamento de impressão da ISO 13616, em blocos de 4
+caracteres.
+
+Argumentos:
+
+- iban (str): O IBAN.
+
+Retorna:
+
+- str: O valor formatado, "" se não houver o que formatar.
+
+Exemplo:
+
+```python
+>>> from brutils import format_iban
+>>> format_iban("BR1500000000000010932840814P2")
+'BR15 0000 0000 0000 1093 2840 814P 2'
+```
+
+### parse_iban
+
+Remove os caracteres de formatação de um IBAN, converte o resultado para
+maiúsculas e retorna o IBAN compacto.
+
+Argumentos:
+
+- iban (str ou int): O IBAN.
+
+Retorna:
+
+- str: O valor sem formatação, "" se não sobrar nada.
+
+Exemplo:
+
+```python
+>>> from brutils import parse_iban
+>>> parse_iban("BR15 0000 0000 0000 1093 2840 814P 2")
+'BR1500000000000010932840814P2'
+```
+
+### is_valid_iban
+
+Verifica se um IBAN brasileiro é válido.
+
+Argumentos:
+
+- iban (str): O IBAN.
+
+Retorna:
+
+- bool: True se for válido, False caso contrário.
+
+Exemplo:
+
+```python
+>>> from brutils import is_valid_iban
+>>> is_valid_iban("BR1500000000000010932840814P2")
+True
+>>> is_valid_iban("BR1600000000000010932840814P2")
+False
+```
+
+### get_iban_info
+
+Decompõe um IBAN brasileiro em seus campos.
+
+Argumentos:
+
+- iban (str): O IBAN.
+
+Retorna:
+
+- IbanInfo ou None: Os dados, ou None se o valor for inválido ou não for
+  encontrado.
+
+Exemplo:
+
+```python
+>>> from brutils import get_iban_info
+>>> get_iban_info("BR1500000000000010932840814P2")
+{'country_code': 'BR',
+ 'check_digits': '15',
+ 'bank_ispb': '00000000',
+ 'branch': '00001',
+ 'account': '0932840814',
+ 'account_type': 'P',
+ 'owner': '2'}
 ```
 
 ## Natureza Jurídica

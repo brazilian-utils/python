@@ -707,6 +707,7 @@ Cada script baixa a fonte, confere o formato e a quantidade de registros e só e
 | Script | Arquivos | Fonte |
 | ------ | -------- | ----- |
 | `legal_nature` | `legal_nature.json` | [IBGE/CONCLA](https://concla.ibge.gov.br/estrutura/natjur-estrutura/natureza-juridica-2021) |
+| `bank` | `banks.json` | [Banco Central](https://www.bcb.gov.br/estabilidadefinanceira/participantesstr) |
 
 ## Lançar uma Nova Versão
 
