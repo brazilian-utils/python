@@ -7,9 +7,6 @@ ifneq ($(OS),Windows_NT)
 endif
 	@poetry install
 
-shell:
-	@poetry shell
-
 run-python:
 	@poetry run python
 
