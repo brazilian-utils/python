@@ -28,7 +28,6 @@ classifiers = [
 python = "^3.10"
 holidays = ">=0.58,<0.108"
 num2words = "0.5.14"
-coverage = "^7.2.7"
 
 [tool.poetry.group.test.dependencies]
 coverage = "^7.2.7"
